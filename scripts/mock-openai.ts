@@ -11,6 +11,12 @@ import {
   type Json,
 } from "./mock-shared.ts";
 
+const toolCall = (name: string, args: string): Json => ({
+  id: "call_mock_1",
+  type: "function",
+  function: { name, arguments: args },
+});
+
 export async function openAiChat(res: ServerResponse, body: Json): Promise<void> {
   const turn = readTurn(body);
   const text = JSON.stringify(envelopeForPrompt(turn.lastUser, turn.historyHasScene));
@@ -28,13 +34,7 @@ export async function openAiChat(res: ServerResponse, body: Json): Promise<void>
         : {
             role: "assistant",
             content: null,
-            tool_calls: [
-              {
-                id: "call_mock_1",
-                type: "function",
-                function: { name: turn.toolName, arguments: text },
-              },
-            ],
+            tool_calls: [toolCall(turn.toolName, text)],
           };
     sendJson(res, 200, {
       ...base,
@@ -58,14 +58,7 @@ export async function openAiChat(res: ServerResponse, body: Json): Promise<void>
       turn.toolName === null
         ? { content: part }
         : {
-            tool_calls: [
-              {
-                index: 0,
-                id: "call_mock_1",
-                type: "function",
-                function: { name: turn.toolName, arguments: part },
-              },
-            ],
+            tool_calls: [{ index: 0, ...toolCall(turn.toolName, part) }],
           },
       null,
     ),

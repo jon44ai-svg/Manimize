@@ -31,11 +31,9 @@ export async function anthropicMessages(res: ServerResponse, body: Json): Promis
       turn.toolName === null
         ? { type: "text", text }
         : { type: "tool_use", id: "toolu_mock_1", name: turn.toolName, input: envelope };
+    const message = { id: "msg_mock_1", type: "message", role: "assistant", model: turn.model };
     sendJson(res, 200, {
-      id: "msg_mock_1",
-      type: "message",
-      role: "assistant",
-      model: turn.model,
+      ...message,
       content: [block],
       stop_reason: stopReason,
       stop_sequence: null,
@@ -47,17 +45,8 @@ export async function anthropicMessages(res: ServerResponse, body: Json): Promis
   const event = (name: string, data: Json): void => {
     res.write(`event: ${name}\ndata: ${JSON.stringify({ type: name, ...data })}\n\n`);
   };
-  event("message_start", {
-    message: {
-      id: "msg_mock_1",
-      type: "message",
-      role: "assistant",
-      model: turn.model,
-      content: [],
-      stop_reason: null,
-      usage,
-    },
-  });
+  const start = { id: "msg_mock_1", type: "message", role: "assistant", model: turn.model };
+  event("message_start", { message: { ...start, content: [], stop_reason: null, usage } });
   event("content_block_start", {
     index: 0,
     content_block:

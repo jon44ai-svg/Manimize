@@ -19,6 +19,83 @@
       {
         "allow": ["**/*.css"]
       }
+    ],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/consistent-type-assertions": [
+      "error",
+      {
+        "assertionStyle": "never"
+      }
+    ],
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-inferrable-types": "warn",
+    "eqeqeq": "error",
+    "no-console": "warn",
+    "max-lines": ["error", 150],
+    "max-lines-per-function": [
+      "warn",
+      {
+        "max": 60,
+        "skipBlankLines": true,
+        "skipComments": true,
+        "IIFEs": true
+      }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["scripts/**", "e2e/**"],
+      "rules": {
+        "no-console": "off"
+      }
+    },
+    {
+      "files": [
+        "apps/web/src/router.tsx",
+        "apps/web/src/stage.tsx",
+        "packages/ir/src/frame.ts",
+        "packages/ir/src/schema.ts",
+        "packages/ir/src/validate.ts",
+        "packages/llm/src/types.ts",
+        "packages/renderer/src/canvas2d.ts",
+        "packages/renderer/src/renderer.test.ts",
+        "packages/renderer/src/three.ts",
+        "packages/templates/src/math.ts",
+        "packages/templates/src/papers.ts",
+        "packages/templates/src/templates.test.ts",
+        "packages/templates/src/templates/paper-attention.ts",
+        "packages/templates/src/templates/paper-deepseek-r1.ts",
+        "packages/templates/src/templates/paper-diffusion.ts",
+        "packages/templates/src/templates/paper-flashattention.ts",
+        "packages/templates/src/templates/paper-lora.ts",
+        "packages/templates/src/templates/paper-mamba.ts",
+        "packages/templates/src/templates/paper-qwen4.ts",
+        "packages/templates/src/templates/paper-riemann.ts",
+        "packages/templates/src/templates/paper-scaling.ts",
+        "packages/templates/src/templates/paper-wan.ts",
+        "scripts/bench.ts"
+      ],
+      "rules": {
+        "max-lines": "off"
+      }
+    },
+    {
+      "files": [
+        "packages/ir/src/frame.ts",
+        "packages/ir/src/hash.ts",
+        "packages/renderer/src/cache.ts",
+        "packages/renderer/src/canvas2d.ts",
+        "packages/renderer/src/math.ts",
+        "packages/renderer/src/renderer.test.ts",
+        "packages/renderer/src/three.ts",
+        "packages/templates/src/templates/paper-attention.ts",
+        "scripts/bench.ts"
+      ],
+      "rules": {
+        "typescript/consistent-type-assertions": "off"
+      }
+    }
+  ]
 }

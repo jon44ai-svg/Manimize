@@ -1,0 +1,9 @@
+#!/bin/sh
+# Manimize pre-push: full gate (check + test + build), same as CI.
+# Setup: git config core.hooksPath .githooks   Bypass once: SKIP_HOOKS=1 git push ...
+set -eu
+[ "${SKIP_HOOKS:-}" = "1" ] && exit 0
+cd "$(git rev-parse --show-toplevel)"
+bun run check
+bun run test
+bun run build
