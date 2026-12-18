@@ -78,3 +78,9 @@ Authorization headers. Run `bunx oxfmt <your files>`, your tests, and
 reporting. Commit on your branch in logical chunks; do not push.
 Worktree node_modules: run `bun install --frozen-lockfile` in your worktree
 if needed (lockfile already includes @manimize/llm).
+
+## Addendum 2026-12-19 00:31 IST (Jo: mobile UI, GH Pages, future APK)
+- D ui: touch-first mobile layout is first-class: bottom nav (Chat/Stage/Settings/Inspector) at phone widths, >=44px targets, large sliders, touch orbit/pinch-zoom on stage, no hover-only affordances; desktop chat-left/stage-right preserved.
+- G gates: Playwright mobile project (~390x844) e2e/chat-mobile.spec.ts (mock prompt->scene, patch, settings/key, inspector) + screenshots phone+desktop to test-results/m2-screenshots/; Pages workflow .github/workflows/pages.yml (build with base /Manimize/, upload-pages-artifact + deploy-pages, no LFS pull) — coordinator preflights PAT permissions before push.
+- Coordinator: vite base from env, router basepath, 404.html SPA fallback copy at build, PWA manifest + icons if cheap, live Pages URL verification.
+- APK: future only (dilemma D5); no desktop-only APIs outside ports.

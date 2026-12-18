@@ -37,3 +37,9 @@ Jo approved the 12-point M2 grill defaults: chat+BYOK (desktop OS keychain; web 
 Amendment A (Jo, verbatim): "Use compatible llm apis, not just openai and anthropic."
 Amendment B (Jo, verbatim): "Also use jev compatible models for decision points"
 Estimate pre-registered before building: median 45m wall, p10 20m, p90 120m. Hypothesis: parallel streams + existing IR/renderer make M2 mostly integration. Task class: feature-milestone (parallel-agent).
+
+## 2026-12-19 00:31 IST — mobile UI + GitHub Pages + future Android APK
+Jo (verbatim): "Also make sure there's a mobile ui as well, and that gh pages can host a version of the app. A future requirement is apk for Android usage"
+- Mobile UI first-class in M2: responsive touch-first (one-handed chat/stage/settings nav, touch orbit/pinch-zoom, large slider targets, no hover-only affordances, ~390px phone + tablet), Playwright mobile-viewport e2e + phone/desktop screenshots.
+- GitHub Pages hosts a working version: static build for jon44ai-svg/Manimize project site under /Manimize/ (asset paths, router base, SPA deep-link fallback), Pages deploy workflow, CI must not pull LFS, live URL verified 200 with current build. Web BYOK rules apply; CORS limits documented per provider family.
+- Future: Android APK — record only, do not build in M2; protect portable-frontend seam (no desktop-only APIs outside ports with web fallbacks); PWA manifest/icons if trivially cheap.
