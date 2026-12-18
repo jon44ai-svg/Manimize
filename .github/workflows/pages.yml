@@ -1,0 +1,74 @@
+# GitHub Pages deploy for the Manimize web app (M2, Jo 2026-12-19).
+# Live at https://jon44ai-svg.github.io/Manimize/ once Pages is set to
+# "GitHub Actions" source. Actions SHA-pinned like ci.yml (Dependabot
+# keeps them fresh); Pages action pins verified 2026-12-19 against the
+# official releases: configure-pages v6.0.0, upload-pages-artifact
+# v5.0.0, deploy-pages v5.0.1.
+#
+# No LFS: paper PDFs are Git LFS objects and must never be pulled here
+# (checkout lfs:false is the default; kept explicit so nobody flips it).
+# The build needs VITE_BASE=/Manimize/ (vite base wired from env by the
+# coordinator) and a 404.html copy of index.html for SPA deep links.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  FORCE_COLOR: "1"
+
+jobs:
+  build:
+    name: build Pages artifact
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          lfs: false
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - name: build web app under /Manimize/ base
+        run: bun run build
+        env:
+          VITE_BASE: /Manimize/
+      - name: SPA fallback for deep links
+        run: cp dist/index.html dist/404.html
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    name: deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
