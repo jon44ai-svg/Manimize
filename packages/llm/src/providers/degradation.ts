@@ -17,7 +17,7 @@ import type { DialectComplete } from "./dialect.js";
 /** One degradation step when a provider rejects the structured field:
  * json-schema -> json-object -> prompt-only; tool-use -> prompt-only.
  * Prompt-only still works because the pipeline parses fenced/raw JSON. */
-export function degradedMode(mode: StructuredMode): StructuredMode | null {
+function degradedMode(mode: StructuredMode): StructuredMode | null {
   if (mode === STRUCTURED_MODES.jsonSchema) return STRUCTURED_MODES.jsonObject;
   if (mode === STRUCTURED_MODES.jsonObject) return STRUCTURED_MODES.promptOnly;
   if (mode === STRUCTURED_MODES.toolUse) return STRUCTURED_MODES.promptOnly;
@@ -25,7 +25,7 @@ export function degradedMode(mode: StructuredMode): StructuredMode | null {
 }
 
 /** Every mode tried for one turn, strongest first; bounds total attempts. */
-export function modeLadder(start: StructuredMode): readonly StructuredMode[] {
+function modeLadder(start: StructuredMode): readonly StructuredMode[] {
   const ladder: StructuredMode[] = [start];
   let next = degradedMode(start);
   while (next !== null) {
