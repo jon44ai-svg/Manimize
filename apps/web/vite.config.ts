@@ -13,6 +13,9 @@ import { defineConfig } from "vite";
 const pkg = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 export default defineConfig({
+  // GitHub Pages project site lives under /Manimize/ (VITE_BASE set by
+  // .github/workflows/pages.yml); local/desktop builds stay at root.
+  base: process.env["VITE_BASE"] ?? "/",
   plugins: [react()],
   resolve: {
     alias: [

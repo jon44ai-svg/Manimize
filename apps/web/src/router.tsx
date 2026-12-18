@@ -172,8 +172,13 @@ const sceneRoute = createRoute({
   component: ScenePage,
 });
 
+// Base path follows the Vite base (GitHub Pages: /Manimize/); the SPA
+// fallback (404.html copy of index.html) makes deep links work there.
+const basepath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
 export const router = createRouter({
   routeTree: rootRoute.addChildren([indexRoute, papersRoute, sceneRoute]),
+  ...(basepath === "" ? {} : { basepath }),
 });
 
 declare module "@tanstack/react-router" {
