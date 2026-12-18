@@ -33,5 +33,6 @@ export {
   type SceneIssueCode,
   type ValidationResult,
 } from "./validate.js";
+export { parseExpression, type ExpressionParseResult } from "./expression.js";
 export { hashScene, stableStringify } from "./hash.js";
 export { sceneToFrame } from "./adapter.js";
