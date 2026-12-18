@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "@manimize/renderer": "file:../renderer",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "name": "@manimize/templates",
+  "private": true,
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
