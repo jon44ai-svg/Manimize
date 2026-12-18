@@ -76,7 +76,8 @@
         "packages/templates/src/templates/paper-riemann.ts",
         "packages/templates/src/templates/paper-scaling.ts",
         "packages/templates/src/templates/paper-wan.ts",
-        "scripts/bench.ts"
+        "scripts/bench.ts",
+        "packages/ir/src/expression-parser.ts"
       ],
       "rules": {
         "max-lines": "off"

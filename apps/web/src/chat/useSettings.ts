@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { loadSettings, saveSettings } from "../storage/index";
+import { loadSettings, saveSettings, type AppSettings } from "../storage/index";
 import { SETTINGS_SAVE_DEBOUNCE_MS, mockModeFromSearch } from "./config";
-import { isRecord } from "./normalize";
-import { normalizeSettings } from "./normalizeStorage";
 import {
   withEditedDecisionProvider,
   withEditedProvider,
@@ -15,6 +13,32 @@ import { useKeyDrafts } from "./useKeyDrafts";
 import { useModelList } from "./useModelList";
 import type { SettingsController } from "./controllerTypes";
 import type { SettingsView } from "./types";
+
+/** Map storage AppSettings (provider list) to the UI SettingsView. */
+function toSettingsView(app: AppSettings): SettingsView | null {
+  const provider =
+    app.providers.find((candidate) => candidate.id === app.selectedProviderId) ?? app.providers[0];
+  if (provider === undefined) return null;
+  return {
+    provider,
+    decisionEnabled: app.decisionEnabled,
+    decisionProvider: app.decisionProvider ?? initialSettings(null).decisionProvider,
+    rememberKey: false,
+  };
+}
+
+function toAppSettings(
+  view: SettingsView,
+  known: readonly SettingsView["provider"][],
+): AppSettings {
+  const providers = known.filter((candidate) => candidate.id !== view.provider.id);
+  return {
+    providers: [...providers, view.provider],
+    selectedProviderId: view.provider.id,
+    decisionProvider: view.decisionProvider,
+    decisionEnabled: view.decisionEnabled,
+  };
+}
 
 /**
  * Provider/decision settings state. Assumed sibling shapes (coordinator
@@ -31,6 +55,7 @@ export function useSettings(): SettingsController {
   );
   const [settings, setSettings] = useState<SettingsView>(() => initialSettings(mock));
   const hydratedRef = useRef(mock !== null);
+  const knownProvidersRef = useRef<readonly SettingsView["provider"][]>([]);
   const settingsRef = useRef(settings);
   useEffect(() => {
     settingsRef.current = settings;
@@ -48,9 +73,9 @@ export function useSettings(): SettingsController {
     let cancelled = false;
     void (async () => {
       try {
-        const raw: unknown = await loadSettings();
-        const unwrapped = isRecord(raw) && "settings" in raw ? raw["settings"] : raw;
-        const loaded = normalizeSettings(unwrapped);
+        const app = loadSettings();
+        knownProvidersRef.current = app.providers;
+        const loaded = toSettingsView(app);
         if (!cancelled && loaded !== null) setSettings(loaded);
         if (!cancelled) await loadSavedKeys(loaded ?? settingsRef.current);
       } catch {
@@ -67,7 +92,7 @@ export function useSettings(): SettingsController {
   useEffect(() => {
     if (mock !== null || !hydratedRef.current) return;
     const timer = window.setTimeout(() => {
-      void Promise.resolve(saveSettings(settings)).catch(() => undefined);
+      saveSettings(toAppSettings(settings, knownProvidersRef.current));
     }, SETTINGS_SAVE_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
   }, [settings, mock]);
