@@ -16,7 +16,8 @@
     "@tanstack/react-router": "1.171.0",
     "katex": "0.16.47",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@manimize/llm": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "19.3.4",

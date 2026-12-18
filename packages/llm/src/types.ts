@@ -1,0 +1,184 @@
+/**
+ * Shared M2 contracts (coordinator-owned; streams implement against these).
+ * Protocol-family based, per Jo 2026-12-19: "Use compatible llm apis, not
+ * just openai and anthropic" + "use jev compatible models for decision
+ * points". Absence is explicit (null), never optional-field soup.
+ */
+
+export const PROTOCOLS = {
+  openAiChat: "openai-chat",
+  openAiResponses: "openai-responses",
+  anthropicMessages: "anthropic-messages",
+} as const;
+export type Protocol = (typeof PROTOCOLS)[keyof typeof PROTOCOLS];
+
+export const AUTH_STYLES = {
+  bearer: "bearer",
+  xApiKey: "x-api-key",
+  none: "none",
+} as const;
+export type AuthStyle = (typeof AUTH_STYLES)[keyof typeof AUTH_STYLES];
+
+export const STRUCTURED_MODES = {
+  jsonSchema: "json-schema",
+  toolUse: "tool-use",
+  jsonObject: "json-object",
+  promptOnly: "prompt-only",
+} as const;
+export type StructuredMode = (typeof STRUCTURED_MODES)[keyof typeof STRUCTURED_MODES];
+
+export interface ProviderCapabilities {
+  readonly streaming: boolean;
+  readonly structuredOutput: StructuredMode;
+  readonly modelList: boolean;
+  readonly usage: boolean;
+}
+
+/** One configurable compatible endpoint. Presets are just prefilled values. */
+export interface ProviderConfig {
+  readonly id: string;
+  readonly name: string;
+  readonly protocol: Protocol;
+  /** Base URL without trailing slash, e.g. https://api.openai.com/v1 */
+  readonly baseUrl: string;
+  readonly authStyle: AuthStyle;
+  readonly requiresKey: boolean;
+  readonly model: string;
+  readonly capabilities: ProviderCapabilities;
+  readonly extraHeaders: Readonly<Record<string, string>>;
+}
+
+export interface ChatMessage {
+  readonly role: "system" | "user" | "assistant";
+  readonly content: string;
+}
+
+export interface TokenUsage {
+  readonly inputTokens: number | null;
+  readonly outputTokens: number | null;
+}
+
+export type FetchFn = (input: string, init: RequestInit) => Promise<Response>;
+
+export interface ChatRequest {
+  readonly provider: ProviderConfig;
+  readonly apiKey: string | null;
+  readonly messages: readonly ChatMessage[];
+  readonly maxOutputTokens: number;
+  /** JSON Schema for structured output; null = plain text turn. */
+  readonly jsonSchema: Readonly<Record<string, unknown>> | null;
+  readonly schemaName: string;
+  readonly signal: AbortSignal;
+  readonly fetchFn: FetchFn;
+  readonly onTextDelta: (delta: string) => void;
+}
+
+export interface ChatResult {
+  readonly text: string;
+  readonly usage: TokenUsage;
+  readonly model: string;
+  readonly finishReason: string | null;
+}
+
+export type LlmErrorCode =
+  | "http"
+  | "network"
+  | "aborted"
+  | "timeout"
+  | "bad_response"
+  | "missing_key"
+  | "unsupported";
+
+export class LlmError extends Error {
+  readonly code: LlmErrorCode;
+  readonly status: number | null;
+  constructor(code: LlmErrorCode, message: string, status: number | null = null) {
+    super(message);
+    this.name = "LlmError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+export interface LlmPort {
+  complete(request: ChatRequest): Promise<ChatResult>;
+  listModels(input: {
+    readonly provider: ProviderConfig;
+    readonly apiKey: string | null;
+    readonly signal: AbortSignal;
+    readonly fetchFn: FetchFn;
+  }): Promise<readonly string[]>;
+}
+
+/* ---------------- Jev / System-One-compatible decisions ---------------- */
+
+export type DecisionQuestion =
+  | { readonly type: "noul"; readonly instructions: string; readonly criteria: string | null }
+  | {
+      readonly type: "choice";
+      readonly instructions: string;
+      readonly criteria: Readonly<Record<string, string | null>>;
+    }
+  | { readonly type: "score"; readonly instructions: string; readonly criteria: readonly string[] };
+
+export type DecisionAnswer =
+  | { readonly type: "noul"; readonly noul: number }
+  | {
+      readonly type: "choice";
+      readonly choice: string;
+      readonly probabilities: Readonly<Record<string, number>>;
+      readonly confidence: number;
+    }
+  | {
+      readonly type: "score";
+      readonly score: number;
+      readonly probabilities: readonly number[];
+      readonly confidence: number;
+    };
+
+export interface DecisionProviderConfig {
+  readonly id: string;
+  readonly name: string;
+  /** Base URL without trailing slash, e.g. https://api.typesafe.ai */
+  readonly baseUrl: string;
+  /** Path appended to baseUrl, e.g. /v1/systemone */
+  readonly path: string;
+  readonly model: string;
+  readonly requiresKey: boolean;
+}
+
+export interface DecisionResult {
+  readonly model: string;
+  readonly answers: Readonly<Record<string, DecisionAnswer>>;
+  readonly usage: TokenUsage;
+}
+
+export interface DecisionPort {
+  decide(input: {
+    readonly provider: DecisionProviderConfig;
+    readonly apiKey: string | null;
+    readonly state: unknown;
+    readonly questions: Readonly<Record<string, DecisionQuestion>>;
+    readonly signal: AbortSignal;
+    readonly fetchFn: FetchFn;
+  }): Promise<DecisionResult>;
+}
+
+export const DECISION_POINTS = {
+  injectionGuard: "injection-guard",
+  intentRouting: "intent-routing",
+  templateRanking: "template-ranking",
+  repairTriage: "repair-triage",
+  qualityGate: "quality-gate",
+} as const;
+export type DecisionPoint = (typeof DECISION_POINTS)[keyof typeof DECISION_POINTS];
+
+export interface DecisionLogEntry {
+  readonly id: string;
+  readonly at: string;
+  readonly point: DecisionPoint;
+  readonly source: "jev" | "fallback";
+  readonly summary: string;
+  readonly probabilities: Readonly<Record<string, number>>;
+  readonly latencyMs: number;
+}

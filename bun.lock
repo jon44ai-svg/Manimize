@@ -6,6 +6,7 @@
       "name": "manimize",
       "dependencies": {
         "@manimize/ir": "workspace:*",
+        "@manimize/llm": "workspace:*",
         "@manimize/renderer": "workspace:*",
         "@manimize/templates": "workspace:*",
       },
@@ -33,6 +34,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@manimize/ir": "workspace:*",
+        "@manimize/llm": "workspace:*",
         "@manimize/renderer": "workspace:*",
         "@manimize/templates": "workspace:*",
         "@tanstack/react-router": "1.171.0",
@@ -51,6 +53,15 @@
       "name": "@manimize/ir",
       "version": "0.1.0",
       "dependencies": {
+        "zod": "4.6.7",
+      },
+    },
+    "packages/llm": {
+      "name": "@manimize/llm",
+      "version": "0.1.0",
+      "dependencies": {
+        "@manimize/ir": "workspace:*",
+        "@manimize/templates": "workspace:*",
         "zod": "4.6.7",
       },
     },
@@ -166,6 +177,8 @@
     "@manimize/desktop": ["@manimize/desktop@workspace:apps/desktop"],
 
     "@manimize/ir": ["@manimize/ir@workspace:packages/ir"],
+
+    "@manimize/llm": ["@manimize/llm@workspace:packages/llm"],
 
     "@manimize/renderer": ["@manimize/renderer@workspace:packages/renderer"],
 

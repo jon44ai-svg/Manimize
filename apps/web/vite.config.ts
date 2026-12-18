@@ -24,6 +24,7 @@ export default defineConfig({
       },
       { find: /^@manimize\/renderer$/, replacement: pkg("../../packages/renderer/src/index.ts") },
       { find: /^@manimize\/templates$/, replacement: pkg("../../packages/templates/src/index.ts") },
+      { find: /^@manimize\/llm$/, replacement: pkg("../../packages/llm/src/index.ts") },
     ],
   },
   server: { port: 5173 },
