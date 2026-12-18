@@ -11,13 +11,13 @@
   },
   "dependencies": {
     "@manimize/ir": "workspace:*",
+    "@manimize/llm": "workspace:*",
     "@manimize/renderer": "workspace:*",
     "@manimize/templates": "workspace:*",
     "@tanstack/react-router": "1.171.0",
     "katex": "0.16.47",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "@manimize/llm": "workspace:*"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/react": "19.3.4",

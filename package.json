@@ -23,17 +23,22 @@
     "tauri": "bun run --filter @manimize/desktop tauri",
     "test": "bun run build:packages && vitest run",
     "test:e2e": "playwright test",
-    "typecheck": "bun run --filter @manimize/ir typecheck && bun run --filter @manimize/renderer typecheck && bun run --filter @manimize/templates typecheck && bun run --filter @manimize/llm typecheck && bun run --filter @manimize/web typecheck && tsc -p tsconfig.json --noEmit"
+    "typecheck": "bun run --filter @manimize/ir typecheck && bun run --filter @manimize/renderer typecheck && bun run --filter @manimize/templates typecheck && bun run --filter @manimize/llm typecheck && bun run --filter @manimize/web typecheck && tsc -p tsconfig.json --noEmit",
+    "mock": "bun scripts/mock-llm.ts",
+    "eval": "bun scripts/eval.ts",
+    "eval:mock": "bun scripts/eval.ts --mock",
+    "knip": "knip"
   },
   "dependencies": {
     "@manimize/ir": "workspace:*",
+    "@manimize/llm": "workspace:*",
     "@manimize/renderer": "workspace:*",
-    "@manimize/templates": "workspace:*",
-    "@manimize/llm": "workspace:*"
+    "@manimize/templates": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
     "@types/node": "26.6.12",
+    "knip": "6.56.2",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "react": "19.3.1",

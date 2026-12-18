@@ -1,1 +1,21 @@
-{"dependencies":{"@manimize/ir":"workspace:*","@manimize/templates":"workspace:*","zod":"4.6.7"},"exports":{".":{"default":"./dist/index.js","types":"./dist/index.d.ts"}},"name":"@manimize/llm","private":true,"scripts":{"build":"tsc -p tsconfig.build.json","typecheck":"tsc -p tsconfig.json --noEmit"},"type":"module","version":"0.1.0"}
+{
+  "name": "@manimize/llm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@manimize/ir": "workspace:*",
+    "@manimize/templates": "workspace:*",
+    "zod": "4.6.7"
+  }
+}
