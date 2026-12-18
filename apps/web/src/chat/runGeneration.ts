@@ -96,7 +96,7 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
     throw new DOMException("Generation cancelled", "AbortError");
   }
   return {
-    kind: result.kind === "error" || result.kind === "cancelled" ? "unknown" : result.kind,
+    kind: result.kind === "error" ? "unknown" : result.kind,
     scene: result.scene,
     text: result.text,
     note: result.kind === "patch" ? result.text : null,
