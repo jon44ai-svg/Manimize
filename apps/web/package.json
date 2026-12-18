@@ -1,0 +1,28 @@
+{
+  "name": "@manimize/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@manimize/ir": "workspace:*",
+    "@manimize/renderer": "workspace:*",
+    "@manimize/templates": "workspace:*",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-store": "0.11.4",
+    "@tanstack/store": "0.11.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.4"
+  }
+}
