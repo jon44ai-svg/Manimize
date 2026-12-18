@@ -22,19 +22,41 @@ no code change per vendor.
 - `json-object` on Anthropic has no wire field, so it behaves as
   prompt-only there. Prompt-only everywhere means: no structured field,
   the pipeline parses fenced/raw JSON.
-- Degradation: if a provider rejects the structured field (HTTP 400/422
-  whose message names `response_format`/`json_schema`/`tools`/…), the
-  client retries **once** one step down (json-schema → json-object →
-  prompt-only; tool-use → prompt-only). Rejection happens before any
-  streamed delta, so the retry cannot duplicate text. Unrelated errors
-  are never retried.
+- Degradation (revised 2026-12-19 after Jo's live OpenRouter 400): any
+  HTTP 400/422 while a structured field is on the wire walks the whole
+  ladder — json-schema → json-object → prompt-only, tool-use →
+  prompt-only — retrying each step, even when the message is generic.
+  Aggregators wrap an upstream structured-output rejection as e.g.
+  OpenRouter's "Provider returned error", so message-sniffing for
+  `response_format`/`json_schema` (the old rule, one step only) missed
+  exactly the failures it existed for. Attempts are bounded by the
+  ladder (≤3 calls); an unrelated 400 (model-not-found, context length)
+  pays at most two extra calls and then surfaces its own error. The
+  retry never happens after a streamed delta (no duplicated text), and
+  never for 401/403/404/429/5xx, network or abort failures, plain-text
+  turns (no schema sent), or prompt-only providers. A mode proven after
+  a rejection is remembered in-memory on the client instance, keyed by
+  provider id + base URL + protocol + model + configured mode, so later
+  turns skip the failing call; nothing is persisted, and an explicit
+  settings change (different configured mode) is always re-tried fresh.
+  Note the web app currently constructs a fresh client per generation
+  turn, so the cache only pays off within a turn (repair attempts)
+  until the client is hoisted to a shared instance.
 - `listModels` is `GET {base}/models` for every dialect; it accepts
   `{data:[{id}]}`, `{models:[{id|name}]}` and bare-array shapes. Any
   failure throws `LlmError` so the UI falls back to a manually typed id.
-- Errors are `LlmError` with code/status; messages are sanitized (the
-  exact key, `Bearer …` and `x-api-key …` values are redacted) and never
-  contain the key or Authorization value. Abort signals pass through;
-  aborts map to code `aborted`, fetch failures to `network`.
+- Errors are `LlmError` with code/status. The message carries the most
+  detail the provider offered: `error.message` plus `code`/`type`/
+  `status`/`param` tags and aggregator `error.metadata` (`provider_name`
+  and the nested `raw` upstream message), composed and capped at 600
+  chars (`providers/provider-error.ts`). If the degradation ladder is
+  exhausted, the most detailed rejection seen is the one surfaced, not
+  necessarily the last. All of it is sanitized before it can reach the
+  UI (the exact key, `Bearer …` and `x-api-key …` values are redacted,
+  redaction before truncation) and flows through the existing
+  pipeline `error.message` → chat error banner path unchanged. Abort
+  signals pass through; aborts map to code `aborted`, fetch failures
+  to `network`.
 - Non-streaming turns (or a JSON reply to a streaming request) still emit
   the full text once via `onTextDelta`.
 
@@ -42,8 +64,16 @@ no code change per vendor.
 
 Model is intentionally empty in every preset — ids churn; list models or
 type one. Structured support can vary per model even where the endpoint
-supports it (OpenRouter/Groq/Together especially); degradation covers
-rejection, and the user can lower the mode per provider.
+supports it (OpenRouter/Groq/Together especially). The OpenRouter preset
+keeps the json-schema default: with the ladder + learned-mode cache it
+self-heals per model at the cost of one doomed call on the first turn,
+whereas defaulting lower would silently give up schema enforcement for
+every model that does support it. The user can still lower the mode per
+provider. OpenRouter's models endpoint also exposes per-model
+`supported_parameters`, but using it would need a models fetch (and its
+failure modes) before the first turn plus a wider `LlmPort` contract;
+the reactive ladder reaches the same mode without either, so it stays
+unused unless first-turn latency becomes a measured problem.
 
 | Preset | Base URL | Auth | Structured | Source |
 |---|---|---|---|---|
@@ -71,4 +101,8 @@ Notes / honest limits:
   direct browser calls; the Tauri HTTP proxy (stream F) is the escape
   hatch. This client itself is transport-agnostic (`fetchFn` injected).
 - No live calls were made in tests (mock `fetchFn` only); wire shapes are
-  from the docs above, not from captured traffic.
+  from the docs above, not from captured traffic. The mock server
+  reproduces the aggregator failure for e2e: models
+  `mock-reject-json-schema` (generic 400 + `metadata.raw` while
+  `response_format` is json_schema) and `mock-reject-structured` (same
+  for any `response_format`) in `scripts/mock-llm.ts`.

@@ -13,8 +13,10 @@ import {
  * 2026-12-19). Presets are only prefilled ProviderConfig values: base URL,
  * protocol, auth and the strongest structured mode the provider documents.
  * Model is left empty on purpose — model ids churn; the UI lists models or
- * the user types one. Support can still vary per model (the client
- * degrades once on a structured-field rejection).
+ * the user types one. Support can still vary per model; the client walks
+ * the degradation ladder on a 400/422 and remembers what worked, so the
+ * strongest documented mode is the right default even for aggregators
+ * like OpenRouter whose structured support is per-model.
  */
 
 interface PresetSeed {

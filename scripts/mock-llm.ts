@@ -4,6 +4,8 @@
  * (POST /v1/messages) and Jev/System-One (POST /v1/systemone) dialects,
  * streaming SSE and non-streaming, CORS allow-all, no key required.
  * Prompt keywords select the envelope; see scripts/mock-scenes.ts.
+ * Models mock-reject-json-schema / mock-reject-structured reproduce an
+ * aggregator's generic structured-output 400 (docs/PROVIDERS.md).
  * Run: bun scripts/mock-llm.ts   (MOCK_PORT, default 8799; MOCK_HOST)
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -24,7 +26,34 @@ const MODELS = {
   data: [
     { id: "mock-1", object: "model", owned_by: "manimize-mock" },
     { id: "mock-decision", object: "model", owned_by: "manimize-mock" },
+    { id: "mock-reject-json-schema", object: "model", owned_by: "manimize-mock" },
+    { id: "mock-reject-structured", object: "model", owned_by: "manimize-mock" },
   ],
+};
+
+/** Aggregator-style generic 400 for structured-output rejection: the top
+ * message names nothing, the detail hides in error.metadata.raw, exactly
+ * like OpenRouter (2026-12-19). mock-reject-json-schema rejects only
+ * json_schema (client should land on json_object); mock-reject-structured
+ * rejects any response_format (client should land on prompt-only). */
+function rejectsStructured(body: Json): boolean {
+  const format = body["response_format"];
+  if (!isRecord(format)) return false;
+  if (body["model"] === "mock-reject-structured") return true;
+  return body["model"] === "mock-reject-json-schema" && format["type"] === "json_schema";
+}
+
+const STRUCTURED_400 = {
+  error: {
+    message: "Provider returned error",
+    code: 400,
+    metadata: {
+      provider_name: "MockUpstream",
+      raw: JSON.stringify({
+        error: { message: "response_format is not supported by this model" },
+      }),
+    },
+  },
 };
 
 async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -53,7 +82,9 @@ async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
     return;
   }
   const body = await readBody(req);
-  if (path === "/v1/chat/completions") await openAiChat(res, body);
+  if (path === "/v1/chat/completions" && rejectsStructured(body)) {
+    sendJson(res, 400, STRUCTURED_400);
+  } else if (path === "/v1/chat/completions") await openAiChat(res, body);
   else if (path === "/v1/messages") await anthropicMessages(res, body);
   else if (path === "/v1/systemone") systemOne(res, body);
   else sendJson(res, 404, { error: { message: `unknown route ${path}`, type: "not_found" } });
