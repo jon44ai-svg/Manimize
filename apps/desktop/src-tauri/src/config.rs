@@ -1,0 +1,33 @@
+//! Tunables for the Rust platform commands (config, not magic literals).
+//! The HTTP defaults mirror `packages/llm/src/config.ts`
+//! (`GENERATION_LIMITS.requestTimeoutMs`); keep them in step by hand —
+//! there is no codegen across the IPC boundary.
+
+use std::time::Duration;
+
+/// Total deadline for one `http_request` (connect through body read)
+/// when the caller does not pass `timeoutMs`.
+pub const DEFAULT_HTTP_TIMEOUT: Duration = Duration::from_millis(120_000);
+/// Caller-supplied timeouts are clamped into this range.
+pub const MIN_HTTP_TIMEOUT: Duration = Duration::from_millis(1_000);
+pub const MAX_HTTP_TIMEOUT: Duration = Duration::from_millis(300_000);
+/// Connect-phase deadline, so a dead host fails before the total deadline.
+pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+/// Redirect hops followed, each re-validated against the URL policy.
+pub const MAX_REDIRECTS: usize = 5;
+/// Response body cap. Provider JSON/SSE replies are far below this; the
+/// cap exists so a hostile or broken endpoint cannot exhaust memory,
+/// since the whole body is buffered before crossing IPC.
+pub const MAX_RESPONSE_BODY_BYTES: usize = 16 * 1024 * 1024;
+/// Request body cap (prompts are capped far lower on the TS side).
+pub const MAX_REQUEST_BODY_BYTES: usize = 4 * 1024 * 1024;
+/// Header count cap for one request.
+pub const MAX_REQUEST_HEADERS: usize = 64;
+
+/// Keychain identifier (`service` / `account`) length cap, in chars.
+pub const MAX_KEYCHAIN_ID_CHARS: usize = 256;
+/// Secret length cap, in bytes. Note Windows Credential Manager caps a
+/// credential blob at 2560 bytes, so a secret this command accepts can
+/// still be rejected by that store; the error surfaces, nothing is
+/// truncated.
+pub const MAX_SECRET_BYTES: usize = 8 * 1024;

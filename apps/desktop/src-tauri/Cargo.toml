@@ -14,3 +14,20 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# OS credential store (macOS Keychain / Windows Credential Manager /
+# Linux Secret Service) behind the default `v1` Entry API. BYOK keys only;
+# never synced, never logged.
+keyring = "4"
+# Provider HTTP proxy. rustls only (no OpenSSL/native-tls): in reqwest 0.13
+# the feature is named `rustls` (renamed from `rustls-tls` in 0.12) and
+# verifies against the OS trust store. No `json`/`query`/`form`: callers
+# send and parse raw text bodies.
+reqwest = { version = "0.13", default-features = false, features = [
+    "rustls",
+    "http2",
+    "charset",
+] }
+# `rt` for spawn_blocking around the synchronous keychain calls. Tauri's
+# async runtime already runs on tokio; this is the same runtime, not a
+# second one.
+tokio = { version = "1", features = ["rt"] }
