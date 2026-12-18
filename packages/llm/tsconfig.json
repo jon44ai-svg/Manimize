@@ -1,1 +1,10 @@
-{"compilerOptions":{"outDir":"dist","paths":{"@manimize/ir":["../ir/src/index.ts"],"@manimize/ir/frame":["../ir/src/frame.ts"],"@manimize/renderer":["../renderer/src/index.ts"],"@manimize/templates":["../templates/src/index.ts"]},"rootDir":"src"},"extends":"../../tsconfig.base.json","include":["src"]}
+{
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "extends": "../../tsconfig.base.json",
+  "include": [
+    "src"
+  ]
+}
