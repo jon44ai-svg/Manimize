@@ -1,4 +1,4 @@
-import { readdirSync, existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
@@ -6,8 +6,8 @@ import { defineConfig } from "@playwright/test";
 /**
  * Reuse the Chrome that Puppeteer already downloaded instead of making
  * Playwright fetch its own browser. Override with PUPPETEER_EXECUTABLE_PATH
- * or CHROME_PATH; falls back to Playwright's bundled chromium if neither
- * the env var nor a Puppeteer cache entry exists.
+ * or CHROME_PATH; falls back to Playwright's bundled chromium (what CI
+ * installs) if neither the env var nor a Puppeteer cache entry exists.
  */
 function puppeteerChrome(): string | undefined {
   const fromEnv = process.env["PUPPETEER_EXECUTABLE_PATH"] ?? process.env["CHROME_PATH"];
@@ -22,6 +22,8 @@ function puppeteerChrome(): string | undefined {
 }
 
 const executablePath = puppeteerChrome();
+// CI builds once in the build job and sets E2E_SKIP_BUILD=1 for e2e.
+const skipBuild = process.env["E2E_SKIP_BUILD"] === "1";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -29,11 +31,16 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL: "http://127.0.0.1:4173",
-    launchOptions: executablePath === undefined ? {} : { executablePath },
+    launchOptions: {
+      ...(executablePath === undefined ? {} : { executablePath }),
+      // Headless WebGL2 via SwiftShader is the CI baseline.
+      args: ["--use-angle=swiftshader"],
+    },
   },
   webServer: {
     command:
-      "bun run build:web && bun run --filter @manimize/web preview -- --host 127.0.0.1 --port 4173",
+      (skipBuild ? "" : "bun run build:web && ") +
+      "bun run --filter @manimize/web preview -- --host 127.0.0.1 --port 4173",
     url: "http://127.0.0.1:4173",
     reuseExistingServer: !process.env["CI"],
     timeout: 120_000,

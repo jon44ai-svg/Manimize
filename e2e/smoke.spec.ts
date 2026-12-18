@@ -1,5 +1,5 @@
 /**
- * Playwright smoke stub (M0, stream C).
+ * Playwright smoke (M0 stream C, wired to the real app in M1).
  *
  * Contract with the scaffold stream:
  *   - playwright.config.* at repo root: testDir ./e2e, baseURL + webServer
@@ -15,25 +15,24 @@
  * Template/slider/orbit behaviour belongs in per-milestone specs (M1+),
  * golden-frame tests next to the renderer.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test } from "@playwright/test";
 
 const SELECTORS = {
   appRoot: '[data-testid="app-root"]',
   stageCanvas: '[data-testid="stage-canvas"]',
-  // TODO(M1): backend indicator hook, e.g. data-testid="render-backend"
-  // with data-backend="webgl2"|"webgpu"; assert it matches the project
-  // so a silent WebGPU->WebGL fallback fails instead of passing vacuously.
+  // Backend indicator (data-testid="render-backend", data-backend attr)
+  // is asserted per template in templates.spec.ts.
 } as const;
 
-test.describe('smoke', () => {
-  test('app boots, stage renders, no console errors', async ({ page }) => {
+test.describe("smoke", () => {
+  test("app boots, stage renders, no console errors", async ({ page }) => {
     const consoleErrors: string[] = [];
-    page.on('console', (message) => {
-      if (message.type() === 'error') consoleErrors.push(message.text());
+    page.on("console", (message) => {
+      if (message.type() === "error") consoleErrors.push(message.text());
     });
-    page.on('pageerror', (error) => consoleErrors.push(String(error)));
+    page.on("pageerror", (error) => consoleErrors.push(String(error)));
 
-    await page.goto('/');
+    await page.goto("/");
 
     await expect(page).toHaveTitle(/manimize/i);
     await expect(page.locator(SELECTORS.appRoot)).toBeVisible();
