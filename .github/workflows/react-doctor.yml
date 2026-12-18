@@ -1,0 +1,46 @@
+# React Doctor, advisory only (pattern reused from mc-mobile, 2026-12-18).
+#
+# Applicability: Manimize's frontend framework is an M0 scaffold decision.
+# This workflow only earns its keep if the shell is React-based (incl.
+# TanStack Redact, as in mc-mobile). If the scaffold picks a non-React
+# shell, delete this file instead of letting it report zero diagnostics.
+# Detection is dependency based: react/react-dom must stay declared in
+# package.json (devDependencies is enough) or the scan silently reports
+# nothing. Scanner version pinned to match the devDependency the scaffold
+# stream adds, so new rules never appear unannounced; keep them in sync.
+# Flip `blocking` to `error` only after the shell lands and the baseline
+# is clean — and then assert reactDetected in the JSON report.
+name: React Doctor
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  statuses: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  react-doctor:
+    name: react-doctor (advisory)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Needed for --scope changed diffing against the base ref.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: millionco/react-doctor@695e46eee203a5d1855020191aa7e9c010a1250e # v2.4.0
+        with:
+          version: '0.9.23'
+          blocking: none
+          scope: changed
