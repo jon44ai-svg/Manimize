@@ -93,7 +93,7 @@ export function Stage({
         start(new ThreeRenderer());
       });
     } else {
-      start(new Canvas2dRenderer());
+      start(new Canvas2dRenderer({ drawTex: false })); // KaTeX overlay typesets labels
     }
 
     return () => {

@@ -51,6 +51,12 @@ export interface Canvas2dOptions {
   readonly padding?: number;
   /** Injectable for tests / OffscreenCanvas. */
   readonly createLayer?: (width: number, height: number) => CanvasLike;
+  /**
+   * Draw `tex` nodes with the plain-text fallback (default true, for
+   * headless/export). Hosts that typeset KaTeX in a DOM overlay pass
+   * false so labels are not drawn twice.
+   */
+  readonly drawTex?: boolean;
   readonly now?: () => number;
 }
 
@@ -70,6 +76,7 @@ export class Canvas2dRenderer implements RendererPort {
   readonly #padding: number;
   readonly #createLayer: (w: number, h: number) => CanvasLike;
   readonly #now: () => number;
+  readonly #drawTex: boolean;
   readonly #fps = new FpsMeter();
   #canvas: CanvasLike | null = null;
   #ctx: CtxLike | null = null;
@@ -94,6 +101,7 @@ export class Canvas2dRenderer implements RendererPort {
         return c as unknown as CanvasLike;
       });
     this.#now = options.now ?? (() => performance.now());
+    this.#drawTex = options.drawTex ?? true;
   }
 
   mount(canvas: HTMLCanvasElement | CanvasLike): void {
@@ -313,6 +321,7 @@ export class Canvas2dRenderer implements RendererPort {
         break;
       }
       case "tex": {
+        if (!this.#drawTex) break;
         const [x, y] = X(node.at);
         ctx.font = `italic ${s.fontSize ?? 20}px Georgia, 'Times New Roman', serif`;
         ctx.fillStyle = s.fill ?? DEFAULT_FG;
