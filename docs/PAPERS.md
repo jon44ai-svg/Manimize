@@ -138,16 +138,15 @@ journalistic/scholarly use with attribution); local research use only here.
 ## Git LFS push status (2026-12-18)
 
 PDFs are committed as LFS pointers (`.gitattributes` + `git lfs track`,
-git-lfs 3.4.1 installed in the VM). **LFS objects could not be uploaded from
-this environment:** the PAT lives in Secure Vault (value unreadable) and the
-connector only authorizes requests to `api.github.com`, while the Git LFS
-batch/upload API lives on `github.com/<owner>/<repo>.git/info/lfs/...`.
-Pointer files therefore reach GitHub via the Git Data API, but the objects
-(~65 MB) do not — a fresh clone will fail to smudge the PDFs until objects
-are pushed. Fix options, either: (1) Jo runs `git lfs push origin main` from
-a machine with GitHub credentials after pulling, or (2) register a
-`github.com` host credential for Muse (secure setup) so the LFS batch API
-can be called with the PAT. CI does not fetch LFS objects
-(`actions/checkout` default `lfs: false`), so CI is unaffected and no LFS
-bandwidth is consumed there. Free tier: 1 GB LFS storage + 1 GB/month
-bandwidth per account; this set is ~65 MB.
+git-lfs 3.4.1 installed in the VM). **Update 2026-12-19: all 10 LFS objects
+uploaded and verified.** Jo registered a second Secure Vault credential
+(`custom.github-lfs`, same PAT, bearer, host `github.com`); the helper
+`~/workspace/custom-connectors/custom.github-lfs/bin/github_lfs.py` called
+the LFS batch API, PUT each object to the returned pre-signed S3 href with
+the batch-issued headers verbatim, and every verify action returned 200.
+Batch download check then offered a download action for all 10 objects, and
+a fresh shallow clone smudged `1706.03762.pdf` (2,215,244 B) with SHA-256
+`bdfaa68d…df697` matching the manifest above. CI does not fetch LFS objects
+(`actions/checkout` default `lfs: false`), so CI consumes no LFS bandwidth.
+Free tier: 1 GB LFS storage + 1 GB/month bandwidth per account; this set is
+~67 MB.
