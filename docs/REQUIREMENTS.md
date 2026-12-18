@@ -23,3 +23,6 @@ bun/pnpm over npm, uv over pip; strict TS, SOLID for non-one-offs; oxc (oxlint/o
 - Separate kanban board for Manimize (not the mc-mobile board); per-project estimation data.
 - M0 in parallel streams with worktrees; CI from the start: SHA-pinned actions, bun frozen install, check/test/build, Playwright smoke; react-doctor advisory if the shell is React-based.
 - Benchmarking from M0: headless template frame-time measurement (scripts/bench.ts) so the OPTIMIZATION.md targets (60fps preview, slider <16ms, export ≥2× realtime) are measurable, not aspirational.
+
+## 2026-12-18 ~21:35 IST — M0+M1 build approved and integrated
+- Jo approved building M0+M1 in `~/workspace/manimize` and pushing `main` to the public repo. Delivered: bun-workspace monorepo, canonical IR (authoring + sampled frame layers), Canvas2D + Three renderer adapters, 10 templates with sliders/KaTeX labels, gallery + scene stage (play/pause/seek/fps), CI + react-doctor advisory, headless bench, Playwright e2e with actual-footage screenshots. Tauri desktop remains a skeleton until built on a machine with cargo.

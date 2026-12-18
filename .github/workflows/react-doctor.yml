@@ -1,12 +1,9 @@
 # React Doctor, advisory only (pattern reused from mc-mobile, 2026-12-18).
 #
-# Applicability: Manimize's frontend framework is an M0 scaffold decision.
-# This workflow only earns its keep if the shell is React-based (incl.
-# TanStack Redact, as in mc-mobile). If the scaffold picks a non-React
-# shell, delete this file instead of letting it report zero diagnostics.
-# Detection is dependency based: react/react-dom must stay declared in
-# package.json (devDependencies is enough) or the scan silently reports
-# nothing. Scanner version pinned to match the devDependency the scaffold
+# Applicability: the shell is React 19 (M0 decision, docs/DECISIONS.md),
+# so this scan is live. Detection is dependency based: react/react-dom
+# stay declared in the root package.json devDependencies or the scan
+# silently reports nothing. Scanner version pinned to match the devDependency the scaffold
 # stream adds, so new rules never appear unannounced; keep them in sync.
 # Flip `blocking` to `error` only after the shell lands and the baseline
 # is clean — and then assert reactDetected in the JSON report.
