@@ -7,9 +7,9 @@
  * Run: bun scripts/mock-llm.ts   (MOCK_PORT, default 8799; MOCK_HOST)
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { anthropicMessages, systemOne } from "./mock-dialects.ts";
-import { openAiChat } from "./mock-openai.ts";
-import { isRecord, sendJson, type Json } from "./mock-shared.ts";
+import { anthropicMessages, systemOne } from "./mock-dialects.js";
+import { openAiChat } from "./mock-openai.js";
+import { isRecord, sendJson, type Json } from "./mock-shared.js";
 
 async function readBody(req: IncomingMessage): Promise<Json> {
   const parts: Buffer[] = [];

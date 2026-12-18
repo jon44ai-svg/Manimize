@@ -1,15 +1,15 @@
 /** Eval case runners: generation (with one repair turn) + decision. */
-import type { GenerationCase } from "./eval-cases.ts";
-import type { DecisionCase } from "./eval-decision-cases.ts";
+import type { GenerationCase } from "./eval-cases.js";
+import type { DecisionCase } from "./eval-decision-cases.js";
 import {
   completeChat,
   decide,
   type ChatMessage,
   type EvalDecisionProvider,
   type EvalProvider,
-} from "./eval-provider.ts";
-import { checkEnvelope, parseEnvelope } from "./eval-validate.ts";
-import { sineSceneEnvelope } from "./mock-scenes.ts";
+} from "./eval-provider.js";
+import { checkEnvelope, parseEnvelope } from "./eval-validate.js";
+import { sineSceneEnvelope } from "./mock-scenes.js";
 
 const SYSTEM_PROMPT =
   "You generate Manimize scenes. Reply with ONE JSON object only, no prose: " +

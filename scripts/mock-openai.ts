@@ -1,6 +1,6 @@
 /** OpenAI-chat mock dialect: streaming SSE + non-streaming, tool calls. */
 import type { ServerResponse } from "node:http";
-import { envelopeForPrompt, isSlowPrompt } from "./mock-envelope.ts";
+import { envelopeForPrompt, isSlowPrompt } from "./mock-envelope.js";
 import {
   isRecord,
   readTurn,
@@ -9,7 +9,7 @@ import {
   streamChunks,
   tokenCounts,
   type Json,
-} from "./mock-shared.ts";
+} from "./mock-shared.js";
 
 const toolCall = (name: string, args: string): Json => ({
   id: "call_mock_1",

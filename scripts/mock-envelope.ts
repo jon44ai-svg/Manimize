@@ -1,5 +1,5 @@
 /** Keyword -> envelope selection for the mock LLM (deterministic). */
-import { pendulumSceneEnvelope, sineSceneEnvelope, type Envelope } from "./mock-scenes.ts";
+import { pendulumSceneEnvelope, sineSceneEnvelope, type Envelope } from "./mock-scenes.js";
 
 const TOPICS: readonly (readonly [string, string])[] = [
   ["projectile", "Projectile motion (mock)"],

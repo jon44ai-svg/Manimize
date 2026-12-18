@@ -8,10 +8,10 @@
  * MANIMIZE_EVAL_TIMEOUT_MS. Exit 1 on any failure, 2 on bad config.
  * Keys are read from env only and never printed.
  */
-import { GENERATION_CASES } from "./eval-cases.ts";
-import { DECISION_CASES } from "./eval-decision-cases.ts";
-import { runDecision, runGeneration, type Config, type Result } from "./eval-run.ts";
-import { startMockServer, type MockServer } from "./mock-llm.ts";
+import { GENERATION_CASES } from "./eval-cases.js";
+import { DECISION_CASES } from "./eval-decision-cases.js";
+import { runDecision, runGeneration, type Config, type Result } from "./eval-run.js";
+import { startMockServer, type MockServer } from "./mock-llm.js";
 
 function env(name: string): string | null {
   const value = process.env[name];

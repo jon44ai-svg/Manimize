@@ -4,7 +4,7 @@
  * envelope contract from docs/M2-CONTRACT.md plus authoring-IR shape,
  * not full semantic validity (the pipeline's validator owns that).
  */
-import type { GenerationCase } from "./eval-cases.ts";
+import type { GenerationCase } from "./eval-cases.js";
 
 type Json = Record<string, unknown>;
 const isRecord = (value: unknown): value is Json =>

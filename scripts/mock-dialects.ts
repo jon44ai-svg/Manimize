@@ -1,8 +1,8 @@
 /** Anthropic-messages and System-One mock response dialects. */
 import type { ServerResponse } from "node:http";
-import { answerDecision } from "./mock-decision.ts";
-import { envelopeForPrompt, isSlowPrompt } from "./mock-envelope.ts";
-import type { Envelope } from "./mock-scenes.ts";
+import { answerDecision } from "./mock-decision.js";
+import { envelopeForPrompt, isSlowPrompt } from "./mock-envelope.js";
+import type { Envelope } from "./mock-scenes.js";
 import {
   isRecord,
   readTurn,
@@ -13,7 +13,7 @@ import {
   tokenCounts,
   type Json,
   type Turn,
-} from "./mock-shared.ts";
+} from "./mock-shared.js";
 
 function envelopeText(turn: Turn): { envelope: Envelope; text: string } {
   const envelope = envelopeForPrompt(turn.lastUser, turn.historyHasScene);
