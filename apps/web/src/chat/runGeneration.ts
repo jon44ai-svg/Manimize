@@ -1,31 +1,25 @@
-import type { Scene } from "@manimize/ir";
+import { parseExpression, type Scene } from "@manimize/ir";
 import {
+  DECISION_THRESHOLDS,
   GENERATION_LIMITS,
   createDecisionClient,
+  createDecisionHooks,
   createLlmClient,
   generateScene,
+  type DecisionLogEntry,
   type DecisionProviderConfig,
+  type GenerationEvent,
   type ProviderConfig,
 } from "@manimize/llm";
+import { templates } from "@manimize/templates";
 import { platformFetch } from "../platform/index";
-import { normalizeEvent, normalizeOutcome } from "./normalize";
+import { normalizeEvent } from "./normalize";
 import type { ChatMessageView, GenerationEventView, GenerationOutcomeView } from "./types";
 
 /**
- * One generation turn through stream C's pipeline.
- *
- * Assumed generateScene shape (coordinator adapts if it drifts):
- *   generateScene({
- *     llm,              // LlmPort from createLlmClient()
- *     decision,         // DecisionPort from createDecisionClient() | null
- *     provider, apiKey, decisionProvider, decisionApiKey,
- *     prompt, history,  // history: { role, content }[], oldest first
- *     currentScene,     // Scene | null, for patch turns
- *     signal, fetchFn,  // fetchFn: platformFetch (FetchFn from types.ts)
- *     onEvent,          // (event: unknown) => void, normalized here
- *   }): Promise<unknown>  // normalized via normalizeOutcome
- * Events understood: status/message, text-delta/delta, partial-scene/scene,
- * decision/entry, usage — see normalizeEvent.
+ * One generation turn through the real pipeline (coordinator wiring):
+ * compatible-provider client + Jev decision hooks (fallbacks when the
+ * decision model is disabled/unconfigured) + safe expression checker.
  */
 
 export interface GenerationRequest {
@@ -41,27 +35,71 @@ export interface GenerationRequest {
   readonly onEvent: (event: GenerationEventView) => void;
 }
 
+function templateHintFromLog(log: readonly DecisionLogEntry[]): string | null {
+  const ranking = log.find((entry) => entry.point === "template-ranking");
+  if (ranking === undefined) return null;
+  let bestId: string | null = null;
+  let bestProbability = 0;
+  for (const [id, probability] of Object.entries(ranking.probabilities)) {
+    if (probability > bestProbability) {
+      bestId = id;
+      bestProbability = probability;
+    }
+  }
+  return bestProbability >= DECISION_THRESHOLDS.templateHintMinProbability ? bestId : null;
+}
+
 export async function runGeneration(request: GenerationRequest): Promise<GenerationOutcomeView> {
   const history = request.messages
-    .filter(
-      (message): message is ChatMessageView & { readonly role: "user" | "assistant" } =>
-        message.role !== "system",
-    )
+    .filter((message) => message.role !== "system")
     .slice(-GENERATION_LIMITS.maxHistoryMessages)
     .map((message) => ({ role: message.role, content: message.text }));
-  const result: unknown = await generateScene({
+  const decisionLog: DecisionLogEntry[] = [];
+  const catalog = templates.map((template) => ({
+    id: template.id,
+    title: template.title,
+    description: template.description,
+    params: template.params,
+    duration: template.duration,
+  }));
+  const result = await generateScene({
     llm: createLlmClient(),
-    decision: request.decisionEnabled ? createDecisionClient() : null,
     provider: request.provider,
     apiKey: request.apiKey,
-    decisionProvider: request.decisionEnabled ? request.decisionProvider : null,
-    decisionApiKey: request.decisionEnabled ? request.decisionApiKey : null,
-    prompt: request.prompt.slice(0, GENERATION_LIMITS.maxPromptChars),
-    history,
-    currentScene: request.currentScene,
-    signal: request.signal,
     fetchFn: platformFetch,
-    onEvent: (event: unknown) => request.onEvent(normalizeEvent(event)),
+    prompt: request.prompt.slice(0, GENERATION_LIMITS.maxPromptChars),
+    currentScene: request.currentScene,
+    sliderValues: null,
+    templateHint: null,
+    templateCatalog: catalog,
+    history,
+    decisionHooks: createDecisionHooks({
+      call: {
+        port: request.decisionEnabled ? createDecisionClient() : null,
+        provider: request.decisionEnabled ? request.decisionProvider : null,
+        apiKey: request.decisionApiKey,
+        fetchFn: platformFetch,
+      },
+      templates: catalog,
+      currentScene: request.currentScene,
+      prompt: request.prompt,
+    }),
+    expressionChecker: (expression) => parseExpression(expression).ok,
+    signal: request.signal,
+    timeoutMs: null,
+    onEvent: (event: GenerationEvent) => {
+      if (event.type === "decision") decisionLog.push(event.entry);
+      request.onEvent(normalizeEvent(event));
+    },
   });
-  return normalizeOutcome(result);
+  return {
+    kind: result.kind === "error" || result.kind === "cancelled" ? "unknown" : result.kind,
+    scene: result.scene,
+    text: result.text,
+    note: result.kind === "patch" ? result.text : null,
+    rawText: result.rawLastOutput,
+    usage: result.usage,
+    decisionLog,
+    templateHint: templateHintFromLog(decisionLog),
+  };
 }

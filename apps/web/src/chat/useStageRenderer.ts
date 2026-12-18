@@ -72,7 +72,7 @@ export function useStageRenderer(
       const clock = clockRef.current;
       if (clock === null) return;
       const t = clock.tick(now);
-      const sampled = sceneToFrame(sceneRef.current, paramsRef.current);
+      const sampled = sceneToFrame(sceneRef.current, paramsRef.current, t);
       renderer.setScene(applyViewToFrame(sampled, viewRef.current));
       renderer.render(t, paramsRef.current);
       if (now - lastTimeUpdate > TIME_UPDATE_INTERVAL_MS) {

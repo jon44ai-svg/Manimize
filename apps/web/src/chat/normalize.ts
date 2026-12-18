@@ -114,7 +114,10 @@ export function normalizeOutcome(value: unknown): GenerationOutcomeView {
 export function normalizeEvent(value: unknown): GenerationEventView {
   if (!isRecord(value)) return { type: "ignored" };
   const type = asString(value["type"]) ?? asString(value["kind"]);
-  const delta = asString(value["delta"]) ?? asString(value["textDelta"]);
+  const delta =
+    asString(value["delta"]) ??
+    asString(value["textDelta"]) ??
+    (type === "delta" ? asString(value["text"]) : null);
   if ((type === "text-delta" || type === "delta" || type === "token") && delta !== null) {
     return { type: "text-delta", delta };
   }
@@ -128,7 +131,8 @@ export function normalizeEvent(value: unknown): GenerationEventView {
   }
   const usage = asUsage(value["usage"]);
   if (type === "usage" && usage !== null) return { type: "usage", usage };
-  const message = asString(value["message"]) ?? asString(value["status"]);
+  const message =
+    asString(value["message"]) ?? asString(value["status"]) ?? asString(value["state"]);
   if (message !== null) return { type: "status", message };
   return { type: "ignored" };
 }
