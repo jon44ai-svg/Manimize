@@ -45,6 +45,16 @@ export function ChatPanel(props: ChatPanelProps) {
     setDraft("");
   };
 
+  // A failed turn leaves the user prompt as the last message (the error
+  // itself renders below, not as a message), so that prompt is the one
+  // Retry re-sends. Errors not tied to a prompt (e.g. a bad import file
+  // after a successful turn) get no Retry button.
+  const lastMessage = props.messages[props.messages.length - 1];
+  const retryPrompt =
+    props.error !== null && lastMessage !== undefined && lastMessage.role === "user"
+      ? lastMessage.text
+      : null;
+
   return (
     <section className="chat-panel" aria-label="Chat">
       <div className="chat-panel-head">
@@ -89,6 +99,17 @@ export function ChatPanel(props: ChatPanelProps) {
               <summary>Raw model output</summary>
               <pre>{props.error.rawText}</pre>
             </details>
+          )}
+          {retryPrompt !== null && (
+            <button
+              type="button"
+              data-testid="chat-retry"
+              className="chat-retry"
+              disabled={generating}
+              onClick={() => props.onSend(retryPrompt)}
+            >
+              Retry
+            </button>
           )}
         </div>
       )}
