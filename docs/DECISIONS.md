@@ -16,3 +16,8 @@ Open dilemmas:
 - D2: Python execution: Pyodide/WASM (safe, slow startup, no Manim native deps) vs sandboxed CPython sidecar (real Manim, platform sandbox complexity). Prior: JSON IR covers 90%; Python sidecar sandboxed for export/escape hatch.
 - D3: Auth provider: Supabase (magic link + Postgres + storage, fast) vs self-host (control, ops). Prior: Supabase for v1, auth behind port.
 - D4: TeX: real LaTeX subprocess (slow, heavy install) vs KaTeX/MathJax→SVG cached (fast, subset). Prior: KaTeX first, TeX optional sidecar.
+
+## 2026-12-18 21:31 IST — M0 scaffold (Stream A)
+- **React 19 over Redact for M0.** Redact is pre-1.0 and untested inside the Tauri webview (Win WebView2 / macOS WKWebView / Linux WebKitGTK); M0's hypothesis is "one codebase builds web+desktop", so the shell uses the boring, proven option. Reversible seam: app code imports only `react` / `react-dom/client`; a later swap is a `resolve.alias` in `apps/web/vite.config.ts` + tsconfig paths, no component rewrites expected. Revisit once the Tauri shell is verified on real OSes.
+- Monorepo: bun workspaces — `packages/ir` (versioned Zod scene schema v1, validator with named errors, stable stringify + SHA-256), `packages/renderer` (renderer port + stub adapter), `packages/templates` (template registry stub), `apps/web` (Vite + React 19 + TanStack Router/Store), `apps/desktop` (Tauri v2 skeleton; not built in VM — no cargo, see apps/desktop/README.md).
+- Versions pinned exact: react/react-dom 19.3.1, vite 8.4.4, zod 4.6.7, @tanstack/react-router 1.171.0, @tanstack/react-store 0.11.4 + @tanstack/store 0.11.3 (no 0.11.4 exists for the core package; verified at install), vitest 5.1.2, oxlint 1.98.0, oxfmt 0.83.0, @playwright/test 1.66.0, typescript 7.1.2, @tauri-apps/cli 2.13.1.
