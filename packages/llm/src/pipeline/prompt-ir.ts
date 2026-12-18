@@ -1,0 +1,29 @@
+import { GENERATION_LIMITS } from "../config.js";
+
+/** IR schema summary embedded in the system prompt; keep in sync with ir schema.ts. */
+
+const L = GENERATION_LIMITS;
+
+export function irSchemaSummary(): string {
+  return [
+    "Scene IR v1 (JSON): {version:1, id, title, size:{width,height}, background, parameters, timeline, nodes}.",
+    'Optional with defaults: seed=0, fps=60, background="#000000", parameters=[], nodes=[]. Put nodes LAST.',
+    "Ids: [A-Za-z0-9][A-Za-z0-9._-]*, unique across parameters, nodes and tracks.",
+    'parameters: [{id, label, kind:"number", min, max, step?, default, unit?}] — rendered as sliders.',
+    'A numeric slot is a number or {param:"<parameter id>"} referencing a declared parameter.',
+    "timeline: {duration (seconds), tracks:[{id, targetId (node id), property, keyframes:[{time, value, easing?}]}]}.",
+    'property is e.g. "opacity" or "transform.position.x"; easing: linear|easeIn|easeOut|easeInOut|smoothstep|step.',
+    "Every node: {id, kind, name?, transform?:{position:[x,y,z], rotation, scale}, style?:{stroke, fill, opacity, lineWidth}, visible?}.",
+    "Node kinds and their extra fields:",
+    "- group: childIds [node ids]",
+    "- axes: xRange [min,max], yRange, zRange?, xLabel?, yLabel?",
+    "- plot: expression (in x and parameter ids), domain [min,max], samples? (default 256)",
+    "- vector: from? [x,y,z], to [x,y,z], label?",
+    "- circle: center? [x,y,z], radius (numeric slot)",
+    "- line: points [[x,y,z], ...] (at least 2)",
+    "- text: content, fontSize? (numeric slot, default 0.5)",
+    "- tex: latex, fontSize? (numeric slot, default 0.5)",
+    "Expressions: x, parameter ids, pi, e, + - * / ^ **, parentheses, sin cos tan exp log sqrt abs min max pow. No other identifiers, no statements.",
+    `Caps: at most ${L.maxNodes} nodes, ${L.maxTracks} tracks, ${L.maxParameters} parameters, ${L.maxKeyframesPerTrack} keyframes per track, duration at most ${L.maxDurationSeconds}s, plot samples at most ${L.maxPlotSamples}, expression at most ${L.maxExpressionLength} chars.`,
+  ].join("\n");
+}
