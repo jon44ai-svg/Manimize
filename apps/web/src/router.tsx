@@ -1,5 +1,12 @@
 import { useMemo, useState } from "react";
-import { Link, Outlet, createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
+import {
+  Link,
+  Outlet,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  useRouterState,
+} from "@tanstack/react-router";
 import {
   defaultParams,
   findTemplate,
@@ -11,14 +18,21 @@ import { Stage } from "./stage";
 import { ChatPage } from "./chat/index";
 
 function Layout() {
+  // The chat route is app-like on phones (full-height, compact header);
+  // styles.css keys that off app-shell-chat. Other routes keep the
+  // regular header, compacted only at phone width.
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const shellClassName = pathname === "/chat" ? "app-shell app-shell-chat" : "app-shell";
   return (
-    <main data-testid="app-root">
-      <header>
+    <main data-testid="app-root" className={shellClassName}>
+      <header className="site-header" data-testid="site-header">
         <h1>
           <Link to="/">Manimize</Link>
         </h1>
-        <p>manim + minimize + oxidize — interactive math, physics &amp; CS scenes</p>
-        <nav>
+        <p className="site-tagline">
+          manim + minimize + oxidize — interactive math, physics &amp; CS scenes
+        </p>
+        <nav className="site-nav">
           <Link to="/">Gallery</Link> · <Link to="/papers">Paper POCs</Link> ·{" "}
           <Link to="/chat">Chat</Link>
         </nav>

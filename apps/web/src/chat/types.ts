@@ -46,7 +46,7 @@ export interface ProjectSnapshot {
   readonly decisionProvider: DecisionProviderConfig | null;
 }
 
-export type GenerationKind = "scene" | "patch" | "explain" | "clarify" | "unknown";
+export type GenerationKind = "scene" | "patch" | "explain" | "clarify" | "error" | "unknown";
 
 /** Normalized result of one generateScene call, whatever shape it returns. */
 export interface GenerationOutcomeView {

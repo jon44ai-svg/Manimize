@@ -1,12 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { GENERATION_LIMITS } from "@manimize/llm";
+import { ChatError } from "./ChatError";
+import { ExamplePrompts } from "./ExamplePrompts";
 import type { ChatMessageView, GenerationErrorView, GenerationPhase, UsageView } from "./types";
-
-const EXAMPLE_PROMPTS: readonly string[] = [
-  "Plot sin(x) with an amplitude slider",
-  "Animate a pendulum and show its energy",
-  "Visualize binary search on a sorted array",
-];
 
 export interface ChatPanelProps {
   readonly messages: readonly ChatMessageView[];
@@ -45,6 +41,16 @@ export function ChatPanel(props: ChatPanelProps) {
     setDraft("");
   };
 
+  // A failed turn leaves the user prompt as the last message (the error
+  // itself renders below, not as a message), so that prompt is the one
+  // Retry re-sends. Errors not tied to a prompt (e.g. a bad import file
+  // after a successful turn) get no Retry button.
+  const lastMessage = props.messages[props.messages.length - 1];
+  const retryPrompt =
+    props.error !== null && lastMessage !== undefined && lastMessage.role === "user"
+      ? lastMessage.text
+      : null;
+
   return (
     <section className="chat-panel" aria-label="Chat">
       <div className="chat-panel-head">
@@ -67,30 +73,14 @@ export function ChatPanel(props: ChatPanelProps) {
           </article>
         )}
       </div>
-      {props.messages.length <= 1 && !generating && (
-        <div className="chat-examples">
-          {EXAMPLE_PROMPTS.map((example) => (
-            <button
-              key={example}
-              type="button"
-              className="chat-example"
-              onClick={() => setDraft(example)}
-            >
-              {example}
-            </button>
-          ))}
-        </div>
-      )}
+      {props.messages.length <= 1 && !generating && <ExamplePrompts onPick={setDraft} />}
       {props.error !== null && (
-        <div className="chat-error" data-testid="generation-error" role="alert">
-          <p>{props.error.message}</p>
-          {props.error.rawText !== null && (
-            <details>
-              <summary>Raw model output</summary>
-              <pre>{props.error.rawText}</pre>
-            </details>
-          )}
-        </div>
+        <ChatError
+          error={props.error}
+          retryPrompt={retryPrompt}
+          generating={generating}
+          onRetry={props.onSend}
+        />
       )}
       <div className="chat-meta">
         <span data-testid="chat-status" aria-live="polite">

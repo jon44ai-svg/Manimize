@@ -91,7 +91,13 @@ export function asDecisionLog(value: unknown): readonly DecisionLogEntry[] {
 }
 
 function asKind(value: unknown): GenerationKind {
-  if (value === "scene" || value === "patch" || value === "explain" || value === "clarify") {
+  if (
+    value === "scene" ||
+    value === "patch" ||
+    value === "explain" ||
+    value === "clarify" ||
+    value === "error"
+  ) {
     return value;
   }
   return "unknown";

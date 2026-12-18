@@ -86,6 +86,16 @@ export function useGenerationTurn(): GenerationTurn {
         context.onDecisionEntries(outcome.decisionLog);
         if (outcome.usage !== null) setUsage(outcome.usage);
         if (outcome.templateHint !== null) context.onTemplateHint(outcome.templateHint);
+        if (outcome.kind === "error") {
+          // Provider/pipeline failures surface as an error (with Retry),
+          // not as a normal assistant bubble.
+          fail(
+            settings,
+            outcome.text ?? "Generation failed for an unknown reason.",
+            outcome.rawText,
+          );
+          return;
+        }
         const reply = assistantTextForOutcome(outcome);
         if (reply === null) {
           fail(
