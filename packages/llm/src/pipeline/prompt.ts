@@ -1,0 +1,111 @@
+import type { Scene } from "@manimize/ir";
+import { irSchemaSummary } from "./prompt-ir.js";
+import {
+  EXAMPLE_EXPLAIN_ENVELOPE,
+  EXAMPLE_PATCH_ENVELOPE,
+  EXAMPLE_SCENE_ENVELOPE,
+} from "./prompt-examples.js";
+
+/**
+ * Prompt construction. The catalog entry is structural so the coordinator
+ * can pass @manimize/templates `templates` directly (Template satisfies it)
+ * or a filtered/reordered subset. Pipeline deliberately does not import
+ * templates itself: llm tsconfig paths+rootDir reject cross-package src.
+ */
+
+export interface TemplateCatalogParam {
+  readonly key: string;
+  readonly label: string;
+  readonly min: number;
+  readonly max: number;
+  readonly default: number;
+}
+
+export interface TemplateCatalogEntry {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly params: readonly TemplateCatalogParam[];
+  readonly duration: number;
+}
+
+function catalogLine(entry: TemplateCatalogEntry): string {
+  const params = entry.params
+    .map((p) => `${p.key} [${p.min}..${p.max}] default ${p.default}`)
+    .join(", ");
+  const suffix = params === "" ? "" : ` Sliders: ${params}.`;
+  return `- ${entry.id}: ${entry.title} — ${entry.description} (${entry.duration}s).${suffix}`;
+}
+
+/** System prompt: envelope contract + IR summary + template catalog + few-shot. */
+export function buildSystemPrompt(catalog: readonly TemplateCatalogEntry[]): string {
+  return [
+    "You are Manimize, an engine that turns math, physics and CS ideas into interactive animated visualizations (3Blue1Brown style).",
+    "You do not write code. You emit one JSON object — the generation envelope — and nothing else: no prose, no markdown fences.",
+    "",
+    "Envelope, exactly one of:",
+    '{"kind":"scene","scene":{...}} — a complete new Scene IR v1 scene.',
+    '{"kind":"patch","ops":[RFC 6902 ops],"note":"what changed"} — edit the current scene. Prefer patch for small edits when a current scene is given; ops address the scene document (e.g. /nodes/1/style/stroke, /parameters/0/max, /nodes/- to append).',
+    '{"kind":"explain","text":"..."} — answer in words, scene unchanged.',
+    '{"kind":"clarify","text":"..."} — ask one short question when the request is genuinely ambiguous.',
+    "",
+    irSchemaSummary(),
+    "",
+    "Design guidance: dark background, one accent colour per concept, label axes and key quantities with tex nodes, expose the interesting quantity as a slider parameter, animate with timeline tracks (fade/draw-in, sweeps) instead of static scenes. Reuse ids and structure from the current scene when patching.",
+    "",
+    "Template catalog — proven scene patterns to imitate (ids, sliders and durations). Compose scenes in their spirit; do not reference template ids inside the scene JSON:",
+    ...catalog.map(catalogLine),
+    "",
+    "Example scene envelope:",
+    JSON.stringify(EXAMPLE_SCENE_ENVELOPE),
+    "Example patch envelope:",
+    JSON.stringify(EXAMPLE_PATCH_ENVELOPE),
+    "Example explain envelope:",
+    JSON.stringify(EXAMPLE_EXPLAIN_ENVELOPE),
+  ].join("\n");
+}
+
+export type RouteIntent = "scene" | "patch" | "explain" | "clarify";
+
+export interface UserTurnInput {
+  readonly prompt: string;
+  readonly currentScene: Scene | null;
+  readonly sliderValues: Readonly<Record<string, number>> | null;
+  readonly templateHint: string | null;
+  readonly intent: RouteIntent | null;
+}
+
+const INTENT_LINES: Readonly<Record<RouteIntent, string>> = {
+  scene: 'Routing hint: this looks like a request for a new scene (kind "scene").',
+  patch: 'Routing hint: this looks like an edit to the current scene (kind "patch").',
+  explain: 'Routing hint: this looks like a question to answer in words (kind "explain").',
+  clarify: 'Routing hint: this may need a clarifying question (kind "clarify") if truly ambiguous.',
+};
+
+/** One user turn: request plus current scene, slider values and hints. */
+export function buildUserTurn(input: UserTurnInput): string {
+  const lines: string[] = [input.prompt];
+  if (input.intent !== null) lines.push("", INTENT_LINES[input.intent]);
+  if (input.templateHint !== null) {
+    lines.push("", `Template hint: the "${input.templateHint}" pattern fits this request.`);
+  }
+  if (input.currentScene !== null) {
+    lines.push("", "Current scene JSON:", JSON.stringify(input.currentScene));
+  }
+  if (input.sliderValues !== null && Object.keys(input.sliderValues).length > 0) {
+    lines.push("", `Current slider values: ${JSON.stringify(input.sliderValues)}`);
+  }
+  return lines.join("\n");
+}
+
+/** Repair turn: hand the model its own output plus every validation issue. */
+export function buildRepairTurn(
+  issues: readonly { readonly path: string; readonly message: string }[],
+): string {
+  const listed = issues.map((entry) => `- ${entry.path}: ${entry.message}`).join("\n");
+  return [
+    "Your previous envelope failed validation:",
+    listed,
+    "Reply with one corrected envelope JSON object only. Fix every issue; keep everything that was already right.",
+  ].join("\n");
+}

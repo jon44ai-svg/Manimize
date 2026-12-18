@@ -1,0 +1,15 @@
+/**
+ * Pipeline-only tunables. Generation caps shared with the rest of M2 live in
+ * ../config.ts (GENERATION_LIMITS); these shape only this pipeline's
+ * streaming/validation behaviour.
+ */
+export const PIPELINE_CONFIG = {
+  /** Minimum wall time between partial-scene extraction attempts while streaming. */
+  partialMinIntervalMs: 150,
+  /** Accumulated output must reach this many chars before a partial attempt. */
+  partialMinChars: 120,
+  /** Upper bound on RFC 6902 ops in one patch envelope. */
+  maxPatchOps: 200,
+  /** Upper bound on explain/clarify/note text length. */
+  maxTextChars: 20_000,
+};
