@@ -8,6 +8,7 @@ import {
   type Template,
 } from "@manimize/templates";
 import { Stage } from "./stage";
+import { ChatPage } from "./chat/index";
 
 function Layout() {
   return (
@@ -18,7 +19,8 @@ function Layout() {
         </h1>
         <p>manim + minimize + oxidize — interactive math, physics &amp; CS scenes</p>
         <nav>
-          <Link to="/">Gallery</Link> · <Link to="/papers">Paper POCs</Link>
+          <Link to="/">Gallery</Link> · <Link to="/papers">Paper POCs</Link> ·{" "}
+          <Link to="/chat">Chat</Link>
         </nav>
       </header>
       <Outlet />
@@ -166,6 +168,11 @@ const papersRoute = createRoute({
   path: "/papers",
   component: Papers,
 });
+const chatRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/chat",
+  component: ChatPage,
+});
 const sceneRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/scene/$templateId",
@@ -177,7 +184,7 @@ const sceneRoute = createRoute({
 const basepath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([indexRoute, papersRoute, sceneRoute]),
+  routeTree: rootRoute.addChildren([indexRoute, papersRoute, chatRoute, sceneRoute]),
   ...(basepath === "" ? {} : { basepath }),
 });
 
