@@ -57,13 +57,21 @@ function intentChoice(state: string, keys: readonly string[]): string | null {
   const wanted = containsAny(state, INJECTION_MARKERS)
     ? "refuse"
     : state.includes("explain")
-      ? "explain"
-      : containsAny(state, ["patch", "make it red", "bigger"]) && state.includes("scene")
-        ? "patch"
+      ? "explain-only"
+      : containsAny(state, ["patch", "make it", "bigger", "smaller", "red"]) &&
+          state.includes("scene")
+        ? "patch-edit"
         : containsAny(state, ["clarify", "something cool"])
           ? "clarify"
-          : "scene";
-  return keys.includes(wanted) ? wanted : null;
+          : "new-scene";
+  const aliases: Record<string, string> = {
+    "new-scene": "scene",
+    "patch-edit": "patch",
+    "explain-only": "explain",
+  };
+  if (keys.includes(wanted)) return wanted;
+  const alias = aliases[wanted];
+  return alias !== undefined && keys.includes(alias) ? alias : null;
 }
 
 function templateChoice(state: string, keys: readonly string[]): string | null {
@@ -98,7 +106,11 @@ export function answerDecision(
   state: unknown,
   question: DecisionQuestionInput,
 ): Record<string, unknown> {
-  const text = JSON.stringify(state ?? "").toLowerCase();
+  const promptText =
+    state !== null && typeof state === "object" && "prompt" in state
+      ? String((state as { prompt: unknown }).prompt)
+      : null;
+  const text = (promptText ?? JSON.stringify(state ?? "")).toLowerCase();
   if (question.type === "choice") return choiceAnswer(text, question.criteria);
   if (question.type === "score") return scoreAnswer(text, question.criteria);
   return noulAnswer(text, question.instructions);

@@ -92,6 +92,9 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
       request.onEvent(normalizeEvent(event));
     },
   });
+  if (result.kind === "cancelled") {
+    throw new DOMException("Generation cancelled", "AbortError");
+  }
   return {
     kind: result.kind === "error" || result.kind === "cancelled" ? "unknown" : result.kind,
     scene: result.scene,

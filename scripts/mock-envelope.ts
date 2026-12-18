@@ -8,12 +8,12 @@ const TOPICS: readonly (readonly [string, string])[] = [
   ["sorting", "Sorting bars (mock)"],
   ["binary search", "Binary search (mock)"],
   ["vector field", "Vector field (mock)"],
-  ["wave", "Wave interference (mock)"],
   ["matrix", "Matrix transform (mock)"],
   ["attention", "Attention mechanism (mock)"],
   ["fourier", "Fourier series sine plot (mock)"],
   ["probability", "Probability distribution plot (mock)"],
   ["sine", "Sine plot (mock)"],
+  ["wave", "Wave interference (mock)"],
 ];
 
 function topicSceneEnvelope(prompt: string): Envelope {
