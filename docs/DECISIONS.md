@@ -17,6 +17,14 @@ Open dilemmas:
 - D3: Auth provider: Supabase (magic link + Postgres + storage, fast) vs self-host (control, ops). Prior: Supabase for v1, auth behind port.
 - D4: TeX: real LaTeX subprocess (slow, heavy install) vs KaTeX/MathJax→SVG cached (fast, subset). Prior: KaTeX first, TeX optional sidecar.
 
+## 2026-12-18 21:29 IST — Jo "y" to M0 defaults
+Jo approved the proposed M0 defaults as-is ("y"). Recorded decisions:
+- **Repo: existing public `jon44ai-svg/Manimize`** on GitHub — use it, don't create a new/private repo. Default branch `main` (CI triggers on `main`).
+- **Content hash: SHA-256.** Canonical JSON scene IR bytes, artifact identity, and cache keys (TeX/KaTeX→SVG, tessellation, segments, frames — see OPTIMIZATION.md) are SHA-256 digests; reproduction manifest pins IR hash + renderer version + fps/res + fonts/assets + seed.
+- **Kanban: separate board for Manimize**, not shared with mc-mobile. Estimation data stays per-project; the mc-mobile multiplier (×0.31) is only a prior for Manimize predictions until its own observations accrue.
+- **M0 proceeds in parallel streams** (scaffold / IR schema / CI+docs+benchmark / …), one worktree+branch per stream, coordinator integrates behind a green-CI merge gate.
+- **CI shape (stream C):** SHA-pinned GitHub Actions (pins/pattern reused from mc-mobile, Dependabot keeps them fresh), bun frozen-lockfile install, `check` + `test` (Vitest) + `build` + Playwright smoke (headless Chromium/SwiftShader, WebGL2 baseline; WebGPU opt-in only, never silently falling back). React Doctor advisory (`blocking: none`) — applicable only if the M0 shell is React-based (incl. TanStack Redact); delete the workflow if it isn't. Tauri/Rust Win/Mac/Linux matrix deferred until `src-tauri/` lands.
+
 ## 2026-12-18 21:31 IST — M0 scaffold (Stream A)
 - **React 19 over Redact for M0.** Redact is pre-1.0 and untested inside the Tauri webview (Win WebView2 / macOS WKWebView / Linux WebKitGTK); M0's hypothesis is "one codebase builds web+desktop", so the shell uses the boring, proven option. Reversible seam: app code imports only `react` / `react-dom/client`; a later swap is a `resolve.alias` in `apps/web/vite.config.ts` + tsconfig paths, no component rewrites expected. Revisit once the Tauri shell is verified on real OSes.
 - Monorepo: bun workspaces — `packages/ir` (versioned Zod scene schema v1, validator with named errors, stable stringify + SHA-256), `packages/renderer` (renderer port + stub adapter), `packages/templates` (template registry stub), `apps/web` (Vite + React 19 + TanStack Router/Store), `apps/desktop` (Tauri v2 skeleton; not built in VM — no cargo, see apps/desktop/README.md).

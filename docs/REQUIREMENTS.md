@@ -16,3 +16,10 @@
 
 ## Standing rules (from mc-mobile)
 bun/pnpm over npm, uv over pip; strict TS, SOLID for non-one-offs; oxc (oxlint/oxfmt), Vitest, Playwright/Puppeteer; plan first, grill when unsure; 3–10 subagents/task; git worktrees + logical commits; no destructive rm; requirements/decisions persisted timestamped append-only; generic/reversible seams (ports/adapters); estimation: hypothesis + predicted vs actual, Bayesian model (raw estimates ~3× high, multiplier ×0.31).
+
+## 2026-12-18 21:29 IST — M0 defaults approved ("y")
+- Use the existing public GitHub repo `jon44ai-svg/Manimize` (default branch `main`).
+- SHA-256 for content-hash identity: canonical IR, artifacts, and render caches.
+- Separate kanban board for Manimize (not the mc-mobile board); per-project estimation data.
+- M0 in parallel streams with worktrees; CI from the start: SHA-pinned actions, bun frozen install, check/test/build, Playwright smoke; react-doctor advisory if the shell is React-based.
+- Benchmarking from M0: headless template frame-time measurement (scripts/bench.ts) so the OPTIMIZATION.md targets (60fps preview, slider <16ms, export ≥2× realtime) are measurable, not aspirational.
