@@ -27,9 +27,13 @@ export class FpsMeter {
     this.#emaMs = this.#emaMs === 0 ? frameMs : this.#emaMs * 0.9 + frameMs * 0.1;
   }
 
-  get frames(): number { return this.#frames; }
+  get frames(): number {
+    return this.#frames;
+  }
   /** Smoothed fps (EMA of frame time). 0 before any sample. */
-  get fps(): number { return this.#emaMs > 0 ? 1000 / this.#emaMs : 0; }
+  get fps(): number {
+    return this.#emaMs > 0 ? 1000 / this.#emaMs : 0;
+  }
   get meanFrameMs(): number {
     if (this.#samples.length === 0) return 0;
     return this.#samples.reduce((a, b) => a + b, 0) / this.#samples.length;

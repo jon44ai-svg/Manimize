@@ -2,11 +2,9 @@ import type { Mat3, Vec3 } from "@manimize/ir/frame";
 
 /** Pure, dependency-free math shared by renderers and templates. */
 
-export const clamp = (v: number, lo: number, hi: number): number =>
-  v < lo ? lo : v > hi ? hi : v;
+export const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v);
 
-export const lerp = (a: number, b: number, t: number): number =>
-  a + (b - a) * t;
+export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 export const clamp01 = (v: number): number => clamp(v, 0, 1);
 
@@ -41,19 +39,21 @@ export function multiplyMat3(a: Mat3, b: Mat3): Mat3 {
 }
 
 export const rotationX = (rad: number): Mat3 => {
-  const c = Math.cos(rad), s = Math.sin(rad);
+  const c = Math.cos(rad),
+    s = Math.sin(rad);
   return [1, 0, 0, 0, c, -s, 0, s, c];
 };
 export const rotationY = (rad: number): Mat3 => {
-  const c = Math.cos(rad), s = Math.sin(rad);
+  const c = Math.cos(rad),
+    s = Math.sin(rad);
   return [c, 0, s, 0, 1, 0, -s, 0, c];
 };
 export const rotationZ = (rad: number): Mat3 => {
-  const c = Math.cos(rad), s = Math.sin(rad);
+  const c = Math.cos(rad),
+    s = Math.sin(rad);
   return [c, -s, 0, s, c, 0, 0, 0, 1];
 };
-export const scale3 = (x: number, y: number, z: number): Mat3 =>
-  [x, 0, 0, 0, y, 0, 0, 0, z];
+export const scale3 = (x: number, y: number, z: number): Mat3 => [x, 0, 0, 0, y, 0, 0, 0, z];
 
 export const determinant3 = (m: Mat3): number =>
   m[0] * (m[4] * m[8] - m[5] * m[7]) -
@@ -67,8 +67,7 @@ export function interpolateFromIdentity(m: Mat3, t: number): Mat3 {
   const k = clamp01(t);
   if (k === 0) return IDENTITY3;
   if (k === 1) return m;
-  return m.map((v, i) =>
-    lerp(i % 4 === 0 ? 1 : 0, v, k)) as unknown as Mat3;
+  return m.map((v, i) => lerp(i % 4 === 0 ? 1 : 0, v, k)) as unknown as Mat3;
 }
 
 /** Deterministic seeded RNG (mulberry32) — same seed, same scene. */
@@ -86,7 +85,10 @@ export function mulberry32(seed: number): () => number {
 /** Sample f over [xMin, xMax] into n+1 points, dropping non-finite y
  *  (asymptotes become gaps the polyline simply bridges — v1 tradeoff). */
 export function sampleFunction(
-  f: (x: number) => number, xMin: number, xMax: number, n = 200,
+  f: (x: number) => number,
+  xMin: number,
+  xMax: number,
+  n = 200,
 ): readonly (readonly [number, number])[] {
   const pts: [number, number][] = [];
   for (let i = 0; i <= n; i++) {

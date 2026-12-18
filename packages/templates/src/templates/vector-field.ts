@@ -13,15 +13,21 @@ const PARAMS = [
 
 /** Advect a tracer from a seeded start for time t (RK2, fixed dt). */
 function advect(
-  x0: number, y0: number, t: number, strength: number, radial: number,
+  x0: number,
+  y0: number,
+  t: number,
+  strength: number,
+  radial: number,
 ): readonly [number, number] {
   const dt = 1 / 60;
-  let x = x0, y = y0;
+  let x = x0,
+    y = y0;
   const steps = Math.round((t % 8) / dt);
   for (let i = 0; i < steps; i++) {
     const [vx, vy] = vectorFieldAt(x, y, strength, radial);
     const [mx, my] = vectorFieldAt(x + (vx * dt) / 2, y + (vy * dt) / 2, strength, radial);
-    x += mx * dt; y += my * dt;
+    x += mx * dt;
+    y += my * dt;
     if (Math.abs(x) > 6 || Math.abs(y) > 4.5) break;
   }
   return [x, y];
@@ -33,11 +39,10 @@ export const vectorField = defineTemplate({
   description: "Swirl field F(x,y) with tracer particles advected through it.",
   params: PARAMS,
   duration: 8,
-  texLabels: (p) => [
-    `\\vec{F}(x,y) = ${fmt(num(p, "strength"))}\\,\\frac{(-y,\\,x)}{x^2+y^2}`,
-  ],
+  texLabels: (p) => [`\\vec{F}(x,y) = ${fmt(num(p, "strength"))}\\,\\frac{(-y,\\,x)}{x^2+y^2}`],
   build: (p, t) => {
-    const strength = num(p, "strength"), radial = num(p, "radial");
+    const strength = num(p, "strength"),
+      radial = num(p, "radial");
     const arrows: SceneNode[] = [];
     for (let gx = -4.5; gx <= 4.5; gx += 0.9) {
       for (let gy = -3; gy <= 3.01; gy += 0.85) {
@@ -46,8 +51,10 @@ export const vectorField = defineTemplate({
         if (mag < 1e-6) continue;
         const len = Math.min(0.42, 0.16 + mag * 0.22);
         arrows.push({
-          id: `v-${gx.toFixed(1)}-${gy.toFixed(1)}`, kind: "vector",
-          layer: "static", from: [gx, gy],
+          id: `v-${gx.toFixed(1)}-${gy.toFixed(1)}`,
+          kind: "vector",
+          layer: "static",
+          from: [gx, gy],
           to: [gx + (vx / mag) * len, gy + (vy / mag) * len],
           style: { stroke: COLORS.blue, fill: COLORS.blue, width: 1.6, opacity: 0.75 },
         });
@@ -64,8 +71,13 @@ export const vectorField = defineTemplate({
       axes(BOUNDS, { grid: false }),
       ...arrows,
       { id: "tracers", kind: "particles", items },
-      texLabel("formula", -4.8, 3.05,
-        `\\vec{F}(x,y) = ${fmt(strength)}\\,\\frac{(-y,\\,x)}{x^2+y^2}`, COLORS.blue),
+      texLabel(
+        "formula",
+        -4.8,
+        3.05,
+        `\\vec{F}(x,y) = ${fmt(strength)}\\,\\frac{(-y,\\,x)}{x^2+y^2}`,
+        COLORS.blue,
+      ),
     ]);
   },
 });

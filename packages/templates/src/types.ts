@@ -1,6 +1,4 @@
-import type {
-  ParamDef, ParamValues, SceneIR,
-} from "@manimize/ir/frame";
+import type { ParamDef, ParamValues, SceneIR } from "@manimize/ir/frame";
 import { clamp } from "@manimize/renderer";
 
 /**
@@ -27,14 +25,16 @@ export interface Template {
 /** Fill defaults, clamp to [min,max], ignore unknown keys. This is the
  *  boundary where untrusted LLM/slider values become safe numbers. */
 export function resolveParams(
-  defs: readonly ParamDef[], input: ParamValues,
+  defs: readonly ParamDef[],
+  input: ParamValues,
 ): Record<string, number> {
   const out: Record<string, number> = {};
   for (const d of defs) {
     const raw = input[d.key];
     out[d.key] = clamp(
       typeof raw === "number" && Number.isFinite(raw) ? raw : d.default,
-      d.min, d.max,
+      d.min,
+      d.max,
     );
   }
   return out;
@@ -75,5 +75,4 @@ export function defineTemplate(spec: TemplateSpec): Template {
 }
 
 /** Convenience accessor: resolved params always contain every key. */
-export const num = (p: Record<string, number>, key: string): number =>
-  p[key] ?? 0;
+export const num = (p: Record<string, number>, key: string): number => p[key] ?? 0;

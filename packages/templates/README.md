@@ -21,18 +21,18 @@ is a pure, deterministic function `(params, t) → SceneIR`
 
 ## The 10 templates
 
-| id | params (sliders) | shows |
-|---|---|---|
-| `function-plot` | a, b, c | a·sin(bx+c), reveal sweep |
-| `derivative-tangent` | x0, sweep | tangent to x³/3−x, f′(x₀) |
-| `integral-area` | a, b, n | Riemann bars + fill → ∫ |
-| `vector-field` | strength, radial, particles | swirl field + advected tracers |
-| `pendulum` | length, gravity, angle, damping | nonlinear RK4, trail, T=2π√(L/g) |
-| `projectile` | v0, angle, gravity | trajectory, velocity vector, range |
-| `wave-interference` | separation, wavelength, amplitude | two-source fringe field |
-| `sorting-bars` | n, seed | bubble-sort trace, compare/swap highlight |
-| `binary-search` | n, targetIndex | lo/mid/hi window, O(log₂n) |
-| `matrix-transform-3d` | rotY, rotX, scaleX, shear | cube+basis morph under M (Three.js, orbit) |
+| id                    | params (sliders)                  | shows                                      |
+| --------------------- | --------------------------------- | ------------------------------------------ |
+| `function-plot`       | a, b, c                           | a·sin(bx+c), reveal sweep                  |
+| `derivative-tangent`  | x0, sweep                         | tangent to x³/3−x, f′(x₀)                  |
+| `integral-area`       | a, b, n                           | Riemann bars + fill → ∫                    |
+| `vector-field`        | strength, radial, particles       | swirl field + advected tracers             |
+| `pendulum`            | length, gravity, angle, damping   | nonlinear RK4, trail, T=2π√(L/g)           |
+| `projectile`          | v0, angle, gravity                | trajectory, velocity vector, range         |
+| `wave-interference`   | separation, wavelength, amplitude | two-source fringe field                    |
+| `sorting-bars`        | n, seed                           | bubble-sort trace, compare/swap highlight  |
+| `binary-search`       | n, targetIndex                    | lo/mid/hi window, O(log₂n)                 |
+| `matrix-transform-3d` | rotY, rotX, scaleX, shear         | cube+basis morph under M (Three.js, orbit) |
 
 Every scene embeds its `params` + `timeline`, carries ≥1 `tex` node, and
 marks axes/curves `layer:"static"` where they don't move, so the Canvas2D

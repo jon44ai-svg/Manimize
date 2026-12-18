@@ -2,9 +2,20 @@ import { describe, expect, it } from "vitest";
 import { determinant3, sceneNeeds3d } from "@manimize/renderer";
 import { isFrameScene, parseFrameScene } from "@manimize/ir/frame";
 import {
-  binarySearchTrace, bubbleSortTrace, defaultParams, derivative,
-  getTemplate, integral, pendulumAngleAt, pendulumPeriod, projectileAt,
-  projectileRange, resolveParams, seededValues, templateIds, templates,
+  binarySearchTrace,
+  bubbleSortTrace,
+  defaultParams,
+  derivative,
+  getTemplate,
+  integral,
+  pendulumAngleAt,
+  pendulumPeriod,
+  projectileAt,
+  projectileRange,
+  resolveParams,
+  seededValues,
+  templateIds,
+  templates,
   waveInterferenceAt,
 } from "./index.js";
 import { cubic } from "./templates/derivative-tangent.js";
@@ -13,9 +24,16 @@ import { transformMatrix } from "./templates/matrix-transform-3d.js";
 describe("registry", () => {
   it("has exactly the 10 M1 templates", () => {
     expect(templateIds).toEqual([
-      "function-plot", "derivative-tangent", "integral-area", "vector-field",
-      "pendulum", "projectile", "wave-interference", "sorting-bars",
-      "binary-search", "matrix-transform-3d",
+      "function-plot",
+      "derivative-tangent",
+      "integral-area",
+      "vector-field",
+      "pendulum",
+      "projectile",
+      "wave-interference",
+      "sorting-bars",
+      "binary-search",
+      "matrix-transform-3d",
     ]);
     expect(() => getTemplate("nope")).toThrow();
   });
@@ -69,8 +87,8 @@ describe("param resolution", () => {
   it("fills defaults and clamps", () => {
     const tpl = getTemplate("pendulum");
     expect(resolveParams(tpl.params, {})).toEqual(defaultParams(tpl.params));
-    expect(resolveParams(tpl.params, { length: 99 }).length).toBe(3.6);
-    expect(resolveParams(tpl.params, { length: NaN }).length).toBe(2.6);
+    expect(resolveParams(tpl.params, { length: 99 })["length"]).toBe(3.6);
+    expect(resolveParams(tpl.params, { length: NaN })["length"]).toBe(2.6);
   });
 });
 
@@ -136,8 +154,10 @@ describe("domain math", () => {
     expect(values).toEqual([...values].sort((a, b) => a - b));
 
     const search = getTemplate("binary-search").createScene({}, 6);
-    const tex = search.nodes.filter((n) => n.kind === "tex")
-      .map((n) => (n.kind === "tex" ? n.tex : "")).join(" ");
+    const tex = search.nodes
+      .filter((n) => n.kind === "tex")
+      .map((n) => (n.kind === "tex" ? n.tex : ""))
+      .join(" ");
     expect(tex).toContain("found");
   });
 });

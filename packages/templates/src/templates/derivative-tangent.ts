@@ -10,7 +10,7 @@ const PARAMS = [
 ] as const;
 
 /** f(x) = x³/3 − x — derivative x²−1, nice critical points at ±1. */
-export const cubic = (x: number): number => (x ** 3) / 3 - x;
+export const cubic = (x: number): number => x ** 3 / 3 - x;
 
 export const derivativeTangent = defineTemplate({
   id: "derivative-tangent",
@@ -29,22 +29,32 @@ export const derivativeTangent = defineTemplate({
     const y0 = cubic(x0);
     const slope = derivative(cubic, x0);
     const dx = 1.4;
-    return baseScene("derivative-tangent", "Derivative as tangent slope",
-      BOUNDS, 6, true, PARAMS, [
-        axes(BOUNDS),
-        { id: "curve", kind: "plot", layer: "static",
-          points: sampleFunction(cubic, BOUNDS.xMin, BOUNDS.xMax, 240),
-          style: { stroke: COLORS.blue, width: 3 } },
-        { id: "tangent", kind: "line",
-          from: [x0 - dx, y0 - slope * dx], to: [x0 + dx, y0 + slope * dx],
-          style: { stroke: COLORS.yellow, width: 2.5 } },
-        { id: "secant-drop", kind: "line", from: [x0, 0], to: [x0, y0],
-          style: { stroke: COLORS.muted, width: 1, dash: [4, 4] } },
-        { id: "point", kind: "point", at: [x0, y0], radius: 6,
-          style: { fill: COLORS.red } },
-        texLabel("formula", -3, 3.1, "f(x) = \\frac{x^3}{3} - x", COLORS.blue),
-        texLabel("slope", -3, 2.55,
-          `x_0 = ${fmt(x0)},\\quad f'(x_0) = ${fmt(slope)}`, COLORS.yellow),
-      ]);
+    return baseScene("derivative-tangent", "Derivative as tangent slope", BOUNDS, 6, true, PARAMS, [
+      axes(BOUNDS),
+      {
+        id: "curve",
+        kind: "plot",
+        layer: "static",
+        points: sampleFunction(cubic, BOUNDS.xMin, BOUNDS.xMax, 240),
+        style: { stroke: COLORS.blue, width: 3 },
+      },
+      {
+        id: "tangent",
+        kind: "line",
+        from: [x0 - dx, y0 - slope * dx],
+        to: [x0 + dx, y0 + slope * dx],
+        style: { stroke: COLORS.yellow, width: 2.5 },
+      },
+      {
+        id: "secant-drop",
+        kind: "line",
+        from: [x0, 0],
+        to: [x0, y0],
+        style: { stroke: COLORS.muted, width: 1, dash: [4, 4] },
+      },
+      { id: "point", kind: "point", at: [x0, y0], radius: 6, style: { fill: COLORS.red } },
+      texLabel("formula", -3, 3.1, "f(x) = \\frac{x^3}{3} - x", COLORS.blue),
+      texLabel("slope", -3, 2.55, `x_0 = ${fmt(x0)},\\quad f'(x_0) = ${fmt(slope)}`, COLORS.yellow),
+    ]);
   },
 });

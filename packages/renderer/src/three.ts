@@ -17,13 +17,16 @@ import type { RenderStats, RendererPort } from "./port.js";
 
 export interface OrbitState {
   theta: number; // azimuth, rad
-  phi: number;   // polar from +Y, rad, clamped away from poles
+  phi: number; // polar from +Y, rad, clamped away from poles
   radius: number;
   target: Vec3;
 }
 
 export const defaultOrbit = (): OrbitState => ({
-  theta: 0.7, phi: 1.05, radius: 9, target: [0, 0, 0],
+  theta: 0.7,
+  phi: 1.05,
+  radius: 9,
+  target: [0, 0, 0],
 });
 
 export function orbitCameraPosition(o: OrbitState): Vec3 {
@@ -50,12 +53,28 @@ interface MinimalRenderer {
 }
 
 const CUBE_VERTICES: readonly Vec3[] = [
-  [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
-  [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1],
+  [-1, -1, -1],
+  [1, -1, -1],
+  [1, 1, -1],
+  [-1, 1, -1],
+  [-1, -1, 1],
+  [1, -1, 1],
+  [1, 1, 1],
+  [-1, 1, 1],
 ];
 const CUBE_EDGES: readonly (readonly [number, number])[] = [
-  [0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4],
-  [0, 4], [1, 5], [2, 6], [3, 7],
+  [0, 1],
+  [1, 2],
+  [2, 3],
+  [3, 0],
+  [4, 5],
+  [5, 6],
+  [6, 7],
+  [7, 4],
+  [0, 4],
+  [1, 5],
+  [2, 6],
+  [3, 7],
 ];
 
 export class ThreeRenderer implements RendererPort {
@@ -68,7 +87,6 @@ export class ThreeRenderer implements RendererPort {
   #backend = "webgl2";
   #scene3d = new THREE.Scene();
   #camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 200);
-  #canvas: HTMLCanvasElement | null = null;
   #cssW = 800;
   #cssH = 450;
   #dpr = 1;
@@ -81,9 +99,10 @@ export class ThreeRenderer implements RendererPort {
   }
 
   mount(canvas: HTMLCanvasElement): void {
-    this.#canvas = canvas;
     this.#renderer = new THREE.WebGLRenderer({
-      canvas, antialias: true, alpha: false,
+      canvas,
+      antialias: true,
+      alpha: false,
     }) as unknown as MinimalRenderer;
     this.#applySize();
     this.#attachOrbit(canvas);
@@ -97,8 +116,10 @@ export class ThreeRenderer implements RendererPort {
       if (!gpu) return;
       const specifier = "three/webgpu";
       const mod = (await import(/* @vite-ignore */ specifier)) as {
-        WebGPURenderer?: new (opts: { canvas: HTMLCanvasElement; antialias: boolean }) =>
-          MinimalRenderer & { init(): Promise<void> };
+        WebGPURenderer?: new (opts: {
+          canvas: HTMLCanvasElement;
+          antialias: boolean;
+        }) => MinimalRenderer & { init(): Promise<void> };
       };
       if (!mod.WebGPURenderer) return;
       const renderer = new mod.WebGPURenderer({ canvas, antialias: true });
@@ -119,9 +140,7 @@ export class ThreeRenderer implements RendererPort {
     for (const node of scene.nodes) {
       if (node.visible === false) continue;
       if (node.kind === "grid3d") {
-        const grid = new THREE.GridHelper(
-          node.size ?? 8, node.divisions ?? 8, 0x3a4152, 0x232833,
-        );
+        const grid = new THREE.GridHelper(node.size ?? 8, node.divisions ?? 8, 0x3a4152, 0x232833);
         this.#scene3d.add(grid);
         this.#scene3d.add(new THREE.AxesHelper(2.5));
       } else if (node.kind === "cube3d") {
@@ -129,15 +148,20 @@ export class ThreeRenderer implements RendererPort {
         const verts = CUBE_VERTICES.map((v) => applyMat3(m, v));
         const positions: number[] = [];
         for (const [a, b] of CUBE_EDGES) {
-          const va = verts[a]; const vb = verts[b];
+          const va = verts[a];
+          const vb = verts[b];
           if (va && vb) positions.push(...va, ...vb);
         }
         const geo = new THREE.BufferGeometry();
         geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-        const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({
-          color: node.style?.stroke ?? "#e8eaf0",
-          transparent: true, opacity: node.style?.opacity ?? 1,
-        }));
+        const lines = new THREE.LineSegments(
+          geo,
+          new THREE.LineBasicMaterial({
+            color: node.style?.stroke ?? "#e8eaf0",
+            transparent: true,
+            opacity: node.style?.opacity ?? 1,
+          }),
+        );
         this.#scene3d.add(lines);
         // Transformed basis vectors î, ĵ, k̂ as columns of the matrix.
         const basisColors = [0xff6b6b, 0x7ee787, 0x58c4dd];
@@ -146,8 +170,11 @@ export class ThreeRenderer implements RendererPort {
           this.#addArrow([0, 0, 0], col, basisColors[i] ?? 0xffffff);
         }
       } else if (node.kind === "vector3d") {
-        this.#addArrow(node.from, node.to,
-          new THREE.Color(node.style?.stroke ?? "#58c4dd").getHex());
+        this.#addArrow(
+          node.from,
+          node.to,
+          new THREE.Color(node.style?.stroke ?? "#58c4dd").getHex(),
+        );
       }
     }
   }
@@ -157,8 +184,12 @@ export class ThreeRenderer implements RendererPort {
     const len = dir.length();
     if (len < 1e-9) return;
     const arrow = new THREE.ArrowHelper(
-      dir.normalize(), new THREE.Vector3(...from), len, color,
-      Math.min(0.35, len * 0.18), 0.18,
+      dir.normalize(),
+      new THREE.Vector3(...from),
+      len,
+      color,
+      Math.min(0.35, len * 0.18),
+      0.18,
     );
     this.#scene3d.add(arrow);
   }
@@ -206,7 +237,6 @@ export class ThreeRenderer implements RendererPort {
     this.#disposeSceneObjects();
     this.#renderer?.dispose();
     this.#renderer = null;
-    this.#canvas = null;
   }
 
   #disposeSceneObjects(): void {
@@ -224,15 +254,20 @@ export class ThreeRenderer implements RendererPort {
     let lastX = 0;
     let lastY = 0;
     const down = (e: PointerEvent): void => {
-      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
     };
     const move = (e: PointerEvent): void => {
       if (!dragging) return;
       this.orbit.theta -= (e.clientX - lastX) * 0.008;
       this.orbit.phi = clamp(this.orbit.phi - (e.clientY - lastY) * 0.008, 0.05, Math.PI - 0.05);
-      lastX = e.clientX; lastY = e.clientY;
+      lastX = e.clientX;
+      lastY = e.clientY;
     };
-    const up = (): void => { dragging = false; };
+    const up = (): void => {
+      dragging = false;
+    };
     const wheel = (e: WheelEvent): void => {
       e.preventDefault();
       this.orbit.radius = clamp(this.orbit.radius * (1 + Math.sign(e.deltaY) * 0.1), 3, 40);

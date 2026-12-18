@@ -21,13 +21,25 @@ export class PlaybackClock {
     this.#loop = loop;
   }
 
-  get t(): number { return this.#t; }
-  get duration(): number { return this.#duration; }
-  get playing(): boolean { return this.#playing; }
-  get speed(): number { return this.#speed; }
+  get t(): number {
+    return this.#t;
+  }
+  get duration(): number {
+    return this.#duration;
+  }
+  get playing(): boolean {
+    return this.#playing;
+  }
+  get speed(): number {
+    return this.#speed;
+  }
   /** Normalized progress 0..1. */
-  get progress(): number { return this.#t / this.#duration; }
-  get ended(): boolean { return !this.#loop && this.#t >= this.#duration; }
+  get progress(): number {
+    return this.#t / this.#duration;
+  }
+  get ended(): boolean {
+    return !this.#loop && this.#t >= this.#duration;
+  }
 
   setDuration(duration: number, loop?: boolean): void {
     if (!(duration > 0)) throw new RangeError("duration must be > 0");
@@ -41,9 +53,13 @@ export class PlaybackClock {
     this.#playing = true;
     this.#lastMs = null; // avoid a jump on resume
   }
-  pause(): void { this.#playing = false; this.#lastMs = null; }
+  pause(): void {
+    this.#playing = false;
+    this.#lastMs = null;
+  }
   toggle(): boolean {
-    if (this.#playing) this.pause(); else this.play();
+    if (this.#playing) this.pause();
+    else this.play();
     return this.#playing;
   }
   seek(t: number): number {
@@ -64,8 +80,14 @@ export class PlaybackClock {
   /** Advance from a rAF timestamp in ms. First call after play() is a no-op
    *  step (establishes the baseline). */
   tick(nowMs: number): number {
-    if (!this.#playing) { this.#lastMs = nowMs; return this.#t; }
-    if (this.#lastMs === null) { this.#lastMs = nowMs; return this.#t; }
+    if (!this.#playing) {
+      this.#lastMs = nowMs;
+      return this.#t;
+    }
+    if (this.#lastMs === null) {
+      this.#lastMs = nowMs;
+      return this.#t;
+    }
     const dt = Math.max(0, (nowMs - this.#lastMs) / 1000);
     this.#lastMs = nowMs;
     // Clamp huge gaps (tab switch) so playback doesn't teleport.
@@ -76,7 +98,10 @@ export class PlaybackClock {
     this.#t += dt;
     if (this.#t >= this.#duration) {
       if (this.#loop) this.#t %= this.#duration;
-      else { this.#t = this.#duration; this.#playing = false; }
+      else {
+        this.#t = this.#duration;
+        this.#playing = false;
+      }
     }
     return this.#t;
   }

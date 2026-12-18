@@ -33,8 +33,7 @@ export function hashString(s: string): string {
   return (h >>> 0).toString(16).padStart(8, "0");
 }
 
-export const hashNode = (node: SceneNode): string =>
-  hashString(stableStringify(node));
+export const hashNode = (node: SceneNode): string => hashString(stableStringify(node));
 
 export const staticNodesOf = (scene: SceneIR): readonly SceneNode[] =>
   scene.nodes.filter((n) => n.layer === "static" && n.visible !== false);
@@ -44,15 +43,17 @@ export const dynamicNodesOf = (scene: SceneIR): readonly SceneNode[] =>
 
 /** Cache key for a scene's static layer at a given surface size. Includes
  *  background + bounds because both are baked into the layer. */
-export function staticLayerKey(
-  scene: SceneIR, width: number, height: number, dpr: number,
-): string {
-  return hashString(stableStringify({
-    bg: scene.background ?? null,
-    bounds: scene.bounds,
-    w: width, h: height, dpr,
-    nodes: staticNodesOf(scene),
-  }));
+export function staticLayerKey(scene: SceneIR, width: number, height: number, dpr: number): string {
+  return hashString(
+    stableStringify({
+      bg: scene.background ?? null,
+      bounds: scene.bounds,
+      w: width,
+      h: height,
+      dpr,
+      nodes: staticNodesOf(scene),
+    }),
+  );
 }
 
 /** Tiny LRU for derived assets (KaTeX HTML, tessellation, …). */
@@ -68,7 +69,10 @@ export class LruCache<K, V> {
 
   get(key: K): V | undefined {
     const v = this.#map.get(key);
-    if (v === undefined) { this.#misses++; return undefined; }
+    if (v === undefined) {
+      this.#misses++;
+      return undefined;
+    }
     this.#hits++;
     this.#map.delete(key);
     this.#map.set(key, v); // refresh recency
@@ -93,8 +97,16 @@ export class LruCache<K, V> {
     return v;
   }
 
-  get size(): number { return this.#map.size; }
-  get hits(): number { return this.#hits; }
-  get misses(): number { return this.#misses; }
-  clear(): void { this.#map.clear(); }
+  get size(): number {
+    return this.#map.size;
+  }
+  get hits(): number {
+    return this.#hits;
+  }
+  get misses(): number {
+    return this.#misses;
+  }
+  clear(): void {
+    this.#map.clear();
+  }
 }

@@ -4,7 +4,14 @@
     "declarationMap": false,
     "jsx": "react-jsx",
     "noEmit": true,
-    "types": ["vite/client"]
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@manimize/ir": ["../../packages/ir/src/index.ts"],
+      "@manimize/ir/frame": ["../../packages/ir/src/frame.ts"],
+      "@manimize/renderer": ["../../packages/renderer/src/index.ts"],
+      "@manimize/renderer/three": ["../../packages/renderer/src/three.ts"],
+      "@manimize/templates": ["../../packages/templates/src/index.ts"]
+    }
   },
   "extends": "../../tsconfig.base.json",
   "include": ["src", "vite.config.ts"]

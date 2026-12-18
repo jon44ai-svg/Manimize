@@ -1,6 +1,11 @@
 import type { Mat3 } from "@manimize/ir/frame";
 import {
-  determinant3, easeInOut, multiplyMat3, rotationX, rotationY, scale3,
+  determinant3,
+  easeInOut,
+  multiplyMat3,
+  rotationX,
+  rotationY,
+  scale3,
 } from "@manimize/renderer";
 import { COLORS, baseScene, fmt, texLabel } from "../shared.js";
 import { defineTemplate, num } from "../types.js";
@@ -28,14 +33,15 @@ export function transformMatrix(p: Record<string, number>): Mat3 {
 }
 
 const matrixTex = (m: Mat3): string =>
-  `M = \\begin{pmatrix} ${[0, 1, 2].map((r) =>
-    [0, 1, 2].map((c) => fmt(m[r * 3 + c] ?? 0)).join(" & "),
-  ).join(" \\\\ ")} \\end{pmatrix}`;
+  `M = \\begin{pmatrix} ${[0, 1, 2]
+    .map((r) => [0, 1, 2].map((c) => fmt(m[r * 3 + c] ?? 0)).join(" & "))
+    .join(" \\\\ ")} \\end{pmatrix}`;
 
 export const matrixTransform3d = defineTemplate({
   id: "matrix-transform-3d",
   title: "Matrix transform (3D)",
-  description: "Unit cube + basis vectors morph under M = Ry·Rx·Shear·Scale; drag to orbit (Three.js).",
+  description:
+    "Unit cube + basis vectors morph under M = Ry·Rx·Shear·Scale; drag to orbit (Three.js).",
   params: PARAMS,
   duration: 5,
   texLabels: (p) => {
@@ -46,15 +52,18 @@ export const matrixTransform3d = defineTemplate({
     const m = transformMatrix(p);
     // Animate identity → M over the first 3s, hold, (loop restarts).
     const progress = easeInOut(Math.min(1, t / 3));
-    return baseScene("matrix-transform-3d", "Matrix transform (3D)",
-      BOUNDS, 5, true, PARAMS, [
-        { id: "grid", kind: "grid3d", layer: "static", size: 8, divisions: 8 },
-        { id: "cube", kind: "cube3d", matrix: m, progress,
-          style: { stroke: COLORS.fg, opacity: 0.95 } },
-        // TeX nodes are for the shell overlay / export; Three ignores them.
-        texLabel("matrix", -4.8, 3, matrixTex(m), COLORS.blue, 17),
-        texLabel("det", -4.8, 2.1,
-          `\\det M = ${fmt(determinant3(m))}`, COLORS.yellow, 17),
-      ]);
+    return baseScene("matrix-transform-3d", "Matrix transform (3D)", BOUNDS, 5, true, PARAMS, [
+      { id: "grid", kind: "grid3d", layer: "static", size: 8, divisions: 8 },
+      {
+        id: "cube",
+        kind: "cube3d",
+        matrix: m,
+        progress,
+        style: { stroke: COLORS.fg, opacity: 0.95 },
+      },
+      // TeX nodes are for the shell overlay / export; Three ignores them.
+      texLabel("matrix", -4.8, 3, matrixTex(m), COLORS.blue, 17),
+      texLabel("det", -4.8, 2.1, `\\det M = ${fmt(determinant3(m))}`, COLORS.yellow, 17),
+    ]);
   },
 });

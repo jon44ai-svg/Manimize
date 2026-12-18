@@ -47,7 +47,8 @@ import { getTemplate } from "@manimize/templates";
 const tpl = getTemplate("pendulum");
 const clock = new PlaybackClock(tpl.duration, tpl.loop);
 const renderer = sceneNeeds3d(tpl.createScene({}, 0))
-  ? new ThreeRenderer() : new Canvas2dRenderer();
+  ? new ThreeRenderer()
+  : new Canvas2dRenderer();
 renderer.mount(canvas);
 renderer.resize(w, h, devicePixelRatio);
 clock.play();

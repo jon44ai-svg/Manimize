@@ -1,10 +1,6 @@
-import {
-  dynamicNodesOf, staticLayerKey, staticNodesOf,
-} from "./cache.js";
+import { dynamicNodesOf, staticLayerKey, staticNodesOf } from "./cache.js";
 import { FpsMeter } from "./fps.js";
-import type {
-  Bounds, ParamValues, SceneIR, SceneNode, Style, Vec2,
-} from "@manimize/ir/frame";
+import type { Bounds, ParamValues, SceneIR, SceneNode, Style, Vec2 } from "@manimize/ir/frame";
 import type { RenderStats, RendererPort } from "./port.js";
 import { texToPlainText } from "./tex.js";
 
@@ -89,11 +85,14 @@ export class Canvas2dRenderer implements RendererPort {
 
   constructor(options: Canvas2dOptions = {}) {
     this.#padding = options.padding ?? 40;
-    this.#createLayer = options.createLayer ?? ((w, h) => {
-      const c = document.createElement("canvas");
-      c.width = w; c.height = h;
-      return c as unknown as CanvasLike;
-    });
+    this.#createLayer =
+      options.createLayer ??
+      ((w, h) => {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        return c as unknown as CanvasLike;
+      });
     this.#now = options.now ?? (() => performance.now());
   }
 
@@ -201,7 +200,9 @@ export class Canvas2dRenderer implements RendererPort {
     ctx.setLineDash(s.dash ?? []);
 
     switch (node.kind) {
-      case "axes": this.#drawAxes(ctx, tr, node.bounds, node); break;
+      case "axes":
+        this.#drawAxes(ctx, tr, node.bounds, node);
+        break;
       case "plot": {
         if (node.points.length < 2) break;
         if (node.fillToZero) {
@@ -209,7 +210,10 @@ export class Canvas2dRenderer implements RendererPort {
           const [x0] = X(node.points[0] ?? [0, 0]);
           const [, yZero] = X([0, 0]);
           ctx.moveTo(x0, yZero);
-          for (const p of node.points) { const [x, y] = X(p); ctx.lineTo(x, y); }
+          for (const p of node.points) {
+            const [x, y] = X(p);
+            ctx.lineTo(x, y);
+          }
           const [x1] = X(node.points[node.points.length - 1] ?? [0, 0]);
           ctx.lineTo(x1, yZero);
           ctx.closePath();
@@ -220,38 +224,51 @@ export class Canvas2dRenderer implements RendererPort {
         ctx.beginPath();
         node.points.forEach((p, i) => {
           const [x, y] = X(p);
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         });
         ctx.stroke();
         break;
       }
       case "line": {
-        const [x0, y0] = X(node.from); const [x1, y1] = X(node.to);
-        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        const [x0, y0] = X(node.from);
+        const [x1, y1] = X(node.to);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
         break;
       }
       case "vector": {
-        const [x0, y0] = X(node.from); const [x1, y1] = X(node.to);
-        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        const [x0, y0] = X(node.from);
+        const [x1, y1] = X(node.to);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
         const ang = Math.atan2(y1 - y0, x1 - x0);
         const head = 10;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x1 - head * Math.cos(ang - 0.42), y1 - head * Math.sin(ang - 0.42));
         ctx.lineTo(x1 - head * Math.cos(ang + 0.42), y1 - head * Math.sin(ang + 0.42));
-        ctx.closePath(); ctx.fill();
+        ctx.closePath();
+        ctx.fill();
         if (node.label) this.#label(ctx, node.label, x1 + 8, y1 - 8, s);
         break;
       }
       case "point": {
         const [x, y] = X(node.at);
-        ctx.beginPath(); ctx.arc(x, y, node.radius ?? 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x, y, node.radius ?? 5, 0, Math.PI * 2);
+        ctx.fill();
         if (node.label) this.#label(ctx, node.label, x + 9, y - 9, s);
         break;
       }
       case "circle": {
         const [x, y] = X(node.center);
-        ctx.beginPath(); ctx.arc(x, y, node.radius * tr.scale, 0, Math.PI * 2);
+        ctx.beginPath();
+        ctx.arc(x, y, node.radius * tr.scale, 0, Math.PI * 2);
         if (s.fill) ctx.fill();
         ctx.stroke();
         break;
@@ -261,7 +278,9 @@ export class Canvas2dRenderer implements RendererPort {
           const [x, y] = X(p.at);
           ctx.globalAlpha = (s.opacity ?? 1) * (p.opacity ?? 1);
           ctx.fillStyle = p.color ?? s.fill ?? DEFAULT_FG;
-          ctx.beginPath(); ctx.arc(x, y, p.radius ?? 3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x, y, p.radius ?? 3, 0, Math.PI * 2);
+          ctx.fill();
         }
         break;
       }
@@ -302,14 +321,20 @@ export class Canvas2dRenderer implements RendererPort {
         ctx.fillText(texToPlainText(node.tex), x, y);
         break;
       }
-      case "grid3d": case "cube3d": case "vector3d":
+      case "grid3d":
+      case "cube3d":
+      case "vector3d":
         break; // 3D kinds belong to the Three adapter.
     }
     ctx.restore();
   }
 
   #label(
-    ctx: CtxLike, text: string, x: number, y: number, s: Style,
+    ctx: CtxLike,
+    text: string,
+    x: number,
+    y: number,
+    s: Style,
     align: CanvasTextAlign = "left",
   ): void {
     ctx.font = `${s.fontSize ?? 15}px system-ui, sans-serif`;
@@ -320,23 +345,31 @@ export class Canvas2dRenderer implements RendererPort {
   }
 
   #drawAxes(
-    ctx: CtxLike, tr: Transform, b: Bounds,
+    ctx: CtxLike,
+    tr: Transform,
+    b: Bounds,
     node: Extract<SceneNode, { kind: "axes" }>,
   ): void {
-    const X = (x: number, y: number): [number, number] =>
-      [tr.ox + x * tr.scale, tr.oy - y * tr.scale];
+    const X = (x: number, y: number): [number, number] => [
+      tr.ox + x * tr.scale,
+      tr.oy - y * tr.scale,
+    ];
     const step = node.tickStep ?? niceStep(Math.max(b.xMax - b.xMin, b.yMax - b.yMin) / 8);
     if (node.grid !== false) {
       ctx.strokeStyle = GRID;
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let x = Math.ceil(b.xMin / step) * step; x <= b.xMax; x += step) {
-        const [sx, sy0] = X(x, b.yMin); const [, sy1] = X(x, b.yMax);
-        ctx.moveTo(sx, sy0); ctx.lineTo(sx, sy1);
+        const [sx, sy0] = X(x, b.yMin);
+        const [, sy1] = X(x, b.yMax);
+        ctx.moveTo(sx, sy0);
+        ctx.lineTo(sx, sy1);
       }
       for (let y = Math.ceil(b.yMin / step) * step; y <= b.yMax; y += step) {
-        const [sx0, sy] = X(b.xMin, y); const [sx1] = X(b.xMax, y);
-        ctx.moveTo(sx0, sy); ctx.lineTo(sx1, sy);
+        const [sx0, sy] = X(b.xMin, y);
+        const [sx1] = X(b.xMax, y);
+        ctx.moveTo(sx0, sy);
+        ctx.lineTo(sx1, sy);
       }
       ctx.stroke();
     }
@@ -344,12 +377,16 @@ export class Canvas2dRenderer implements RendererPort {
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     if (b.yMin <= 0 && b.yMax >= 0) {
-      const [x0, y] = X(b.xMin, 0); const [x1] = X(b.xMax, 0);
-      ctx.moveTo(x0, y); ctx.lineTo(x1, y);
+      const [x0, y] = X(b.xMin, 0);
+      const [x1] = X(b.xMax, 0);
+      ctx.moveTo(x0, y);
+      ctx.lineTo(x1, y);
     }
     if (b.xMin <= 0 && b.xMax >= 0) {
-      const [x, y0] = X(0, b.yMin); const [, y1] = X(0, b.yMax);
-      ctx.moveTo(x, y0); ctx.lineTo(x, y1);
+      const [x, y0] = X(0, b.yMin);
+      const [, y1] = X(0, b.yMax);
+      ctx.moveTo(x, y0);
+      ctx.lineTo(x, y1);
     }
     ctx.stroke();
     // Tick labels (skip 0 to reduce clutter at the origin).
@@ -371,12 +408,14 @@ export class Canvas2dRenderer implements RendererPort {
     }
     if (node.xLabel) {
       const [sx, sy] = X(b.xMax, 0);
-      ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
       ctx.fillText(node.xLabel, sx, sy - 4);
     }
     if (node.yLabel) {
       const [sx, sy] = X(0, b.yMax);
-      ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
       ctx.fillText(node.yLabel, sx + 5, sy);
     }
   }

@@ -8,7 +8,7 @@ updates:
     open-pull-requests-limit: 5
     groups:
       actions:
-        patterns: ['*']
+        patterns: ["*"]
   # Native bun.lock support. Do not add an npm entry: there is no
   # package-lock.json and we do not want a second lockfile maintained.
   - package-ecosystem: bun

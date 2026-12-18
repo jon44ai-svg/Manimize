@@ -111,10 +111,7 @@ function adaptNode(
 }
 
 /** Sample an authoring scene into one renderable frame. */
-export function sceneToFrame(
-  scene: Scene,
-  params: Readonly<Record<string, number>> = {},
-): SceneIR {
+export function sceneToFrame(scene: Scene, params: Readonly<Record<string, number>> = {}): SceneIR {
   const defaults = new Map(scene.parameters.map((p) => [p.id, p.default]));
   const nodes: FrameNode[] = [];
   let bounds: Bounds | undefined;

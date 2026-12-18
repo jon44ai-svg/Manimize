@@ -15,28 +15,47 @@ export const COLORS = {
 
 export const BG = "#0f1115";
 
-export const axes = (
-  bounds: Bounds, extra: Partial<AxesNode> = {},
-): AxesNode => ({
-  id: "axes", kind: "axes", layer: "static", bounds,
-  xLabel: "x", yLabel: "y", ...extra,
+export const axes = (bounds: Bounds, extra: Partial<AxesNode> = {}): AxesNode => ({
+  id: "axes",
+  kind: "axes",
+  layer: "static",
+  bounds,
+  xLabel: "x",
+  yLabel: "y",
+  ...extra,
 });
 
 export const texLabel = (
-  id: string, x: number, y: number, tex: string,
-  color: string = COLORS.fg, fontSize = 20,
+  id: string,
+  x: number,
+  y: number,
+  tex: string,
+  color: string = COLORS.fg,
+  fontSize = 20,
 ): TexNode => ({
-  id, kind: "tex", at: [x, y], tex, align: "left",
+  id,
+  kind: "tex",
+  at: [x, y],
+  tex,
+  align: "left",
   style: { fill: color, fontSize },
 });
 
 export function baseScene(
-  id: string, title: string, bounds: Bounds,
-  duration: number, loop: boolean,
-  params: SceneIR["params"], nodes: SceneIR["nodes"],
+  id: string,
+  title: string,
+  bounds: Bounds,
+  duration: number,
+  loop: boolean,
+  params: SceneIR["params"],
+  nodes: SceneIR["nodes"],
 ): SceneIR {
   return {
-    version: 1, id, title, background: BG, bounds,
+    version: 1,
+    id,
+    title,
+    background: BG,
+    bounds,
     timeline: { duration, loop, fps: 60 },
     ...(params ? { params } : {}),
     nodes,
@@ -44,5 +63,4 @@ export function baseScene(
 }
 
 /** Compact number for TeX labels: 2.50 → "2.5", 3 → "3". */
-export const fmt = (v: number, digits = 2): string =>
-  String(Number(v.toFixed(digits)));
+export const fmt = (v: number, digits = 2): string => String(Number(v.toFixed(digits)));

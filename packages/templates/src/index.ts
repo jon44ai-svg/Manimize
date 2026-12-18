@@ -14,15 +14,30 @@ export * from "./types.js";
 export * from "./math.js";
 export { COLORS, BG } from "./shared.js";
 export {
-  binarySearch, derivativeTangent, functionPlot, integralArea,
-  matrixTransform3d, pendulum, projectile, sortingBars, vectorField,
+  binarySearch,
+  derivativeTangent,
+  functionPlot,
+  integralArea,
+  matrixTransform3d,
+  pendulum,
+  projectile,
+  sortingBars,
+  vectorField,
   waveInterference,
 };
 
 /** Registry — the LLM-facing catalog. Order is presentation order. */
 export const templates: readonly Template[] = [
-  functionPlot, derivativeTangent, integralArea, vectorField, pendulum,
-  projectile, waveInterference, sortingBars, binarySearch, matrixTransform3d,
+  functionPlot,
+  derivativeTangent,
+  integralArea,
+  vectorField,
+  pendulum,
+  projectile,
+  waveInterference,
+  sortingBars,
+  binarySearch,
+  matrixTransform3d,
 ];
 
 export const templateIds: readonly string[] = templates.map((t) => t.id);
