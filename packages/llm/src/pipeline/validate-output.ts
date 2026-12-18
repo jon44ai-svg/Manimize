@@ -36,7 +36,11 @@ function checkedScene(
   if (!result.ok) {
     return {
       issues: result.error.issues.map((entry) =>
-        issue("scene", `scene.${entry.path}`, entry.message),
+        issue(
+          entry.code === "bad_expression" ? "expression" : "scene",
+          `scene.${entry.path}`,
+          entry.message,
+        ),
       ),
     };
   }

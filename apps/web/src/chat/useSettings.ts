@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { loadSettings, saveSettings, type AppSettings } from "../storage/index";
+import { loadSettings, saveSettings } from "../storage/index";
 import { SETTINGS_SAVE_DEBOUNCE_MS, mockModeFromSearch } from "./config";
 import {
   withEditedDecisionProvider,
@@ -11,34 +11,9 @@ import {
 } from "./settingsTransitions";
 import { useKeyDrafts } from "./useKeyDrafts";
 import { useModelList } from "./useModelList";
+import { toAppSettings, toSettingsView } from "./settingsMapping";
 import type { SettingsController } from "./controllerTypes";
 import type { SettingsView } from "./types";
-
-/** Map storage AppSettings (provider list) to the UI SettingsView. */
-function toSettingsView(app: AppSettings): SettingsView | null {
-  const provider =
-    app.providers.find((candidate) => candidate.id === app.selectedProviderId) ?? app.providers[0];
-  if (provider === undefined) return null;
-  return {
-    provider,
-    decisionEnabled: app.decisionEnabled,
-    decisionProvider: app.decisionProvider ?? initialSettings(null).decisionProvider,
-    rememberKey: false,
-  };
-}
-
-function toAppSettings(
-  view: SettingsView,
-  known: readonly SettingsView["provider"][],
-): AppSettings {
-  const providers = known.filter((candidate) => candidate.id !== view.provider.id);
-  return {
-    providers: [...providers, view.provider],
-    selectedProviderId: view.provider.id,
-    decisionProvider: view.decisionProvider,
-    decisionEnabled: view.decisionEnabled,
-  };
-}
 
 /**
  * Provider/decision settings state. Assumed sibling shapes (coordinator
