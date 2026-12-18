@@ -26,3 +26,8 @@ bun/pnpm over npm, uv over pip; strict TS, SOLID for non-one-offs; oxc (oxlint/o
 
 ## 2026-12-18 ~21:35 IST — M0+M1 build approved and integrated
 - Jo approved building M0+M1 in `~/workspace/manimize` and pushing `main` to the public repo. Delivered: bun-workspace monorepo, canonical IR (authoring + sampled frame layers), Canvas2D + Three renderer adapters, 10 templates with sliders/KaTeX labels, gallery + scene stage (play/pause/seek/fps), CI + react-doctor advisory, headless bench, Playwright e2e with actual-footage screenshots. Tauri desktop remains a skeleton until built on a machine with cargo.
+
+## 2026-12-18 22:23–22:27 IST — POC paper visualizations
+- Download 10 research papers (Attention Is All You Need, latest Wan release, Qwen4 release, Riemann hypothesis proof, etc.) and create visualizations for each concept presented in each of them; these visualization artifacts are for the POC.
+- Read online about the Riemann hypothesis proof; honest status in docs/PAPERS.md.
+- Commit the PDFs with Git LFS.

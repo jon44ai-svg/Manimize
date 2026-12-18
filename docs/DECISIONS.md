@@ -37,3 +37,10 @@ Jo approved the proposed M0 defaults as-is ("y"). Recorded decisions:
 - **Bench is real:** `scripts/bench.ts` measures template sampling + Canvas2D draw-call issue headlessly; all 10 templates p95 ≤ 2.1ms vs the 16.7ms budget (docs/BENCHMARKS.md). GPU raster excluded by design.
 - **Tauri native still unbuilt** (no cargo in the VM); skeleton + `bun run tauri` script only. First real desktop build needs a machine with Rust + platform prerequisites.
 - Versions added, pinned exact: katex 0.16.47, three 0.170.0, @types/katex 0.16.8, @types/three 0.170.0, @types/node 26.6.12, react-doctor 0.9.23 (matches the advisory workflow pin).
+
+## 2026-12-18 22:23–22:29 IST — POC paper visualizations
+- **Paper selection** (docs/PAPERS.md manifest): Jo's four resolved honestly — Wan-Animate-2 (arXiv:2608.06009) is the latest downloadable Wan paper (Wan 3.0 closed/API-only, no paper); Qwen4 exists (Qwen4-35B-A3B open weights Dec 2026, arXiv:2612.17856 analysis paper, no official tech report found); Riemann = Liu's claimed written proof (arXiv:2611.38136) following the machine-checked Alpöge Lean proof, **not peer-reviewed/accepted** (Clay "Active"). Plus DDPM, FlashAttention, LoRA, Mamba, DeepSeek-R1, Scaling Laws for distinct visual concept classes.
+- **One scene per paper** as templates `paper-*` (pure (params,t)->SceneIR, sliders, KaTeX), registry in `packages/templates/src/papers.ts`, gallery at `/papers`. Original visualizations, no copied figures.
+- **IR extension:** added generic `rect` frame node (center + width/height, world units) + Canvas2D draw — heatmap cells/tokens/matrix blocks/film frames without renderer forks.
+- **PDFs via Git LFS** (Jo 22:27): `.gitattributes` tracks `research/papers/*.pdf` (~65 MB, within free 1 GB storage/bandwidth); CI must not pull LFS objects (bandwidth). Push path investigated in PAPERS.md/final report.
+- **Cargo/Tauri:** cargo 1.100.1 + Tauri Linux deps installed in VM (`~/.cargo/bin` on PATH); placeholder icon set (sine-wave on teal, PIL) in `apps/desktop/src-tauri/icons/` — replace with real logo later; `cargo check` passes for src-tauri. Cargo.lock committed; `src-tauri/gen/` gitignored (generated).
