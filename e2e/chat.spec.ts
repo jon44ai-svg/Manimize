@@ -78,5 +78,9 @@ test("cancel stops a slow generation", async ({ page }) => {
   const cancel = page.getByTestId("chat-cancel");
   await expect(cancel).toBeVisible({ timeout: 10_000 });
   await cancel.click();
+  await expect(page.getByTestId("chat-messages")).toContainText(/cancelled/i, {
+    timeout: 20_000,
+  });
+  await page.getByTestId("chat-input").fill("Plot a sine wave");
   await expect(page.getByTestId("chat-send")).toBeEnabled({ timeout: 20_000 });
 });
