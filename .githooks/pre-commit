@@ -1,0 +1,36 @@
+#!/bin/sh
+# Manimize pre-commit: format + lint staged files, knip (report-only),
+# fast unit tests when packages are built. Setup: git config core.hooksPath .githooks
+# Bypass once: SKIP_HOOKS=1 git commit ...
+set -eu
+[ "${SKIP_HOOKS:-}" = "1" ] && exit 0
+cd "$(git rev-parse --show-toplevel)"
+
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$staged" ] && exit 0
+
+if [ -x node_modules/.bin/oxfmt ]; then
+  # shellcheck disable=SC2086
+  echo "$staged" | grep -E '\.(ts|tsx|js|jsx|json|md|css|html)$' | tr '\n' '\0' \
+    | xargs -0 -r node_modules/.bin/oxfmt --check
+else
+  echo "pre-commit: oxfmt not installed (bun install), skipping format check" >&2
+fi
+
+if [ -x node_modules/.bin/oxlint ]; then
+  # shellcheck disable=SC2086
+  echo "$staged" | grep -E '\.(ts|tsx|js|jsx)$' | tr '\n' '\0' \
+    | xargs -0 -r node_modules/.bin/oxlint
+else
+  echo "pre-commit: oxlint not installed (bun install), skipping lint" >&2
+fi
+
+if [ -x node_modules/.bin/knip ]; then
+  node_modules/.bin/knip --no-exit-code || true
+fi
+
+if [ -x node_modules/.bin/vitest ] && [ -d packages/ir/dist ]; then
+  node_modules/.bin/vitest run --reporter=dot
+else
+  echo "pre-commit: skipping unit tests (deps or package dist missing; bun install && bun run build:packages)" >&2
+fi
