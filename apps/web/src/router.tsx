@@ -1,23 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, Outlet, createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
-import { Store } from "@tanstack/store";
-import { useStore } from "@tanstack/react-store";
-import { hashScene, validateScene } from "@manimize/ir";
-import { DEFAULT_CAMERA, createStubRenderer } from "@manimize/renderer";
-import { getTemplate, listTemplates } from "@manimize/templates";
-
-/** Interactive preview state: slider values by parameter id (M1 wires all params). */
-const previewStore = new Store<{ params: Record<string, number> }>({ params: {} });
+import { defaultParams, findTemplate, templates, type Template } from "@manimize/templates";
+import { Stage } from "./stage";
 
 function Layout() {
   return (
-    <main>
+    <main data-testid="app-root">
       <header>
-        <h1>Manimize</h1>
-        <p>manim + minimize + oxidize — M0 scaffold shell</p>
-        <nav>
-          <Link to="/">Gallery</Link>
-        </nav>
+        <h1>
+          <Link to="/">Manimize</Link>
+        </h1>
+        <p>manim + minimize + oxidize — interactive math, physics &amp; CS scenes</p>
       </header>
       <Outlet />
     </main>
@@ -25,96 +18,101 @@ function Layout() {
 }
 
 function Gallery() {
+  const featured = templates[4] ?? templates[0];
   return (
     <section>
+      {featured !== undefined && (
+        <>
+          <h2>{featured.title}</h2>
+          <Stage
+            key={featured.id}
+            template={featured}
+            params={defaultParams(featured.params)}
+            controls={false}
+          />
+        </>
+      )}
       <h2>Template gallery</h2>
       <div className="grid">
-        {listTemplates().map((template) => {
-          const scene = template.create();
-          const valid = validateScene(scene).ok;
-          return (
-            <article key={template.id} data-testid="template-card" className="card">
-              <h3>{template.title}</h3>
-              <p>{template.description}</p>
-              <p>
-                {scene.nodes.length} nodes · {scene.parameters.length} sliders · IR{" "}
-                {valid ? "valid" : "INVALID"}
-              </p>
-              <Link to="/scene/$templateId" params={{ templateId: template.id }}>
-                Open
-              </Link>
-            </article>
-          );
-        })}
+        {templates.map((template) => (
+          <article key={template.id} data-testid="template-card" className="card">
+            <h3>{template.title}</h3>
+            <p>{template.description}</p>
+            <p className="card-meta">
+              {template.params.length} sliders · {template.duration}s
+              {template.loop ? " · loops" : ""}
+            </p>
+            <Link to="/scene/$templateId" params={{ templateId: template.id }}>
+              Open
+            </Link>
+          </article>
+        ))}
       </div>
+    </section>
+  );
+}
+
+function SceneView({ template }: { template: Template }) {
+  const [params, setParams] = useState<Record<string, number>>(() =>
+    defaultParams(template.params),
+  );
+  const frameJson = useMemo(
+    () => JSON.stringify(template.createScene(params, 0), null, 2).slice(0, 6000),
+    [template, params],
+  );
+  return (
+    <section>
+      <p>
+        <Link to="/">← Gallery</Link>
+      </p>
+      <h2>{template.title}</h2>
+      <p>{template.description}</p>
+      <Stage key={template.id} template={template} params={params} controls />
+      <div className="sliders">
+        {template.params.map((param) => (
+          <label key={param.key} className="slider">
+            <span>
+              {param.label}: {(params[param.key] ?? param.default).toFixed(2)}
+              {param.unit !== undefined ? ` ${param.unit}` : ""}
+            </span>
+            <input
+              type="range"
+              data-testid={`param-${param.key}`}
+              aria-label={param.label}
+              min={param.min}
+              max={param.max}
+              step={param.step}
+              value={params[param.key] ?? param.default}
+              onChange={(event) => {
+                const value = Number(event.target.value);
+                setParams((prev) => ({ ...prev, [param.key]: value }));
+              }}
+            />
+          </label>
+        ))}
+      </div>
+      <details>
+        <summary>Frame IR JSON (t = 0, current sliders)</summary>
+        <pre>{frameJson}</pre>
+      </details>
     </section>
   );
 }
 
 function ScenePage() {
   const { templateId } = sceneRoute.useParams();
-  const template = getTemplate(templateId);
-  const params = useStore(previewStore, (s) => s.params);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [hash, setHash] = useState<string>("…");
-  const scene = useMemo(() => template?.create(), [template]);
-
-  useEffect(() => {
-    if (scene === undefined) return;
-    let cancelled = false;
-    void hashScene(scene).then((h) => {
-      if (!cancelled) setHash(h.slice(0, 16));
-    });
-    const canvas = canvasRef.current;
-    if (canvas !== null) {
-      const renderer = createStubRenderer();
-      renderer.mount(canvas);
-      renderer.render(scene, { time: 0, params, camera: DEFAULT_CAMERA });
-      return () => {
-        cancelled = true;
-        renderer.dispose();
-      };
-    }
-    return () => {
-      cancelled = true;
-    };
-  }, [scene, params]);
-
-  if (template === undefined || scene === undefined) {
-    return <p>Unknown template: {templateId}</p>;
+  const template = findTemplate(templateId);
+  if (template === undefined) {
+    return (
+      <section>
+        <p>
+          <Link to="/">← Gallery</Link>
+        </p>
+        <p>Unknown template: {templateId}</p>
+      </section>
+    );
   }
-
-  return (
-    <section>
-      <h2>{template.title}</h2>
-      <p>
-        Scene <code>{scene.id}</code> · IR v{scene.version} · sha256 <code>{hash}…</code> ·
-        renderer: stub (M1: WebGPU/Canvas2D)
-      </p>
-      <canvas ref={canvasRef} width={640} height={360} className="preview" />
-      {scene.parameters.map((param) => (
-        <label key={param.id} className="slider">
-          {param.label}: {(params[param.id] ?? param.default).toFixed(2)}
-          {param.unit ?? ""}
-          <input
-            type="range"
-            min={param.min}
-            max={param.max}
-            step={param.step ?? 0.01}
-            value={params[param.id] ?? param.default}
-            onChange={(event) => {
-              const value = Number(event.target.value);
-              previewStore.setState((s) => ({ params: { ...s.params, [param.id]: value } }));
-            }}
-          />
-        </label>
-      ))}
-      <details>
-        <summary>Scene IR JSON</summary>
-        <pre>{JSON.stringify(scene, null, 2)}</pre>
-      </details>
-    </section>
-  );
+  return <SceneView key={template.id} template={template} />;
 }
 
 const rootRoute = createRootRoute({ component: Layout });

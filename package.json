@@ -8,23 +8,36 @@
   ],
   "type": "module",
   "scripts": {
+    "bench": "bun run build:packages && bun scripts/bench.ts",
     "build": "bun run build:packages && bun run --filter @manimize/web build",
     "build:packages": "bun run --filter @manimize/ir build && bun run --filter @manimize/renderer build && bun run --filter @manimize/templates build",
-    "build:web": "bun run build:packages && bun run --filter @manimize/web build",
-    "check": "bun run lint && bun run format:check && bun run typecheck",
+    "build:web": "bun run --filter @manimize/web build",
+    "check": "bun run build:packages && bun run lint && bun run format:check && bun run typecheck",
     "dev": "bun run --filter @manimize/web dev",
     "dev:desktop": "bun run --filter @manimize/desktop dev",
+    "e2e": "playwright test",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "lint": "oxlint .",
+    "preview": "bun run --filter @manimize/web preview",
+    "tauri": "bun run --filter @manimize/desktop tauri",
     "test": "bun run build:packages && vitest run",
     "test:e2e": "playwright test",
-    "typecheck": "bun run --filter @manimize/ir typecheck && bun run --filter @manimize/renderer typecheck && bun run --filter @manimize/templates typecheck && bun run --filter @manimize/web typecheck"
+    "typecheck": "bun run --filter @manimize/ir typecheck && bun run --filter @manimize/renderer typecheck && bun run --filter @manimize/templates typecheck && bun run --filter @manimize/web typecheck && tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@manimize/ir": "workspace:*",
+    "@manimize/renderer": "workspace:*",
+    "@manimize/templates": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
+    "react": "19.3.1",
+    "react-doctor": "0.9.23",
+    "react-dom": "19.3.1",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
   },
