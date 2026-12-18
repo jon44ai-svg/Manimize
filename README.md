@@ -2,7 +2,7 @@
 
 manim + minimize + oxidize. Cross-platform app/website: chat with an LLM (BYOK API tokens) that writes Python or JSON rendering artifacts for physics/3D simulations and explanations of math, physics, and CS concepts — 3Blue1Brown style, interactive (orbit, parameter sliders), fast and reproducible by design (templates/classes + JSON scene IR + GPU + caching).
 
-Status: **M0+M1 + paper POC landed** (2026-12-18) — monorepo, canonical scene IR, Canvas2D + Three.js renderers, 10 interactive templates + 10 research-paper visualization scenes (`/papers`), CI, benchmarks, e2e. `cargo check` passes for the Tauri shell (placeholder icons). Repo: https://github.com/jon44ai-svg/Manimize (public).
+Status: **M2 landed** (2026-12-19) — chat + BYOK over compatible LLM APIs (OpenAI-compatible, Anthropic-compatible, OpenAI Responses; verified preset registry + custom/local endpoints), optional Jev/System-One-compatible decision model at five decision points with deterministic fallbacks, structured scene IR + repair loop + JSON Patch edits, streaming partial render, mobile-first touch UI, GitHub Pages workflow, mock/eval harness. Earlier: M0+M1 + 10-paper POC (`/papers`). Repo: https://github.com/jon44ai-svg/Manimize (public). Try it: [docs/M2.md](docs/M2.md) (mock mode needs no key: `bun run mock` + open `/chat?mock=1`).
 Start: [docs/PLAN.md](docs/PLAN.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) · [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
 
 ## Layout
@@ -10,7 +10,8 @@ Start: [docs/PLAN.md](docs/PLAN.md) · [docs/DECISIONS.md](docs/DECISIONS.md) ·
 - `packages/ir` — canonical IR, two layers: authoring `Scene` (package root; versioned Zod schema, validator, SHA-256 identity — the saved/shared artifact) and sampled frame `SceneIR` (`@manimize/ir/frame`; concrete geometry renderers draw), plus the `sceneToFrame` adapter between them.
 - `packages/renderer` — renderer port + adapters: Canvas2D (static-layer cache), Three.js (`@manimize/renderer/three`, WebGL2 baseline, drag-orbit), playback clock, fps meter, KaTeX helpers.
 - `packages/templates` — the 10 M1 templates + 10 paper POC templates (`paper-*`, see [docs/PAPERS.md](docs/PAPERS.md)) as pure `(params, t) -> SceneIR`: function-plot, derivative-tangent, integral-area, vector-field, pendulum, projectile, wave-interference, sorting-bars, binary-search, matrix-transform-3d.
-- `apps/web` — Vite + React 19 + TanStack Router; template gallery + scene stage (sliders, play/pause/seek, fps, KaTeX overlay). Same frontend as desktop.
+- `packages/llm` — compatible-provider clients + presets, Jev decision port/points, generation pipeline (prompt, envelope validation, patch, repair FSM).
+- `apps/web` — Vite + React 19 + TanStack Router; chat (`/chat`, mobile-first), template gallery, paper POCs, scene stage. Same frontend as desktop and GitHub Pages.
 - `apps/desktop` — Tauri v2 skeleton (not yet built natively; needs cargo + platform prerequisites, see its README).
 
 ## Web (dev)
@@ -26,7 +27,8 @@ Checks (same as CI, `.github/workflows/ci.yml`):
 
 ```sh
 bun run check        # build packages + oxlint + oxfmt --check + strict typecheck
-bun run test         # vitest (113 tests)
+bun run test         # vitest (248 tests)
+bun run eval:mock    # 20-prompt + decision eval against the mock (28 cases)
 bun run build        # production build -> dist/
 bun run e2e          # playwright (gallery + every template route + slider; SCREENSHOT_DIR=... for captures)
 bun run bench        # headless template frame times vs the 16.7ms budget (docs/BENCHMARKS.md)
@@ -49,9 +51,9 @@ bun run tauri build  # installers for the host OS/arch
 
 WebGL2 is the rendering baseline everywhere; WebGPU is progressive enhancement (uneven across WebView2/WKWebView/WebKitGTK — see [docs/CROSS-PLATFORM.md](docs/CROSS-PLATFORM.md)).
 
-## BYOK (later milestone)
+## BYOK
 
-Chat/LLM features arrive in M2 and are **bring-your-own-key**: you paste your own provider API key, it is stored only on your device (OS keychain in the desktop app; local-only storage in the browser), calls go device → provider directly, and keys are never synced, exported, or logged. No key is needed to run the app or the renderer locally. Accounts (magic email link, for sync/share of artifacts only) are likewise optional and later. See [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/SANDBOXING.md](docs/SANDBOXING.md).
+Chat is **bring-your-own-key** over compatible APIs (see [docs/PROVIDERS.md](docs/PROVIDERS.md)): paste your own key in Settings; web keeps it session-only by default (opt-in remember on device), desktop uses the OS keychain; calls go device → provider directly; keys are never synced, exported, or logged. The optional Jev-compatible decision model ([docs/DECISIONS-API.md](docs/DECISIONS-API.md)) is separately configured and the app works fully without it. No key is needed for galleries, templates, or mock mode. Accounts (magic email link, sync/share only) remain a later milestone. Full guide: [docs/M2.md](docs/M2.md).
 
 ## Docs
 
