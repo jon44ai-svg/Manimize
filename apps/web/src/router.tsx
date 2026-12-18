@@ -1,6 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link, Outlet, createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
-import { defaultParams, findTemplate, templates, type Template } from "@manimize/templates";
+import {
+  defaultParams,
+  findTemplate,
+  paperEntries,
+  templates,
+  type Template,
+} from "@manimize/templates";
 import { Stage } from "./stage";
 
 function Layout() {
@@ -11,6 +17,9 @@ function Layout() {
           <Link to="/">Manimize</Link>
         </h1>
         <p>manim + minimize + oxidize — interactive math, physics &amp; CS scenes</p>
+        <nav>
+          <Link to="/">Gallery</Link> · <Link to="/papers">Paper POCs</Link>
+        </nav>
       </header>
       <Outlet />
     </main>
@@ -34,16 +43,47 @@ function Gallery() {
       )}
       <h2>Template gallery</h2>
       <div className="grid">
-        {templates.map((template) => (
-          <article key={template.id} data-testid="template-card" className="card">
-            <h3>{template.title}</h3>
-            <p>{template.description}</p>
+        {templates
+          .filter((t) => !t.id.startsWith("paper-"))
+          .map((template) => (
+            <article key={template.id} data-testid="template-card" className="card">
+              <h3>{template.title}</h3>
+              <p>{template.description}</p>
+              <p className="card-meta">
+                {template.params.length} sliders · {template.duration}s
+                {template.loop ? " · loops" : ""}
+              </p>
+              <Link to="/scene/$templateId" params={{ templateId: template.id }}>
+                Open
+              </Link>
+            </article>
+          ))}
+      </div>
+    </section>
+  );
+}
+
+function Papers() {
+  return (
+    <section>
+      <h2>Research paper POCs</h2>
+      <p>
+        Ten papers, one original interactive Manimize scene each — animated, with sliders. Manifest
+        and honest status notes in docs/PAPERS.md.
+      </p>
+      <div className="grid">
+        {paperEntries.map((entry) => (
+          <article key={entry.template.id} data-testid="paper-card" className="card">
+            <h3>{entry.paperTitle}</h3>
             <p className="card-meta">
-              {template.params.length} sliders · {template.duration}s
-              {template.loop ? " · loops" : ""}
+              {entry.authors} · {entry.year} ·{" "}
+              <a href={`https://arxiv.org/abs/${entry.arxivId}`}>arXiv:{entry.arxivId}</a>
             </p>
-            <Link to="/scene/$templateId" params={{ templateId: template.id }}>
-              Open
+            <p>{entry.template.description}</p>
+            <p className="card-meta">Concepts: {entry.concepts.join(" · ")}</p>
+            {entry.note !== undefined && <p className="card-meta">⚠ {entry.note}</p>}
+            <Link to="/scene/$templateId" params={{ templateId: entry.template.id }}>
+              Open visualization
             </Link>
           </article>
         ))}
@@ -121,6 +161,11 @@ const indexRoute = createRoute({
   path: "/",
   component: Gallery,
 });
+const papersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/papers",
+  component: Papers,
+});
 const sceneRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/scene/$templateId",
@@ -128,7 +173,7 @@ const sceneRoute = createRoute({
 });
 
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([indexRoute, sceneRoute]),
+  routeTree: rootRoute.addChildren([indexRoute, papersRoute, sceneRoute]),
 });
 
 declare module "@tanstack/react-router" {

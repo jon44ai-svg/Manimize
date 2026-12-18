@@ -9,8 +9,10 @@ import { projectile } from "./templates/projectile.js";
 import { sortingBars } from "./templates/sorting-bars.js";
 import { vectorField } from "./templates/vector-field.js";
 import { waveInterference } from "./templates/wave-interference.js";
+import { paperTemplates } from "./papers.js";
 
 export * from "./types.js";
+export * from "./papers.js";
 export * from "./math.js";
 export { COLORS, BG } from "./shared.js";
 export {
@@ -38,6 +40,7 @@ export const templates: readonly Template[] = [
   sortingBars,
   binarySearch,
   matrixTransform3d,
+  ...paperTemplates,
 ];
 
 export const templateIds: readonly string[] = templates.map((t) => t.id);

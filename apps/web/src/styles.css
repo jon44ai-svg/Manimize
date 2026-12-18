@@ -49,8 +49,12 @@ header h1 a {
   left: 1rem;
   pointer-events: none;
   color: #e8eaf0;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   text-shadow: 0 1px 4px rgb(0 0 0 / 80%);
+  background: rgb(15 17 21 / 72%);
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+  max-width: 62%;
 }
 .tex-overlay > div {
   margin-bottom: 0.35rem;
