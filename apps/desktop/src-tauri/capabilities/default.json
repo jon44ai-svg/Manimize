@@ -1,0 +1,1 @@
+{"$schema":"../gen/schemas/desktop-schema.json","description":"Default capability: no plugin permissions granted yet (default-deny).","identifier":"default","permissions":["core:default"],"windows":["main"]}
