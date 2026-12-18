@@ -1,0 +1,113 @@
+import type { DecisionProviderConfig, ProviderConfig } from "@manimize/llm";
+import type { PanelId } from "./types";
+
+/** Chat-page tunables (config, not magic literals in components). */
+
+export const CUSTOM_PROVIDER_ID = "custom";
+export const MOCK_MODEL = "mock-1";
+export const DEFAULT_MOCK_BASE_URL = "http://127.0.0.1:8799/v1";
+export const MOCK_DECISION_PATH = "/v1/systemone";
+export const CURRENT_PROJECT_ID = "current";
+export const EXPORT_FILENAME = "manimize-project.json";
+export const SETTINGS_SAVE_DEBOUNCE_MS = 300;
+export const PROJECT_SAVE_DEBOUNCE_MS = 800;
+
+export const PANELS: readonly { readonly id: PanelId; readonly label: string }[] = [
+  { id: "chat", label: "Chat" },
+  { id: "stage", label: "Stage" },
+  { id: "settings", label: "Settings" },
+  { id: "inspector", label: "Inspector" },
+];
+
+export const PROTOCOL_OPTIONS: readonly {
+  readonly value: ProviderConfig["protocol"];
+  readonly label: string;
+}[] = [
+  { value: "openai-chat", label: "OpenAI-compatible (chat completions)" },
+  { value: "openai-responses", label: "OpenAI-compatible (responses)" },
+  { value: "anthropic-messages", label: "Anthropic-compatible (messages)" },
+];
+
+export const AUTH_STYLE_OPTIONS: readonly {
+  readonly value: ProviderConfig["authStyle"];
+  readonly label: string;
+}[] = [
+  { value: "bearer", label: "Bearer token" },
+  { value: "x-api-key", label: "x-api-key header" },
+  { value: "none", label: "No key (local server)" },
+];
+
+/** Fallback custom provider before presets/settings load. */
+export function defaultCustomProvider(): ProviderConfig {
+  return {
+    id: CUSTOM_PROVIDER_ID,
+    name: "Custom provider",
+    protocol: "openai-chat",
+    baseUrl: "http://127.0.0.1:11434/v1",
+    authStyle: "none",
+    requiresKey: false,
+    model: "",
+    capabilities: {
+      streaming: true,
+      structuredOutput: "prompt-only",
+      modelList: true,
+      usage: true,
+    },
+    extraHeaders: {},
+  };
+}
+
+export function defaultDecisionProvider(): DecisionProviderConfig {
+  return {
+    id: CUSTOM_PROVIDER_ID,
+    name: "Custom decision provider",
+    baseUrl: "https://api.typesafe.ai",
+    path: MOCK_DECISION_PATH,
+    model: "",
+    requiresKey: true,
+  };
+}
+
+export interface MockMode {
+  readonly provider: ProviderConfig;
+  readonly decisionProvider: DecisionProviderConfig;
+}
+
+/**
+ * `?mock=1` preselection (e2e contract): custom OpenAI-chat provider at
+ * `?mockBase=` (default local mock) + System-One decision endpoint on the
+ * same host. Returns null outside mock mode.
+ */
+export function mockModeFromSearch(search: string): MockMode | null {
+  const params = new URLSearchParams(search);
+  if (params.get("mock") !== "1") return null;
+  const baseUrl = stripTrailingSlash(params.get("mockBase") ?? DEFAULT_MOCK_BASE_URL);
+  return {
+    provider: {
+      ...defaultCustomProvider(),
+      name: "Mock provider (local)",
+      baseUrl,
+      model: MOCK_MODEL,
+    },
+    decisionProvider: {
+      id: CUSTOM_PROVIDER_ID,
+      name: "Mock decision (local)",
+      baseUrl: originOf(baseUrl),
+      path: MOCK_DECISION_PATH,
+      model: MOCK_MODEL,
+      requiresKey: false,
+    },
+  };
+}
+
+function stripTrailingSlash(url: string): string {
+  return url.endsWith("/") ? url.slice(0, -1) : url;
+}
+
+function originOf(url: string): string {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return stripTrailingSlash(url.replace(/\/v1$/, ""));
+  }
+}

@@ -1,0 +1,93 @@
+import type { Scene } from "@manimize/ir";
+import type { DecisionLogEntry, DecisionProviderConfig, ProviderConfig } from "@manimize/llm";
+import type {
+  ChatMessageView,
+  GenerationErrorView,
+  GenerationPhase,
+  SettingsView,
+  UsageView,
+} from "./types";
+
+/** Controller surfaces the panels consume (implemented by the hooks). */
+
+/** Settings + key-draft surface the panels consume (see useSettings). */
+export interface SettingsController {
+  readonly settings: SettingsView;
+  readonly isMock: boolean;
+  readonly keyDraft: string;
+  readonly decisionKeyDraft: string;
+  readonly hasSavedKey: boolean;
+  readonly hasSavedDecisionKey: boolean;
+  readonly models: readonly string[];
+  readonly modelListError: string | null;
+  readonly fetchingModels: boolean;
+  selectProvider(id: string): void;
+  editProvider(patch: Partial<ProviderConfig>): void;
+  setModel(model: string): void;
+  setKeyDraft(key: string): void;
+  clearKey(): void;
+  setRememberKey(remember: boolean): void;
+  setDecisionEnabled(enabled: boolean): void;
+  selectDecisionPreset(id: string): void;
+  editDecisionProvider(patch: Partial<DecisionProviderConfig>): void;
+  setDecisionModel(model: string): void;
+  setDecisionKeyDraft(key: string): void;
+  clearDecisionKey(): void;
+  fetchModels(): Promise<void>;
+  applyImportedSettings(
+    provider: ProviderConfig,
+    decisionProvider: DecisionProviderConfig | null,
+  ): void;
+  resolveApiKey(): string | null;
+  resolveDecisionApiKey(): string | null;
+}
+
+/** Whole chat-page session surface (see useChatSession). */
+export interface ChatSession {
+  readonly settings: SettingsController;
+  readonly messages: readonly ChatMessageView[];
+  readonly phase: GenerationPhase;
+  readonly statusText: string;
+  readonly streamingText: string;
+  readonly error: GenerationErrorView | null;
+  readonly usage: UsageView | null;
+  readonly scene: Scene;
+  readonly previewScene: Scene | null;
+  readonly decisionLog: readonly DecisionLogEntry[];
+  readonly templateHint: string | null;
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
+  send(prompt: string): Promise<void>;
+  cancel(): void;
+  undo(): void;
+  redo(): void;
+  exportFile(): Promise<void>;
+  importFile(file: File): Promise<void>;
+}
+
+/** Context the session lends one generation turn. */
+export interface TurnContext {
+  readonly settings: SettingsController;
+  readonly messages: readonly ChatMessageView[];
+  readonly scene: Scene;
+  appendMessages(messages: readonly ChatMessageView[]): void;
+  onScene(scene: Scene): void;
+  onDecisionEntries(entries: readonly DecisionLogEntry[]): void;
+  onTemplateHint(hint: string): void;
+}
+
+export interface GenerationTurn {
+  readonly phase: GenerationPhase;
+  readonly statusText: string;
+  readonly streamingText: string;
+  readonly error: GenerationErrorView | null;
+  readonly usage: UsageView | null;
+  readonly previewScene: Scene | null;
+  setStatusText(text: string): void;
+  setPhase(phase: GenerationPhase): void;
+  setError(error: GenerationErrorView | null): void;
+  clearPreview(): void;
+  fail(settings: SettingsController, message: string, rawText: string | null): void;
+  send(prompt: string, context: TurnContext): Promise<void>;
+  cancel(): void;
+}
