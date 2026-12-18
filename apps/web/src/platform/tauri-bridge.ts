@@ -67,7 +67,7 @@ async function invokeCommand(
     if (error instanceof Error) {
       throw error;
     }
-    throw new Error(typeof error === "string" ? error : `${command} failed`);
+    throw new Error(typeof error === "string" ? error : `${command} failed`, { cause: error });
   }
 }
 
