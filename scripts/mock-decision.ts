@@ -107,10 +107,15 @@ export function answerDecision(
   question: DecisionQuestionInput,
 ): Record<string, unknown> {
   const promptText =
-    state !== null && typeof state === "object" && "prompt" in state
-      ? String((state as { prompt: unknown }).prompt)
-      : null;
-  const text = (promptText ?? JSON.stringify(state ?? "")).toLowerCase();
+    state !== null && typeof state === "object" && "prompt" in state ? String(state.prompt) : null;
+  const hasScene =
+    state !== null &&
+    typeof state === "object" &&
+    (("currentScene" in state && state.currentScene !== null) ||
+      ("hasScene" in state && state.hasScene === true) ||
+      ("sceneSummary" in state && state.sceneSummary !== null));
+  const text =
+    `${promptText ?? JSON.stringify(state ?? "")}${hasScene ? " scene" : ""}`.toLowerCase();
   if (question.type === "choice") return choiceAnswer(text, question.criteria);
   if (question.type === "score") return scoreAnswer(text, question.criteria);
   return noulAnswer(text, question.instructions);
