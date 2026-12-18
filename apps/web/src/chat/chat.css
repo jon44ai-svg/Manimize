@@ -2,6 +2,13 @@
    tablet two columns, phone one panel + bottom nav. Touch targets are
    >= 44px everywhere; nothing is hover-only. */
 
+.chat-page,
+.chat-page *,
+.chat-page *::before,
+.chat-page *::after {
+  box-sizing: border-box;
+}
+
 .chat-page {
   --chat-border: #2a3040;
   --chat-surface: #12161f;
@@ -186,7 +193,12 @@
 
 .chat-error p {
   margin: 0;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.chat-retry {
+  margin-top: 0.6rem;
 }
 
 .chat-error pre {
@@ -258,6 +270,7 @@
   touch-action: none;
   cursor: grab;
   border-radius: 8px;
+  overflow: hidden;
 }
 
 .scene-stage:active {
@@ -281,8 +294,8 @@
 }
 
 .scene-controls input[type="range"] {
-  flex: 1;
-  min-width: 120px;
+  flex: 1 1 120px;
+  min-width: 0;
 }
 
 .scene-time {
@@ -550,17 +563,44 @@
 /* --- Phone: one panel at a time + bottom nav --- */
 
 @media (max-width: 760px) {
+  /* App-like full height: the shell (styles.css) gives /chat 100dvh with
+     a compact header; this page flexes into the remainder and pads for
+     the fixed bottom nav (+ safe area), so no panel content — error
+     text included — ever hides behind the nav. */
   .chat-page {
-    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    --chat-bottom-nav-height: 68px;
+    flex: 1;
+    min-height: 0;
+    gap: 0.5rem;
+    padding-bottom: calc(var(--chat-bottom-nav-height) + env(safe-area-inset-bottom));
+  }
+
+  /* Settings/Inspector live in the bottom nav on phones; the toolbar
+     keeps only Export/Import as one slim row. */
+  .chat-toolbar {
+    flex: none;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+  }
+
+  .chat-toolbar [data-testid="settings-open"],
+  .chat-toolbar [data-testid="inspector-open"],
+  .chat-toolbar-spacer {
+    display: none;
   }
 
   .chat-layout {
+    flex: 1;
+    min-height: 0;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .chat-slot {
     display: none;
     padding: 0.85rem;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   .chat-page[data-active-panel="chat"] .chat-slot-chat,
@@ -568,6 +608,11 @@
   .chat-page[data-active-panel="settings"] .chat-slot-side,
   .chat-page[data-active-panel="inspector"] .chat-slot-side {
     display: block;
+  }
+
+  .chat-page[data-active-panel="chat"] .chat-slot-chat {
+    display: flex;
+    overflow: hidden;
   }
 
   .chat-page[data-active-panel="inspector"] .chat-side-settings {
@@ -578,8 +623,50 @@
     display: block;
   }
 
+  .chat-panel {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
+
   .chat-messages {
-    max-height: 46vh;
+    flex: 1;
+    min-height: 4rem;
+    max-height: none;
+  }
+
+  /* Example prompts become one swipeable strip instead of a stack that
+     pushes the composer down. */
+  .chat-examples {
+    flex-direction: row;
+    overflow-x: auto;
+    flex: none;
+    min-width: 0;
+    max-width: 100%;
+    padding-bottom: 0.25rem;
+  }
+
+  .chat-example {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  /* Long provider error detail wraps fully; the cap + internal scroll
+     only kicks in for pathological lengths so the composer and bottom
+     nav stay reachable. */
+  .chat-error {
+    flex: none;
+    max-height: 38dvh;
+    overflow-y: auto;
+  }
+
+  .chat-meta {
+    flex: none;
+    flex-wrap: wrap;
+  }
+
+  .chat-composer {
+    flex: none;
   }
 
   .chat-bottom-nav {
@@ -591,6 +678,8 @@
     right: 0;
     bottom: 0;
     z-index: 20;
+    height: calc(var(--chat-bottom-nav-height) + env(safe-area-inset-bottom));
+    box-sizing: border-box;
     padding: 0.5rem 0.6rem calc(0.5rem + env(safe-area-inset-bottom));
     background: rgb(11 14 20 / 96%);
     border-top: 1px solid var(--chat-border);
