@@ -7,6 +7,10 @@
     ".": {
       "default": "./dist/index.js",
       "types": "./dist/index.d.ts"
+    },
+    "./three": {
+      "default": "./dist/three.js",
+      "types": "./dist/three.d.ts"
     }
   },
   "scripts": {
@@ -14,6 +18,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@manimize/ir": "workspace:*"
+    "@manimize/ir": "workspace:*",
+    "katex": "0.16.47",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/katex": "0.16.8",
+    "@types/three": "0.170.0"
   }
 }

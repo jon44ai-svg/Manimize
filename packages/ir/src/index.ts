@@ -34,3 +34,4 @@ export {
   type ValidationResult,
 } from "./validate.js";
 export { hashScene, stableStringify } from "./hash.js";
+export { sceneToFrame } from "./adapter.js";

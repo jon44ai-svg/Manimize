@@ -14,6 +14,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@manimize/ir": "workspace:*"
+    "@manimize/ir": "workspace:*",
+    "@manimize/renderer": "workspace:*"
   }
 }

@@ -7,6 +7,10 @@
     ".": {
       "default": "./dist/index.js",
       "types": "./dist/index.d.ts"
+    },
+    "./frame": {
+      "default": "./dist/frame.js",
+      "types": "./dist/frame.d.ts"
     }
   },
   "scripts": {

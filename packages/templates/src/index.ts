@@ -1,53 +1,40 @@
-import { parseScene, type Scene } from "@manimize/ir";
+import type { Template } from "./types.js";
+import { binarySearch } from "./templates/binary-search.js";
+import { derivativeTangent } from "./templates/derivative-tangent.js";
+import { functionPlot } from "./templates/function-plot.js";
+import { integralArea } from "./templates/integral-area.js";
+import { matrixTransform3d } from "./templates/matrix-transform-3d.js";
+import { pendulum } from "./templates/pendulum.js";
+import { projectile } from "./templates/projectile.js";
+import { sortingBars } from "./templates/sorting-bars.js";
+import { vectorField } from "./templates/vector-field.js";
+import { waveInterference } from "./templates/wave-interference.js";
 
-/**
- * Template library (stub for M0; M1 adds axes/plot/vector/pendulum/orbit/…).
- * Templates constrain the LLM to a known, golden-tested vocabulary: each one
- * is a typed factory producing a valid Scene, never free-form code.
- */
-export interface TemplateDefinition {
-  id: string;
-  title: string;
-  description: string;
-  create(): Scene;
-}
-
-export const blankTemplate: TemplateDefinition = {
-  id: "blank",
-  title: "Blank scene",
-  description: "Axes and a unit circle with a radius slider. Placeholder for M1 templates.",
-  create(): Scene {
-    return parseScene({
-      version: 1,
-      id: "blank",
-      title: "Blank scene",
-      size: { width: 1920, height: 1080 },
-      parameters: [
-        {
-          id: "radius",
-          label: "Radius",
-          kind: "number",
-          min: 0.1,
-          max: 3,
-          step: 0.05,
-          default: 1,
-        },
-      ],
-      timeline: { duration: 4, tracks: [] },
-      nodes: [
-        { kind: "axes", id: "axes", xRange: [-4, 4], yRange: [-2.25, 2.25] },
-        { kind: "circle", id: "circle", radius: { param: "radius" } },
-      ],
-    });
-  },
+export * from "./types.js";
+export * from "./math.js";
+export { COLORS, BG } from "./shared.js";
+export {
+  binarySearch, derivativeTangent, functionPlot, integralArea,
+  matrixTransform3d, pendulum, projectile, sortingBars, vectorField,
+  waveInterference,
 };
 
-export const templates: readonly TemplateDefinition[] = [blankTemplate];
+/** Registry — the LLM-facing catalog. Order is presentation order. */
+export const templates: readonly Template[] = [
+  functionPlot, derivativeTangent, integralArea, vectorField, pendulum,
+  projectile, waveInterference, sortingBars, binarySearch, matrixTransform3d,
+];
 
-export function listTemplates(): readonly TemplateDefinition[] {
-  return templates;
+export const templateIds: readonly string[] = templates.map((t) => t.id);
+
+const byId = new Map(templates.map((t) => [t.id, t]));
+
+export function getTemplate(id: string): Template {
+  const t = byId.get(id);
+  if (!t) throw new Error(`unknown template: ${id}`);
+  return t;
 }
 
-export function getTemplate(id: string): TemplateDefinition | undefined {
-  return templates.find((t) => t.id === id);
+export function findTemplate(id: string): Template | undefined {
+  return byId.get(id);
 }
