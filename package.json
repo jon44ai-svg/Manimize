@@ -1,0 +1,32 @@
+{
+  "name": "manimize",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "bun run build:packages && bun run --filter @manimize/web build",
+    "build:packages": "bun run --filter @manimize/ir build && bun run --filter @manimize/renderer build && bun run --filter @manimize/templates build",
+    "build:web": "bun run build:packages && bun run --filter @manimize/web build",
+    "check": "bun run lint && bun run format:check && bun run typecheck",
+    "dev": "bun run --filter @manimize/web dev",
+    "dev:desktop": "bun run --filter @manimize/desktop dev",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint .",
+    "test": "bun run build:packages && vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "bun run --filter @manimize/ir typecheck && bun run --filter @manimize/renderer typecheck && bun run --filter @manimize/templates typecheck && bun run --filter @manimize/web typecheck"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "bun@1.4.4"
+}
