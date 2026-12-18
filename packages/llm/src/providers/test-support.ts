@@ -7,7 +7,7 @@ import {
   type ProviderConfig,
   type StructuredMode,
 } from "../types.js";
-import { isRecord, parseJson, type JsonRecord } from "./json.js";
+import { isRecord, parseJson, stringField, type JsonRecord } from "./json.js";
 
 /** Shared fixtures for provider tests: a recording mock fetch, no network. */
 
@@ -105,4 +105,28 @@ export function mockFetch(respond: (call: RecordedCall, index: number) => Respon
 export function bodyRecord(call: RecordedCall): JsonRecord {
   if (!isRecord(call.body)) throw new Error("expected JSON object body");
   return call.body;
+}
+
+/** Successful scene-envelope completion, for degradation tests. */
+export function sceneOkResponse(): Response {
+  return jsonResponse({ choices: [{ message: { content: '{"kind":"scene"}' } }] });
+}
+
+/** Aggregator-style generic 400: no structured-field hint in the message. */
+export function genericProvider400(): Response {
+  return jsonResponse({ error: { message: "Provider returned error" } }, 400);
+}
+
+export function bodyAt(calls: readonly RecordedCall[], index: number): JsonRecord {
+  const call = calls[index];
+  if (call === undefined) throw new Error(`no call ${index}`);
+  return bodyRecord(call);
+}
+
+/** response_format.type per recorded call; null when no structured field. */
+export function responseFormatTypes(calls: readonly RecordedCall[]): (string | null)[] {
+  return calls.map((call) => {
+    const format = bodyRecord(call)["response_format"];
+    return isRecord(format) ? stringField(format, "type") : null;
+  });
 }

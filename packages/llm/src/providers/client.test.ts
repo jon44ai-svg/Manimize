@@ -74,7 +74,7 @@ describe("client behaviour", () => {
       expect(failure.message).toContain("[redacted]");
     }
   });
-  it("degrades json-schema to json-object once on structured rejection", async () => {
+  it("degrades json-schema to json-object on structured rejection", async () => {
     const { fetchFn, calls } = mockFetch((_call, index) =>
       index === 0
         ? jsonResponse({ error: { message: "response_format json_schema unsupported" } }, 400)
@@ -88,17 +88,19 @@ describe("client behaviour", () => {
         usage: true,
       },
     });
-    const result = await client.complete(requestWith(provider, fetchFn, []));
+    const result = await createLlmClient().complete(requestWith(provider, fetchFn, []));
     expect(result.text).toBe('{"kind":"scene"}');
     expect(calls).toHaveLength(2);
   });
-  it("does not degrade on unrelated HTTP errors", async () => {
+  // Contract change 2026-12-19: any 400/422 with a structured field sent
+  // walks the bounded ladder (aggregators report rejections generically).
+  it("walks the bounded ladder even on an unrelated 400, then surfaces it", async () => {
     const { fetchFn, calls } = mockFetch(() =>
       jsonResponse({ error: { message: "model not found" } }, 400),
     );
-    const attempt = client.complete(requestWith(providerWith({}), fetchFn, []));
-    await expect(attempt).rejects.toMatchObject({ code: "http", status: 400 });
-    expect(calls).toHaveLength(1);
+    const attempt = createLlmClient().complete(requestWith(providerWith({}), fetchFn, []));
+    await expect(attempt).rejects.toThrow("model not found");
+    expect(calls).toHaveLength(3);
   });
   it("maps abort and network failures", async () => {
     const aborting: FetchFn = () => Promise.reject(new DOMException("aborted", "AbortError"));

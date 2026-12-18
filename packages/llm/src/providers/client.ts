@@ -1,13 +1,12 @@
 import {
   LlmError,
   PROTOCOLS,
-  STRUCTURED_MODES,
-  type ChatRequest,
   type LlmPort,
   type ProviderConfig,
   type StructuredMode,
 } from "../types.js";
 import { completeAnthropic } from "./anthropic.js";
+import { completeWithDegradation } from "./degradation.js";
 import type { DialectComplete } from "./dialect.js";
 import { callProvider, readJsonBody } from "./http.js";
 import { arrayField, isRecord, stringField } from "./json.js";
@@ -19,42 +18,6 @@ function dialectFor(provider: ProviderConfig): DialectComplete {
   if (provider.protocol === PROTOCOLS.openAiResponses) return completeOpenAiResponses;
   if (provider.protocol === PROTOCOLS.anthropicMessages) return completeAnthropic;
   throw new LlmError("unsupported", `Unknown protocol for ${provider.name}.`);
-}
-
-/** One degradation step when a provider rejects the structured field:
- * json-schema -> json-object -> prompt-only; tool-use -> prompt-only.
- * Prompt-only still works because the pipeline parses fenced/raw JSON. */
-export function degradedMode(mode: StructuredMode): StructuredMode | null {
-  if (mode === STRUCTURED_MODES.jsonSchema) return STRUCTURED_MODES.jsonObject;
-  if (mode === STRUCTURED_MODES.jsonObject) return STRUCTURED_MODES.promptOnly;
-  if (mode === STRUCTURED_MODES.toolUse) return STRUCTURED_MODES.promptOnly;
-  return null;
-}
-
-const STRUCTURED_REJECTION =
-  /response_format|json_schema|json_object|structured|text\.format|output_config|tool_choice|tools/i;
-
-function isStructuredRejection(error: unknown): boolean {
-  if (!(error instanceof LlmError)) return false;
-  if (error.code !== "http") return false;
-  if (error.status !== 400 && error.status !== 422) return false;
-  return STRUCTURED_REJECTION.test(error.message);
-}
-
-async function completeWithDegradation(request: ChatRequest) {
-  const dialect = dialectFor(request.provider);
-  const mode = request.provider.capabilities.structuredOutput;
-  try {
-    return await dialect(request, mode);
-  } catch (error) {
-    const degraded = degradedMode(mode);
-    const canDegrade =
-      request.jsonSchema !== null && degraded !== null && isStructuredRejection(error);
-    if (!canDegrade || degraded === null) throw error;
-    // HTTP rejection happens before any delta is emitted, so the retry
-    // cannot duplicate streamed text.
-    return dialect(request, degraded);
-  }
 }
 
 /** Model ids from the shapes providers use: {data:[{id}]}, {models:[{id|name}]},
@@ -79,8 +42,10 @@ export function modelIdsFrom(payload: unknown, providerName: string): readonly s
 }
 
 export function createLlmClient(): LlmPort {
+  const learnedModes = new Map<string, StructuredMode>();
   return {
-    complete: completeWithDegradation,
+    complete: (request) =>
+      completeWithDegradation(request, dialectFor(request.provider), learnedModes),
     async listModels(input) {
       if (!input.provider.capabilities.modelList) {
         throw new LlmError("unsupported", `${input.provider.name} does not list models.`);

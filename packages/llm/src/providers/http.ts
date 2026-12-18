@@ -1,5 +1,6 @@
 import { AUTH_STYLES, LlmError, PROTOCOLS, type FetchFn, type ProviderConfig } from "../types.js";
-import { isRecord, parseJson, recordField, stringField } from "./json.js";
+import { parseJson } from "./json.js";
+import { providerErrorMessage, sanitize } from "./provider-error.js";
 
 /** Anthropic wire constants (docs/PROVIDERS.md). The browser-access header is
  * what lets a web page call api.anthropic.com directly with a user key. */
@@ -7,8 +8,6 @@ export const ANTHROPIC_HEADERS = {
   version: "2023-06-01",
   browserAccess: "true",
 } as const;
-
-const MAX_ERROR_CHARS = 300;
 
 export function assertKeyPresent(provider: ProviderConfig, apiKey: string | null): void {
   if (provider.requiresKey && (apiKey === null || apiKey.trim() === "")) {
@@ -38,26 +37,6 @@ export function buildHeaders(
 
 export function joinUrl(baseUrl: string, path: string): string {
   return `${baseUrl.replace(/\/+$/, "")}${path}`;
-}
-
-/** Scrub anything key-shaped from provider text before it reaches an error. */
-export function sanitize(text: string, apiKey: string | null): string {
-  let clean = text;
-  if (apiKey !== null && apiKey !== "") clean = clean.replaceAll(apiKey, "[redacted]");
-  clean = clean.replace(/Bearer\s+\S+/gi, "Bearer [redacted]");
-  clean = clean.replace(/(x-api-key["':\s]+)\S+/gi, "$1[redacted]");
-  return clean.slice(0, MAX_ERROR_CHARS);
-}
-
-function providerErrorMessage(bodyText: string, apiKey: string | null): string {
-  const parsed = parseJson(bodyText);
-  if (isRecord(parsed)) {
-    const error = recordField(parsed, "error");
-    const message = error === null ? stringField(parsed, "message") : stringField(error, "message");
-    if (message !== null && message !== "") return sanitize(message, apiKey);
-  }
-  const trimmed = bodyText.trim();
-  return trimmed === "" ? "no error detail from provider" : sanitize(trimmed, apiKey);
 }
 
 function isAbort(error: unknown, signal: AbortSignal): boolean {
