@@ -315,6 +315,22 @@ export class Canvas2dRenderer implements RendererPort {
         });
         break;
       }
+      case "rect": {
+        const [x, y] = X([node.at[0] - node.width / 2, node.at[1] + node.height / 2]);
+        const w = node.width * tr.scale;
+        const h = node.height * tr.scale;
+        if (s.fill) ctx.fillRect(x, y, w, h);
+        if (s.stroke) {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + w, y);
+          ctx.lineTo(x + w, y + h);
+          ctx.lineTo(x, y + h);
+          ctx.closePath();
+          ctx.stroke();
+        }
+        break;
+      }
       case "text": {
         const [x, y] = X(node.at);
         this.#label(ctx, node.text, x, y, s, node.align ?? "left");

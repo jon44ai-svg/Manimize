@@ -136,6 +136,15 @@ export interface BarsNode extends NodeBase {
   readonly valueLabels?: boolean;
 }
 
+/** Axis-aligned rectangle, `at` = center, width/height in world units.
+ *  The workhorse for heatmap cells, tokens, matrix blocks, film frames. */
+export interface RectNode extends NodeBase {
+  readonly kind: "rect";
+  readonly at: Vec2;
+  readonly width: number;
+  readonly height: number;
+}
+
 export interface TextNode extends NodeBase {
   readonly kind: "text";
   readonly at: Vec2;
@@ -184,6 +193,7 @@ export type SceneNode =
   | CircleNode
   | ParticlesNode
   | BarsNode
+  | RectNode
   | TextNode
   | TexNode
   | Grid3dNode
@@ -326,6 +336,13 @@ export const frameNodeSchema = z.discriminatedUnion("kind", [
       }),
     ),
     valueLabels: z.boolean().optional(),
+  }),
+  z.object({
+    ...base,
+    kind: z.literal("rect"),
+    at: vec2,
+    width: z.number().positive(),
+    height: z.number().positive(),
   }),
   z.object({ ...base, kind: z.literal("text"), at: vec2, text: z.string(), align }),
   z.object({ ...base, kind: z.literal("tex"), at: vec2, tex: z.string(), align }),
