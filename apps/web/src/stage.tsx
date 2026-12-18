@@ -113,7 +113,7 @@ export function Stage({
 
   return (
     <div className="stage">
-      <div className="stage-frame">
+      <div className="stage-frame" data-testid="stage-frame">
         <canvas
           ref={canvasRef}
           data-testid="stage-canvas"
@@ -129,7 +129,7 @@ export function Stage({
           ))}
         </div>
       </div>
-      <div className="stage-bar">
+      <div className="stage-bar" data-testid="stage-bar">
         {controls && (
           <>
             <button type="button" data-testid="play-pause" onClick={togglePlay}>
@@ -149,7 +149,7 @@ export function Stage({
                 setTime(next);
               }}
             />
-            <span className="stage-time">
+            <span className="stage-time" data-testid="stage-time">
               {time.toFixed(2)}s / {template.duration.toFixed(0)}s
             </span>
           </>
