@@ -1,0 +1,24 @@
+{
+  "name": "@manimize/sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./worker": {
+      "default": "./dist/pyodide-worker.js",
+      "types": "./dist/pyodide-worker.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@manimize/ir": "workspace:*",
+    "pyodide": "0.29.5"
+  }
+}
