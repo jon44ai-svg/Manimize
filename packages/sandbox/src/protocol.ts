@@ -6,6 +6,8 @@ export interface SandboxWorkerRequest {
   readonly type: "run";
   readonly id: number;
   readonly code: string;
+  /** Host-trusted setup source (see SandboxRequest.setupCode), or null. */
+  readonly setupCode: string | null;
   readonly limits: SandboxLimits;
   readonly allowedModules: readonly string[];
   /** Base URL the Pyodide assets are served from (pinned CDN or self-host). */
@@ -39,6 +41,7 @@ export function isSandboxWorkerRequest(value: unknown): value is SandboxWorkerRe
     value["type"] === "run" &&
     typeof value["id"] === "number" &&
     typeof value["code"] === "string" &&
+    (value["setupCode"] === null || typeof value["setupCode"] === "string") &&
     typeof value["indexURL"] === "string" &&
     isLimits(value["limits"]) &&
     Array.isArray(value["allowedModules"]) &&

@@ -24,6 +24,14 @@ export interface SandboxLimits {
 export interface SandboxRequest {
   /** Python source. Must call `emit_scene(ir_dict)` exactly once. */
   readonly code: string;
+  /**
+   * Host-trusted Python (e.g. the manim shim) exec'd in the same
+   * namespace before lockdown, with full builtins and real imports.
+   * Never pass LLM/user source here — `code` is the untrusted tier.
+   * Setup may register fake modules in `_manimize_importable` and must
+   * exec any nested user code with `_manimize_user_builtins`.
+   */
+  readonly setupCode?: string;
   /** Per-run tightening of the runner limits (clamped to hard caps). */
   readonly limits?: Partial<SandboxLimits>;
 }
@@ -36,6 +44,7 @@ export type SandboxErrorCode =
   | "timeout"
   | "worker_failed"
   | "disposed"
+  | "setup_failed"
   | "python_error"
   | "no_scene_emitted"
   | "multiple_scenes_emitted"
@@ -57,6 +66,8 @@ export type SandboxResult =
       readonly ok: true;
       /** Scene IR validated on the host side with @manimize/ir Zod schema. */
       readonly scene: Scene;
+      /** Emitted IR JSON verbatim (pre-validation), for envelope adapters. */
+      readonly emittedJson: string;
       readonly stdout: string;
       readonly stderr: string;
       /** Execution wall time, excluding interpreter load. */

@@ -12,7 +12,9 @@
   "dependencies": {
     "@manimize/ir": "workspace:*",
     "@manimize/llm": "workspace:*",
+    "@manimize/manim-shim": "workspace:*",
     "@manimize/renderer": "workspace:*",
+    "@manimize/sandbox": "workspace:*",
     "@manimize/templates": "workspace:*",
     "@tanstack/react-router": "1.171.0",
     "gifenc": "1.0.3",
@@ -25,6 +27,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "pyodide": "0.29.5",
     "vite": "8.4.4"
   }
 }

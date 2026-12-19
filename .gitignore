@@ -12,3 +12,6 @@ test-results/
 
 apps/desktop/src-tauri/gen/
 reference/
+
+# Self-hosted Pyodide assets, copied at build time (copy:pyodide)
+apps/web/public/pyodide/

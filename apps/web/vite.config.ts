@@ -28,6 +28,15 @@ export default defineConfig({
       { find: /^@manimize\/renderer$/, replacement: pkg("../../packages/renderer/src/index.ts") },
       { find: /^@manimize\/templates$/, replacement: pkg("../../packages/templates/src/index.ts") },
       { find: /^@manimize\/llm$/, replacement: pkg("../../packages/llm/src/index.ts") },
+      {
+        find: /^@manimize\/manim-shim$/,
+        replacement: pkg("../../packages/manim-shim/src/index.ts"),
+      },
+      {
+        find: /^@manimize\/sandbox\/worker$/,
+        replacement: pkg("../../packages/sandbox/src/pyodide-worker.ts"),
+      },
+      { find: /^@manimize\/sandbox$/, replacement: pkg("../../packages/sandbox/src/index.ts") },
     ],
   },
   server: { port: 5173 },

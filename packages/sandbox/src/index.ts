@@ -1,6 +1,7 @@
 export {
   DEFAULT_ALLOWED_MODULES,
   DEFAULT_LIMITS,
+  MAX_SETUP_BYTES,
   DENIED_MODULES,
   HARD_LIMITS,
   isDeniedModule,
@@ -10,6 +11,7 @@ export {
 export {
   executeInPyodide,
   parseExecuteOutcome,
+  type ExecuteRequest,
   type ExecuteOutcome,
   type ExecuteStatus,
   type SandboxPyodide,

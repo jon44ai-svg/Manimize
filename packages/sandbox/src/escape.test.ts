@@ -22,9 +22,11 @@ beforeAll(async () => {
 }, 60_000);
 
 function run(code: string, limits: Partial<SandboxLimits> = {}): ExecuteOutcome {
-  return executeInPyodide(pyodide, code, DEFAULT_ALLOWED_MODULES, {
-    ...DEFAULT_LIMITS,
-    ...limits,
+  return executeInPyodide(pyodide, {
+    code,
+    setupCode: null,
+    allowedModules: DEFAULT_ALLOWED_MODULES,
+    limits: { ...DEFAULT_LIMITS, ...limits },
   });
 }
 

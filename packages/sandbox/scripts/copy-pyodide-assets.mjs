@@ -9,6 +9,7 @@
  * hashed bundler asset URLs cannot be used directly.
  */
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -26,7 +27,16 @@ if (target === undefined) {
   process.exit(1);
 }
 const packageDir = dirname(fileURLToPath(import.meta.url));
-const sourceDir = join(packageDir, "..", "node_modules", "pyodide");
+// Resolve through Node module resolution from this package so hoisted
+// (root node_modules) and nested layouts both work.
+let sourceDir;
+try {
+  const require = createRequire(join(packageDir, "..", "package.json"));
+  sourceDir = dirname(require.resolve("pyodide/package.json"));
+} catch {
+  process.stderr.write("pyodide package not found; run bun install first\n");
+  process.exit(1);
+}
 if (!existsSync(sourceDir)) {
   process.stderr.write(`pyodide package not found at ${sourceDir}; run bun install first\n`);
   process.exit(1);

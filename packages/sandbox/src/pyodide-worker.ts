@@ -94,7 +94,12 @@ async function handleRun(scope: WorkerScope, request: SandboxWorkerRequest): Pro
   }
   scope.postMessage({ type: "loaded", id: request.id });
   try {
-    const outcome = executeInPyodide(pyodide, request.code, request.allowedModules, request.limits);
+    const outcome = executeInPyodide(pyodide, {
+      code: request.code,
+      setupCode: request.setupCode,
+      allowedModules: request.allowedModules,
+      limits: request.limits,
+    });
     scope.postMessage({ type: "result", id: request.id, outcome });
   } catch (error) {
     scope.postMessage({

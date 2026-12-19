@@ -1,4 +1,10 @@
-import { DEFAULT_LIMITS, resolveAllowedModules, resolveLimits, utf8ByteLength } from "./config.js";
+import {
+  DEFAULT_LIMITS,
+  MAX_SETUP_BYTES,
+  resolveAllowedModules,
+  resolveLimits,
+  utf8ByteLength,
+} from "./config.js";
 import { exchangeWithWorker, sandboxResultFailure } from "./exchange.js";
 import {
   DEFAULT_PYODIDE_INDEX_URL,
@@ -69,6 +75,12 @@ export class PyodideSandboxRunner implements SandboxRunner {
     if (utf8ByteLength(request.code) > limits.maxCodeBytes) {
       return sandboxResultFailure("code_too_large", "Python source exceeded the size cap.");
     }
+    if (
+      request.setupCode !== undefined &&
+      utf8ByteLength(request.setupCode) > MAX_SETUP_BYTES
+    ) {
+      return sandboxResultFailure("code_too_large", "Sandbox setup source exceeded the size cap.");
+    }
     const worker = this.#worker ?? this.#spawn();
     if (worker === null)
       return sandboxResultFailure("worker_failed", "Could not start the sandbox worker.");
@@ -79,6 +91,7 @@ export class PyodideSandboxRunner implements SandboxRunner {
           type: "run",
           id: this.#nextId++,
           code: request.code,
+          setupCode: request.setupCode ?? null,
           limits,
           allowedModules: this.#allowedModules,
           indexURL: this.#indexURL,

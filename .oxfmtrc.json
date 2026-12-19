@@ -1,3 +1,10 @@
 {
-  "ignorePatterns": ["docs/**", "clones/**", "**/dist/**", "apps/desktop/src-tauri/**", "bun.lock"]
+  "ignorePatterns": [
+    "docs/**",
+    "clones/**",
+    "**/dist/**",
+    "apps/desktop/src-tauri/**",
+    "bun.lock",
+    "apps/web/public/pyodide/**"
+  ]
 }

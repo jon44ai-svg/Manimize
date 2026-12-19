@@ -13,6 +13,7 @@ import {
 } from "@manimize/llm";
 import { templates } from "@manimize/templates";
 import { platformFetch } from "../platform/index";
+import { createPythonSandboxPort } from "./pythonSandbox";
 import { asUsage, normalizeEvent } from "./normalize";
 import type { ChatMessageView, GenerationEventView, GenerationOutcomeView } from "./types";
 
@@ -26,6 +27,10 @@ import type { ChatMessageView, GenerationEventView, GenerationOutcomeView } from
  * (degradation ladder, docs/PROVIDERS.md) survives between prompts.
  * Holds no keys — those travel per request. */
 const sharedLlmClient = createLlmClient();
+
+/** Shared M4 python port; the Pyodide worker/assets load lazily on the
+ * first python turn only (pythonSandbox.ts). */
+const sharedPythonSandbox = createPythonSandboxPort();
 
 export interface GenerationRequest {
   readonly provider: ProviderConfig;
@@ -90,9 +95,7 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
       prompt: request.prompt,
     }),
     expressionChecker: (expression) => parseExpression(expression).ok,
-    // M4 stream A wires the Pyodide runner here; until then the python
-    // envelope kind stays unadvertised and repairs into scene JSON.
-    pythonSandbox: null,
+    pythonSandbox: sharedPythonSandbox,
     signal: request.signal,
     timeoutMs: null,
     onEvent: (event: GenerationEvent) => {

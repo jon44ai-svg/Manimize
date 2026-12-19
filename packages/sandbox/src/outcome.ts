@@ -18,6 +18,16 @@ export function outcomeToResult(
     };
   }
   switch (outcome.status) {
+    case "setup_error":
+      return {
+        ok: false,
+        ...base,
+        error: sandboxFailure(
+          "setup_failed",
+          `Trusted sandbox setup raised ${outcome.errorType ?? "an error"}.`,
+          outcome.traceback !== null ? { traceback: outcome.traceback } : undefined,
+        ),
+      };
     case "python_error":
       return {
         ok: false,
@@ -102,5 +112,5 @@ function validateEmitted(
       }),
     };
   }
-  return { ok: true, scene: validated.scene, ...base };
+  return { ok: true, scene: validated.scene, emittedJson: outcome.emittedJson, ...base };
 }

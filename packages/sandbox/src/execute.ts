@@ -10,6 +10,7 @@ export type SandboxPyodide = PyodideAPI;
 
 export type ExecuteStatus =
   | "ok"
+  | "setup_error"
   | "python_error"
   | "no_scene_emitted"
   | "multiple_scenes_emitted"
@@ -28,6 +29,7 @@ export interface ExecuteOutcome {
 
 const STATUSES: ReadonlySet<string> = new Set([
   "ok",
+  "setup_error",
   "python_error",
   "no_scene_emitted",
   "multiple_scenes_emitted",
@@ -72,14 +74,21 @@ export function parseExecuteOutcome(value: unknown): ExecuteOutcome | null {
  * terminating that worker. Throws only on host/prelude malfunction —
  * user-code failures come back as structured outcomes.
  */
+export interface ExecuteRequest {
+  readonly code: string;
+  readonly setupCode: string | null;
+  readonly allowedModules: readonly string[];
+  readonly limits: SandboxLimits;
+}
+
 export function executeInPyodide(
   pyodide: SandboxPyodide,
-  code: string,
-  allowedModules: readonly string[],
-  limits: SandboxLimits,
+  request: ExecuteRequest,
 ): ExecuteOutcome {
+  const { code, setupCode, allowedModules, limits } = request;
   const globals = pyodide.toPy({
     __manimize_code__: code,
+    __manimize_setup__: setupCode ?? "",
     __manimize_max_output__: limits.maxOutputBytes,
     __manimize_max_emitted__: limits.maxEmittedBytes,
   });
