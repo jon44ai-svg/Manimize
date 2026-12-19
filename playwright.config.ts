@@ -28,6 +28,10 @@ const skipBuild = process.env["E2E_SKIP_BUILD"] === "1";
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // CI contention flake (export encode + Pyodide wasm compile in
+  // parallel workers timed out attempt 1 twice on 2026-12-19, green on
+  // rerun both times): one per-test retry in CI only.
+  retries: process.env["CI"] ? 1 : 0,
   reporter: "list",
   use: {
     baseURL: "http://127.0.0.1:4173",
