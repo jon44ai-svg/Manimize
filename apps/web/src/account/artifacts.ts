@@ -11,7 +11,7 @@ import { AccountError, type ArtifactRecord } from "./types";
  * scan is the second belt; it throws rather than syncing a suspect row.
  */
 
-export function artifactPayload(project: ChatProject): ChatProject {
+function artifactPayload(project: ChatProject): ChatProject {
   return {
     id: project.id,
     title: project.title,

@@ -32,12 +32,13 @@ function project(id: string, updatedAt: string, title = id): ChatProject {
   };
 }
 
-function deps(
-  overrides: Partial<SyncDeps> = {},
-): SyncDeps & { backend: ReturnType<typeof createMockBackend> } {
-  const backend = createMockBackend();
+type TestDeps = Omit<SyncDeps, "backend"> & {
+  backend: ReturnType<typeof createMockBackend>;
+};
+
+function deps(overrides: Partial<TestDeps> = {}): TestDeps {
   return {
-    backend,
+    backend: createMockBackend(),
     projects: createMemoryProjectStore(),
     loadTombstones: () => ({}),
     clearTombstone: () => undefined,
@@ -92,17 +93,17 @@ describe("artifact sync (mock backend)", () => {
 
 describe("BYOK keys never sync", () => {
   it("allowlist payload drops polluted key fields from a project object", () => {
-    const polluted = Object.assign(project("a", "2026-12-19T01:00:00.000Z"), {
-      apiKey: SECRET,
-      rememberedKeys: { openai: SECRET },
-    });
     const message: StoredMessage = {
       id: "m1",
       role: "user",
       content: "hi",
       at: "2026-12-19T01:00:00.000Z",
     };
-    polluted.messages = [Object.assign(message, { api_key: SECRET })];
+    const polluted = Object.assign(project("a", "2026-12-19T01:00:00.000Z"), {
+      apiKey: SECRET,
+      rememberedKeys: { openai: SECRET },
+      messages: [Object.assign(message, { api_key: SECRET })],
+    });
     const record = checkedOutgoingRecord({
       artifactId: "a",
       kind: "project",

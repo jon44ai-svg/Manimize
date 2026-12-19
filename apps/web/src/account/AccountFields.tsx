@@ -1,4 +1,5 @@
 import type { AccountController } from "./accountState";
+import { OTP_CODE_MIN_LENGTH } from "./config";
 
 /** Account panel sub-forms: Supabase config, then magic-link/OTP sign-in. */
 
@@ -118,7 +119,7 @@ export function AccountSignInFields({
         <button
           type="button"
           data-testid="account-verify-otp"
-          disabled={account.busy || !emailReady || code.trim().length === 0}
+          disabled={account.busy || !emailReady || code.trim().length < OTP_CODE_MIN_LENGTH}
           onClick={() => void account.verifyOtp(email, code)}
         >
           Sign in with code

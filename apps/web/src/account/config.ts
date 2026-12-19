@@ -17,13 +17,11 @@ export const SUPABASE_PATHS = {
   artifacts: "/rest/v1/artifacts",
 } as const;
 
-export const ARTIFACTS_TABLE = "artifacts";
 export const ARTIFACT_KIND_PROJECT = "project";
 export const ACCOUNT_REQUEST_TIMEOUT_MS = 20_000;
 /** Refresh the access token when it expires within this window. */
 export const SESSION_REFRESH_SKEW_MS = 60_000;
 export const OTP_CODE_MIN_LENGTH = 6;
-export const OTP_CODE_MAX_LENGTH = 10;
 /** Demo-mode identity; never a real account, nothing leaves the device. */
 export const DEMO_EMAIL = "demo@local.invalid";
 export const DEMO_USER_ID = "demo-local-user";

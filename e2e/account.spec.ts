@@ -6,7 +6,7 @@
  */
 import { expect, test, type Route } from "@playwright/test";
 import { useMock } from "./export-helpers";
-import { openChat, reveal } from "./mock-chat";
+import { openChat } from "./mock-chat";
 
 const mock = useMock(9399);
 const SUPABASE = "https://demo.supabase.co";
@@ -38,11 +38,7 @@ test.describe("phone account settings", () => {
     });
 
     await openChat(page, mock.port());
-    await reveal(page, "settings-open", /settings/i);
-    await page
-      .getByTestId("settings-open")
-      .click()
-      .catch(() => undefined);
+    await page.getByTestId("nav-settings").tap();
     await expect(page.getByTestId("account-settings")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("account-status")).toContainText(/not configured/i);
 
@@ -79,11 +75,7 @@ test.describe("phone account settings", () => {
 
   test("local demo signs in without a server and syncs locally", async ({ page }) => {
     await openChat(page, mock.port());
-    await reveal(page, "settings-open", /settings/i);
-    await page
-      .getByTestId("settings-open")
-      .click()
-      .catch(() => undefined);
+    await page.getByTestId("nav-settings").tap();
     await expect(page.getByTestId("account-demo")).toBeVisible({ timeout: 15_000 });
     await page.getByTestId("account-demo").click();
     await expect(page.getByTestId("account-status")).toContainText(/local demo/i);
