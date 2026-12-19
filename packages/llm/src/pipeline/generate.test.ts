@@ -71,6 +71,7 @@ function inputFor(
     history: [],
     decisionHooks: null,
     expressionChecker: null,
+    pythonSandbox: null,
     signal: null,
     timeoutMs: null,
     onEvent: (event) => events.push(event),

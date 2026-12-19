@@ -4,7 +4,7 @@ import { makeMessage } from "./sessionMessages";
 import { buildTurnStatus } from "./turnStatus";
 import { EMPTY_USAGE } from "./usage";
 import type { SettingsController, TurnContext } from "./controllerTypes";
-import type { TurnOutcome, UsageView } from "./types";
+import type { PythonRunView, TurnOutcome, UsageView } from "./types";
 
 /** Live per-turn facts collected while the pipeline streams. */
 export interface LiveTurn {
@@ -25,6 +25,7 @@ export interface TurnAppender {
     attempts: number | null,
     turnUsage: UsageView | null,
     scene: Scene | null,
+    python: PythonRunView | null,
     issues: readonly string[],
     rawText: string | null,
   ): void;
@@ -32,6 +33,7 @@ export interface TurnAppender {
     message: string,
     attempts: number | null,
     turnUsage: UsageView | null,
+    python: PythonRunView | null,
     issues: readonly string[],
     rawText: string | null,
   ): void;
@@ -55,6 +57,7 @@ export function createTurnAppender(args: {
     attempts,
     turnUsage,
     scene,
+    python,
     issues,
     rawText,
   ) => {
@@ -62,6 +65,7 @@ export function createTurnAppender(args: {
       makeMessage("assistant", text, {
         usage: turnUsage ?? EMPTY_USAGE,
         scene,
+        python,
         turn: buildTurnStatus({
           outcome,
           attempts: attempts ?? live.maxAttempt,
@@ -74,11 +78,18 @@ export function createTurnAppender(args: {
       }),
     ]);
   };
-  const failTurn: TurnAppender["failTurn"] = (message, attempts, turnUsage, issues, rawText) => {
+  const failTurn: TurnAppender["failTurn"] = (
+    message,
+    attempts,
+    turnUsage,
+    python,
+    issues,
+    rawText,
+  ) => {
     // One collapsed turn card in history replaces repeated error bubbles;
     // the live error state marks it as the current failure
     // (generation-error / chat-retry testids) until the next send.
-    appendTurn(scrub(message), "failed", attempts, turnUsage, null, issues, rawText);
+    appendTurn(scrub(message), "failed", attempts, turnUsage, null, python, issues, rawText);
     fail(context.settings, message, rawText);
   };
   return { appendTurn, failTurn };

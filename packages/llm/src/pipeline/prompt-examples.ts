@@ -71,6 +71,19 @@ export const EXAMPLE_PATCH_ENVELOPE = {
   ],
 };
 
+export const EXAMPLE_PYTHON_ENVELOPE = {
+  kind: "python",
+  note: "Bars built with a loop, easier in code than in JSON.",
+  code: [
+    "class Bars(Scene):",
+    "    def construct(self):",
+    "        bars = VGroup(*[Rectangle(width=0.5, height=h, color=BLUE).shift(RIGHT * i * 0.7)",
+    "                        for i, h in enumerate([1, 2, 3])])",
+    "        self.play(LaggedStart(*[Create(b) for b in bars], lag_ratio=0.2))",
+    "        self.wait(0.5)",
+  ].join("\n"),
+};
+
 export const EXAMPLE_EXPLAIN_ENVELOPE = {
   kind: "explain",
   text: "The tangent line touches the curve at exactly one point; its slope there is the derivative f'(x0).",

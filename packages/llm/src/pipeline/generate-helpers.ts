@@ -1,5 +1,5 @@
 import type { ProviderConfig, TokenUsage } from "../types.js";
-import { envelopeJsonSchema } from "./schema-json.js";
+import { envelopeJsonSchemaFor } from "./schema-json.js";
 
 /** Abort composition, usage accounting and structured-mode selection. */
 
@@ -78,7 +78,10 @@ export function addUsage(total: TokenUsage, next: TokenUsage): TokenUsage {
 /** Schema is only sent in modes that enforce it; prompt-only stays plain. */
 export function structuredSchemaFor(
   provider: ProviderConfig,
+  pythonEnabled: boolean,
 ): Readonly<Record<string, unknown>> | null {
   const mode = provider.capabilities.structuredOutput;
-  return mode === "json-schema" || mode === "tool-use" ? envelopeJsonSchema : null;
+  return mode === "json-schema" || mode === "tool-use"
+    ? envelopeJsonSchemaFor(pythonEnabled)
+    : null;
 }

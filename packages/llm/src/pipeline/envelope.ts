@@ -14,7 +14,7 @@ export type PatchOp =
   | { readonly op: "move"; readonly path: string; readonly from: string }
   | { readonly op: "copy"; readonly path: string; readonly from: string };
 
-export type EnvelopeKind = "scene" | "patch" | "explain" | "clarify";
+export type EnvelopeKind = "scene" | "patch" | "explain" | "clarify" | "python";
 
 export type GenerationEnvelope =
   | { readonly kind: "scene"; readonly scene: Scene }
@@ -25,7 +25,13 @@ export type GenerationEnvelope =
       readonly scene: Scene;
     }
   | { readonly kind: "explain"; readonly text: string }
-  | { readonly kind: "clarify"; readonly text: string };
+  | { readonly kind: "clarify"; readonly text: string }
+  | {
+      readonly kind: "python";
+      /** Manim-shim Python code; executed via the sandbox port, not here. */
+      readonly code: string;
+      readonly note: string | null;
+    };
 
 export type ValidationIssueCode =
   | "no_json"
@@ -36,7 +42,8 @@ export type ValidationIssueCode =
   | "expression"
   | "patch"
   | "patch_apply"
-  | "missing_scene";
+  | "missing_scene"
+  | "python";
 
 export interface ValidationIssue {
   readonly code: ValidationIssueCode;

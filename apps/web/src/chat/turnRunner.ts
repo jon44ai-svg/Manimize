@@ -63,6 +63,16 @@ export async function executeTurn(
             live.trail.push(event.message);
           }
         }
+        if (event.type === "python") {
+          const label =
+            event.status === "running"
+              ? "Running Python in sandbox…"
+              : event.status === "ok"
+                ? "Python built the scene"
+                : "Python failed — repairing…";
+          sink.setStatusText(label);
+          if (live.trail[live.trail.length - 1] !== label) live.trail.push(label);
+        }
         if (event.type === "text-delta") sink.appendDelta(event.delta);
         if (event.type === "partial-scene") sink.setPreviewScene(event.scene);
         if (event.type === "decision") context.onDecisionEntries([event.entry]);
@@ -85,6 +95,7 @@ export async function executeTurn(
         outcome.text ?? "Generation failed for an unknown reason.",
         outcome.attempts,
         turnUsage,
+        outcome.python,
         outcome.issues,
         outcome.rawText,
       );
@@ -96,6 +107,7 @@ export async function executeTurn(
         "The model reply did not contain a usable scene. Try rephrasing, or expand the turn details below.",
         outcome.attempts,
         turnUsage,
+        outcome.python,
         outcome.issues,
         outcome.rawText,
       );
@@ -108,6 +120,7 @@ export async function executeTurn(
       outcome.attempts,
       turnUsage,
       outcome.scene,
+      outcome.python,
       outcome.issues,
       null,
     );
@@ -115,11 +128,11 @@ export async function executeTurn(
     sink.setStatusText("Ready");
   } catch (caught) {
     if (signal.aborted) {
-      appendTurn("Generation cancelled.", "cancelled", null, live.usage, null, [], null);
+      appendTurn("Generation cancelled.", "cancelled", null, live.usage, null, null, [], null);
       sink.setPhase("idle");
       sink.setStatusText("Cancelled");
     } else {
-      failTurn(errorMessage(caught), null, live.usage, [], rawTextOf(caught));
+      failTurn(errorMessage(caught), null, live.usage, null, [], rawTextOf(caught));
     }
   }
 }

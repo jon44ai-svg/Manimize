@@ -38,20 +38,35 @@ const textEnvelope = (kind: string): JsonSchema =>
   );
 
 /** The envelope schema passed to structured-output providers. */
-export const envelopeJsonSchema: JsonSchema = {
-  oneOf: [
-    schemaObject({ kind: { const: "scene" }, scene: sceneJsonSchema }, ["kind", "scene"]),
-    schemaObject(
-      {
-        kind: { const: "patch" },
-        ops: patchOpsJsonSchema,
-        note: { type: "string", maxLength: PIPELINE_CONFIG.maxTextChars },
-      },
-      ["kind", "ops"],
-    ),
-    textEnvelope("explain"),
-    textEnvelope("clarify"),
-  ],
-};
+const pythonEnvelope = schemaObject(
+  {
+    kind: { const: "python" },
+    code: { type: "string", minLength: 1, maxLength: PIPELINE_CONFIG.maxPythonCodeChars },
+    note: { type: "string", maxLength: PIPELINE_CONFIG.maxTextChars },
+  },
+  ["kind", "code"],
+);
+
+/** Envelope schema; the python variant appears only with a sandbox wired. */
+export function envelopeJsonSchemaFor(pythonEnabled: boolean): JsonSchema {
+  return {
+    oneOf: [
+      schemaObject({ kind: { const: "scene" }, scene: sceneJsonSchema }, ["kind", "scene"]),
+      schemaObject(
+        {
+          kind: { const: "patch" },
+          ops: patchOpsJsonSchema,
+          note: { type: "string", maxLength: PIPELINE_CONFIG.maxTextChars },
+        },
+        ["kind", "ops"],
+      ),
+      textEnvelope("explain"),
+      textEnvelope("clarify"),
+      ...(pythonEnabled ? [pythonEnvelope] : []),
+    ],
+  };
+}
+
+export const envelopeJsonSchema: JsonSchema = envelopeJsonSchemaFor(false);
 
 export const ENVELOPE_SCHEMA_NAME = "manimize_envelope";

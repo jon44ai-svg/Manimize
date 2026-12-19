@@ -12,6 +12,7 @@
     "packages/renderer": { "project": ["src/**/*.ts"] },
     "packages/templates": { "project": ["src/**/*.ts"] },
     "packages/llm": { "project": ["src/**/*.ts"] },
+    "packages/manim-shim": { "project": ["src/**/*.ts"] },
     "packages/sandbox": { "project": ["src/**/*.ts"] }
   }
 }

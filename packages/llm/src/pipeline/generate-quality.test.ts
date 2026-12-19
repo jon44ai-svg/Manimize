@@ -65,6 +65,7 @@ function inputFor(
     history: [],
     decisionHooks: null,
     expressionChecker: null,
+    pythonSandbox: null,
     signal: null,
     timeoutMs: null,
     fetchFn: () => Promise.reject(new Error("no fetch in tests")),

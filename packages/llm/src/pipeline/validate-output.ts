@@ -12,6 +12,7 @@ import { extractJson } from "./extract-json.js";
 import { isObject } from "./json-value.js";
 import { applyPatch } from "./patch.js";
 import { validatePatchOps } from "./patch-ops.js";
+import { pythonEnvelope } from "./validate-python.js";
 import { sceneCapIssues } from "./scene-caps.js";
 
 /**
@@ -111,12 +112,13 @@ export function validateEnvelope(input: unknown, options: ValidateOptions): Vali
     return { ok: true, envelope: { kind: "scene", scene: checked.scene } };
   }
   if (kind === "patch") return patchEnvelope(input, options);
+  if (kind === "python") return pythonEnvelope(input);
   if (kind === "explain" || kind === "clarify") return textEnvelope(kind, input);
   return rejected([
     issue(
       "envelope",
       "kind",
-      `kind must be "scene", "patch", "explain" or "clarify", got ${JSON.stringify(kind)}`,
+      `kind must be "scene", "patch", "explain", "clarify" or "python", got ${JSON.stringify(kind)}`,
     ),
   ]);
 }

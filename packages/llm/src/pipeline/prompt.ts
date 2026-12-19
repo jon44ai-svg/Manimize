@@ -1,8 +1,10 @@
 import type { Scene } from "@manimize/ir";
+import { MANIM_SHIM_PROMPT_SUMMARY } from "@manimize/manim-shim";
 import { irSchemaSummary } from "./prompt-ir.js";
 import {
   EXAMPLE_EXPLAIN_ENVELOPE,
   EXAMPLE_PATCH_ENVELOPE,
+  EXAMPLE_PYTHON_ENVELOPE,
   EXAMPLE_SCENE_ENVELOPE,
 } from "./prompt-examples.js";
 
@@ -37,19 +39,29 @@ function catalogLine(entry: TemplateCatalogEntry): string {
   return `- ${entry.id}: ${entry.title} — ${entry.description} (${entry.duration}s).${suffix}`;
 }
 
-/** System prompt: envelope contract + IR summary + template catalog + few-shot. */
-export function buildSystemPrompt(catalog: readonly TemplateCatalogEntry[]): string {
+/** System prompt: envelope contract + IR summary + catalog + few-shot.
+ * The python kind is advertised only when a sandbox runner is wired. */
+export function buildSystemPrompt(
+  catalog: readonly TemplateCatalogEntry[],
+  pythonEnabled: boolean,
+): string {
   return [
     "You are Manimize, an engine that turns math, physics and CS ideas into interactive animated visualizations (3Blue1Brown style).",
-    "You do not write code. You emit one JSON object — the generation envelope — and nothing else: no prose, no markdown fences.",
+    "You emit one JSON object — the generation envelope — and nothing else: no prose, no markdown fences.",
     "",
     "Envelope, exactly one of:",
     '{"kind":"scene","scene":{...}} — a complete new Scene IR v1 scene.',
     '{"kind":"patch","ops":[RFC 6902 ops],"note":"what changed"} — edit the current scene. Prefer patch for small edits when a current scene is given; ops address the scene document (e.g. /nodes/1/style/stroke, /parameters/0/max, /nodes/- to append).',
     '{"kind":"explain","text":"..."} — answer in words, scene unchanged.',
     '{"kind":"clarify","text":"..."} — ask one short question when the request is genuinely ambiguous.',
+    ...(pythonEnabled
+      ? [
+          '{"kind":"python","code":"...","note":"what it builds"} — Manim-like Python escape hatch, compiled to a scene by a sandbox. Prefer scene/patch; use python only when loops or computed geometry make code clearer.',
+        ]
+      : []),
     "",
     irSchemaSummary(),
+    ...(pythonEnabled ? ["", MANIM_SHIM_PROMPT_SUMMARY] : []),
     "",
     "Design guidance: dark background, one accent colour per concept, label axes and key quantities with tex nodes, expose the interesting quantity as a slider parameter, animate with timeline tracks (fade/draw-in, sweeps) instead of static scenes. Reuse ids and structure from the current scene when patching.",
     "",
@@ -62,6 +74,7 @@ export function buildSystemPrompt(catalog: readonly TemplateCatalogEntry[]): str
     JSON.stringify(EXAMPLE_PATCH_ENVELOPE),
     "Example explain envelope:",
     JSON.stringify(EXAMPLE_EXPLAIN_ENVELOPE),
+    ...(pythonEnabled ? ["Example python envelope:", JSON.stringify(EXAMPLE_PYTHON_ENVELOPE)] : []),
   ].join("\n");
 }
 

@@ -12,4 +12,8 @@ export const PIPELINE_CONFIG = {
   maxPatchOps: 200,
   /** Upper bound on explain/clarify/note text length. */
   maxTextChars: 20_000,
+  /** Upper bound on python envelope code length, chars. */
+  maxPythonCodeChars: 20_000,
+  /** Wall-clock budget for one sandbox python run, ms. */
+  pythonTimeoutMs: 5_000,
 };

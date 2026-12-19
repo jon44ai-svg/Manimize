@@ -2,7 +2,8 @@ import { LlmError } from "../types.js";
 import type { GenerationEnvelope } from "./envelope.js";
 import { isTerminalState, type GenerationFsm, type GenerationFsmEvent } from "./fsm.js";
 import { GenerationAbortedError } from "./generate-helpers.js";
-import type { GenerationInput, GenerationResult } from "./generation-types.js";
+import type { Scene } from "@manimize/ir";
+import type { GenerationInput, GenerationResult, PythonTurnInfo } from "./generation-types.js";
 
 /** Envelope/error -> GenerationResult shaping for the orchestrator. */
 
@@ -13,14 +14,25 @@ export type ResultCore = Omit<
 
 export function resultFromEnvelope(
   envelope: GenerationEnvelope,
-): Omit<GenerationResult, "usage" | "attempts" | "rawLastOutput" | "issues" | "state"> {
+  pythonScene: Scene | null,
+  python: PythonTurnInfo | null,
+): ResultCore {
   if (envelope.kind === "scene") {
-    return { kind: "scene", scene: envelope.scene, text: null, ops: null };
+    return { kind: "scene", scene: envelope.scene, python, text: null, ops: null };
   }
   if (envelope.kind === "patch") {
-    return { kind: "patch", scene: envelope.scene, text: envelope.note, ops: envelope.ops };
+    return {
+      kind: "patch",
+      scene: envelope.scene,
+      python: null,
+      text: envelope.note,
+      ops: envelope.ops,
+    };
   }
-  return { kind: envelope.kind, scene: null, text: envelope.text, ops: null };
+  if (envelope.kind === "python") {
+    return { kind: "python", scene: pythonScene, python, text: envelope.note, ops: null };
+  }
+  return { kind: envelope.kind, scene: null, python, text: envelope.text, ops: null };
 }
 
 export function finishFromError(
@@ -38,7 +50,13 @@ export function finishFromError(
     (error instanceof LlmError && error.code === "aborted");
   if (cancelled) {
     send("cancel");
-    return finish({ kind: "cancelled", scene: null, text: "generation cancelled", ops: null });
+    return finish({
+      kind: "cancelled",
+      scene: null,
+      python: null,
+      text: "generation cancelled",
+      ops: null,
+    });
   }
   send("fail");
   const message =
@@ -47,5 +65,5 @@ export function finishFromError(
       : error instanceof Error
         ? error.message
         : String(error);
-  return finish({ kind: "error", scene: null, text: message, ops: null });
+  return finish({ kind: "error", scene: null, python: null, text: message, ops: null });
 }

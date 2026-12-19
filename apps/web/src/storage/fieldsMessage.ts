@@ -1,6 +1,12 @@
 import { validateScene, type Scene } from "@manimize/ir";
 import { isRecord, numberField, oneOf, stringField } from "./guards.js";
-import type { StoredMessage, StoredTurn, StoredTurnOutcome, StoredUsage } from "./types.js";
+import type {
+  StoredMessage,
+  StoredPythonRun,
+  StoredTurn,
+  StoredTurnOutcome,
+  StoredUsage,
+} from "./types.js";
 
 /** Stored-message parsing incl. turn extras (split from fields.ts). */
 
@@ -11,6 +17,7 @@ const TURN_OUTCOMES: readonly StoredTurnOutcome[] = [
   "patch",
   "explain",
   "clarify",
+  "python",
   "failed",
   "cancelled",
   "unknown",
@@ -57,6 +64,21 @@ function parseStoredTurn(value: unknown): StoredTurn | null {
   };
 }
 
+const PYTHON_STATUSES: readonly StoredPythonRun["status"][] = ["ok", "error", "unavailable"];
+
+function parseStoredPython(value: unknown): StoredPythonRun | null {
+  if (!isRecord(value)) return null;
+  const code = stringField(value, "code");
+  const status = oneOf(stringField(value, "status"), PYTHON_STATUSES);
+  if (code === null || status === null) return null;
+  return {
+    code,
+    status,
+    message: stringField(value, "message"),
+    durationMs: numberField(value, "durationMs"),
+  };
+}
+
 export function parseStoredMessage(value: unknown): StoredMessage | null {
   if (!isRecord(value)) return null;
   const id = stringField(value, "id");
@@ -71,6 +93,7 @@ export function parseStoredMessage(value: unknown): StoredMessage | null {
     at,
     usage: parseStoredUsage(value["usage"]),
     scene: parseStoredScene(value["scene"]),
+    python: parseStoredPython(value["python"]),
     turn: parseStoredTurn(value["turn"]),
   };
 }

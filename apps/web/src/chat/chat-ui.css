@@ -389,6 +389,43 @@
   overflow-y: auto;
 }
 
+/* --- Python code card --- */
+
+.python-code-card {
+  margin-top: 0.55rem;
+  border: 1px solid var(--chat-border);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+.python-code-failed {
+  border-color: #6e3333;
+}
+
+.python-code-card summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--chat-muted);
+}
+
+.python-code-error {
+  margin: 0.35rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.python-code-body {
+  margin: 0.35rem 0;
+  overflow-x: auto;
+  max-height: 16rem;
+  overflow-y: auto;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
 /* --- Scene card --- */
 
 .scene-card {
