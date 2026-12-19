@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { sceneToFrame, type Scene } from "@manimize/ir";
+import { ExportShareControls } from "../export-ui/ExportShareControls";
 import { useStageRenderer, STAGE_HEIGHT, STAGE_WIDTH } from "./useStageRenderer";
 import { useViewGestures } from "./useViewGestures";
 import { IDENTITY_VIEW, VIEW_ZOOM_STEP, zoomView, type ViewTransform } from "./viewTransform";
@@ -111,6 +112,12 @@ export function SceneStage(props: SceneStageProps) {
           Reset view
         </button>
       </div>
+      <ExportShareControls
+        scene={displayed}
+        params={params}
+        view={view}
+        pngAtSeconds={renderer.time}
+      />
       <div className="scene-sliders">
         {displayed.parameters.map((parameter) => {
           const value = params[parameter.id] ?? parameter.default;

@@ -189,3 +189,37 @@ button {
     padding: 0 0.25rem;
   }
 }
+
+/* --- Share-link landing page (M3, #/s/<payload>) --- */
+
+.share-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.share-stage {
+  border: 1px solid #2a3040;
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.share-open-in-chat {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid #2a3040;
+  border-radius: 8px;
+  background: #1a2030;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  /* No bottom nav on the share page: the sheet sits at the screen edge. */
+  .share-page .export-panel {
+    bottom: env(safe-area-inset-bottom);
+    max-height: calc(100dvh - 5rem);
+  }
+}

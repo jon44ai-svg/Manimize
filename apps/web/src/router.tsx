@@ -16,6 +16,7 @@ import {
 } from "@manimize/templates";
 import { Stage } from "./stage";
 import { ChatPage } from "./chat/index";
+import { ShareGate } from "./share/ShareScenePage";
 
 function Layout() {
   // The chat route is app-like on phones (full-height, compact header);
@@ -37,7 +38,11 @@ function Layout() {
           <Link to="/chat">Chat</Link>
         </nav>
       </header>
-      <Outlet />
+      {/* Share links (#/s/<payload>) render the shared scene instead of
+          the routed page; the hash never reaches the server. */}
+      <ShareGate>
+        <Outlet />
+      </ShareGate>
     </main>
   );
 }

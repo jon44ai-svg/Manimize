@@ -702,3 +702,153 @@
     width: min(1560px, calc(100vw - 2rem));
   }
 }
+
+/* --- Export & share panel (M3) --- */
+
+.export-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--chat-border);
+  border-radius: 12px;
+  background: var(--chat-surface-raised);
+}
+
+.export-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.export-panel-head h3 {
+  margin: 0;
+}
+
+.export-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.export-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.export-field select,
+.export-field input[type="number"] {
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid var(--chat-border);
+  border-radius: 8px;
+  background: var(--chat-surface);
+  color: inherit;
+  font: inherit;
+}
+
+.export-dimensions {
+  margin: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.export-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.export-toggle input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.export-note {
+  margin: 0;
+  color: var(--chat-muted);
+}
+
+.export-error {
+  margin: 0;
+  color: var(--chat-danger);
+}
+
+.export-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.export-progress-row progress {
+  flex: 1;
+  height: 20px;
+  min-width: 0;
+}
+
+.export-actions,
+.export-share-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.export-download {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--chat-accent);
+  border-radius: 8px;
+  color: var(--chat-accent);
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.export-share-link input[type="text"] {
+  flex: 1 1 220px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--chat-border);
+  border-radius: 8px;
+  background: var(--chat-surface);
+  color: inherit;
+  font: inherit;
+}
+
+/* Phone: bottom sheet sitting above the fixed bottom nav, never under
+   it; internal scroll keeps every control reachable. */
+@media (max-width: 760px) {
+  .export-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--chat-bottom-nav-height, 68px) + env(safe-area-inset-bottom));
+    z-index: 30;
+    max-height: calc(100dvh - var(--chat-bottom-nav-height, 68px) - 5rem);
+    overflow-y: auto;
+    margin: 0;
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -8px 32px rgb(0 0 0 / 55%);
+  }
+
+  .export-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .export-actions button,
+  .export-share-link button {
+    flex: 1 1 auto;
+  }
+}
