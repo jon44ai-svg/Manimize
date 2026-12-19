@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { MarkdownText } from "./MarkdownText";
 import { MessageActions } from "./MessageActions";
+import { PythonCodeCard } from "./PythonCodeCard";
 import { SceneCard } from "./SceneCard";
 import { TurnStatusCard } from "./TurnStatusCard";
 import { formatUsage, USAGE_OMITTED_TITLE } from "./usage";
@@ -76,6 +77,7 @@ export function MessageItem(props: MessageItemProps) {
           onShare={props.onShare}
         />
       )}
+      {message.python !== null && <PythonCodeCard python={message.python} />}
       {message.turn !== null && <TurnStatusCard turn={message.turn} />}
       {message.usage !== null && (
         <p

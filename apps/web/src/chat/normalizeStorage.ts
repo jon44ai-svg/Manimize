@@ -1,6 +1,14 @@
 import type { DecisionProviderConfig, ProviderConfig } from "@manimize/llm";
 import { defaultCustomProvider, defaultDecisionProvider } from "./config";
-import { asDecisionLog, asNumber, asScene, asString, asUsage, isRecord } from "./normalize";
+import {
+  asDecisionLog,
+  asNumber,
+  asPythonRun,
+  asScene,
+  asString,
+  asUsage,
+  isRecord,
+} from "./normalize";
 import type {
   ChatMessageView,
   ProjectSnapshot,
@@ -11,20 +19,15 @@ import type {
 
 /** Normalization for settings/project shapes coming back from storage. */
 
-function asProtocol(value: unknown): ProviderConfig["protocol"] {
-  if (value === "openai-responses" || value === "anthropic-messages") return value;
-  return "openai-chat";
-}
-
-function asAuthStyle(value: unknown): ProviderConfig["authStyle"] {
-  if (value === "bearer" || value === "x-api-key") return value;
-  return "none";
-}
-
-function asStructuredMode(value: unknown): ProviderConfig["capabilities"]["structuredOutput"] {
-  if (value === "json-schema" || value === "tool-use" || value === "json-object") return value;
-  return "prompt-only";
-}
+const asProtocol = (value: unknown): ProviderConfig["protocol"] =>
+  value === "openai-responses" || value === "anthropic-messages" ? value : "openai-chat";
+const asAuthStyle = (value: unknown): ProviderConfig["authStyle"] =>
+  value === "bearer" || value === "x-api-key" ? value : "none";
+type StructuredMode = ProviderConfig["capabilities"]["structuredOutput"];
+const asStructuredMode = (value: unknown): StructuredMode =>
+  value === "json-schema" || value === "tool-use" || value === "json-object"
+    ? value
+    : "prompt-only";
 
 export function asProvider(value: unknown): ProviderConfig | null {
   if (!isRecord(value)) return null;
@@ -82,6 +85,7 @@ const TURN_OUTCOMES: readonly TurnOutcome[] = [
   "patch",
   "explain",
   "clarify",
+  "python",
   "failed",
   "cancelled",
   "unknown",
@@ -122,6 +126,7 @@ function asMessages(value: unknown): readonly ChatMessageView[] {
       at: asString(item["at"]) ?? new Date().toISOString(),
       usage: asUsage(item["usage"]),
       scene: asScene(item["scene"]),
+      python: asPythonRun(item["python"]),
       turn: asTurn(item["turn"]),
     });
   }

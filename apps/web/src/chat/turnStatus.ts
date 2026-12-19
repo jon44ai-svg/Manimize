@@ -52,6 +52,7 @@ const OUTCOME_LABELS: Readonly<Record<TurnOutcome, string>> = {
   patch: "Patched scene",
   explain: "Explained",
   clarify: "Asked a clarifying question",
+  python: "Built from Python",
   failed: "Failed",
   cancelled: "Cancelled",
   unknown: "Finished",

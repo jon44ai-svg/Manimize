@@ -10,6 +10,7 @@ function message(usage: UsageView | null): ChatMessageView {
     at: "2026-12-19T00:00:00.000Z",
     usage,
     scene: null,
+    python: null,
     turn: null,
   };
 }

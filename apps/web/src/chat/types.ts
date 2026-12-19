@@ -28,9 +28,18 @@ export type TurnOutcome =
   | "patch"
   | "explain"
   | "clarify"
+  | "python"
   | "failed"
   | "cancelled"
   | "unknown";
+
+/** Python escape-hatch code + run status shown on the chat turn. */
+export interface PythonRunView {
+  readonly code: string;
+  readonly status: "ok" | "error" | "unavailable";
+  readonly message: string | null;
+  readonly durationMs: number | null;
+}
 
 /** One generation turn's collapsed status summary (attempts, repairs, errors). */
 export interface TurnStatusView {
@@ -53,6 +62,8 @@ export interface ChatMessageView {
   readonly usage: UsageView | null;
   /** Scene this reply built/patched (inline scene card); null otherwise. */
   readonly scene: Scene | null;
+  /** Python code this reply ran (code card); null otherwise. */
+  readonly python: PythonRunView | null;
   /** Collapsed turn status for assistant replies; null otherwise. */
   readonly turn: TurnStatusView | null;
 }
@@ -85,12 +96,20 @@ export interface ConversationSummary {
   readonly updatedAt: string;
 }
 
-export type GenerationKind = "scene" | "patch" | "explain" | "clarify" | "error" | "unknown";
+export type GenerationKind =
+  | "scene"
+  | "patch"
+  | "explain"
+  | "clarify"
+  | "python"
+  | "error"
+  | "unknown";
 
 /** Normalized result of one generateScene call, whatever shape it returns. */
 export interface GenerationOutcomeView {
   readonly kind: GenerationKind;
   readonly scene: Scene | null;
+  readonly python: PythonRunView | null;
   readonly text: string | null;
   readonly note: string | null;
   readonly rawText: string | null;
@@ -110,6 +129,11 @@ export type GenerationEventView =
   | { readonly type: "partial-scene"; readonly scene: Scene }
   | { readonly type: "decision"; readonly entry: DecisionLogEntry }
   | { readonly type: "usage"; readonly usage: UsageView; readonly attempt: number | null }
+  | {
+      readonly type: "python";
+      readonly status: "running" | "ok" | "error";
+      readonly message: string | null;
+    }
   | { readonly type: "ignored" };
 
 export interface GenerationErrorView {

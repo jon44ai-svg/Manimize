@@ -28,6 +28,7 @@ export type StoredTurnOutcome =
   | "patch"
   | "explain"
   | "clarify"
+  | "python"
   | "failed"
   | "cancelled"
   | "unknown";
@@ -39,6 +40,14 @@ export interface StoredTurn {
   readonly elapsedMs: number | null;
   readonly providerLabel: string;
   readonly detail: readonly string[];
+}
+
+/** Persisted Python escape-hatch code + run status for a turn. */
+export interface StoredPythonRun {
+  readonly code: string;
+  readonly status: "ok" | "error" | "unavailable";
+  readonly message: string | null;
+  readonly durationMs: number | null;
 }
 
 export interface StoredMessage {
@@ -54,6 +63,7 @@ export interface StoredMessage {
    */
   readonly usage?: StoredUsage | null;
   readonly scene?: Scene | null;
+  readonly python?: StoredPythonRun | null;
   readonly turn?: StoredTurn | null;
 }
 

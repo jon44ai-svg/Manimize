@@ -5,6 +5,7 @@ import type {
   ChatMessageView,
   ChatRole,
   GenerationOutcomeView,
+  PythonRunView,
   TurnStatusView,
   UsageView,
 } from "./types";
@@ -14,10 +15,11 @@ let messageCounter = 0;
 export interface MessageExtras {
   readonly usage: UsageView | null;
   readonly scene: Scene | null;
+  readonly python: PythonRunView | null;
   readonly turn: TurnStatusView | null;
 }
 
-const NO_EXTRAS: MessageExtras = { usage: null, scene: null, turn: null };
+const NO_EXTRAS: MessageExtras = { usage: null, scene: null, python: null, turn: null };
 
 export function makeMessage(
   role: ChatRole,
@@ -32,6 +34,7 @@ export function makeMessage(
     at: new Date().toISOString(),
     usage: extras.usage,
     scene: extras.scene,
+    python: extras.python,
     turn: extras.turn,
   };
 }
@@ -50,7 +53,12 @@ export function greetingMessage(isMock: boolean): ChatMessageView {
 /** Assistant reply text for a finished turn; null means "show an error". */
 export function assistantTextForOutcome(outcome: GenerationOutcomeView): string | null {
   if (outcome.scene !== null) {
-    const verb = outcome.kind === "patch" ? "Patched" : "Built";
+    const verb =
+      outcome.kind === "patch"
+        ? "Patched"
+        : outcome.kind === "python"
+          ? "Built from Python"
+          : "Built";
     const base = `${verb} “${outcome.scene.title}”. Drag the sliders, or ask for a change.`;
     return outcome.note === null ? base : `${outcome.note}\n${base}`;
   }

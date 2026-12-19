@@ -90,6 +90,9 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
       prompt: request.prompt,
     }),
     expressionChecker: (expression) => parseExpression(expression).ok,
+    // M4 stream A wires the Pyodide runner here; until then the python
+    // envelope kind stays unadvertised and repairs into scene JSON.
+    pythonSandbox: null,
     signal: request.signal,
     timeoutMs: null,
     onEvent: (event: GenerationEvent) => {
@@ -103,6 +106,7 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
   return {
     kind: result.kind,
     scene: result.scene,
+    python: result.python,
     text: result.text,
     note: result.kind === "patch" ? result.text : null,
     rawText: result.rawLastOutput,

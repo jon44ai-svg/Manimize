@@ -30,6 +30,7 @@ function toChatProject(id: string, createdAt: string, snapshot: ProjectSnapshot)
       at: message.at,
       usage: message.usage,
       scene: message.scene,
+      python: message.python,
       turn: message.turn,
     })),
     scene: snapshot.scene,

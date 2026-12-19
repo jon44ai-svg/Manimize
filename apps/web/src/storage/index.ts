@@ -8,6 +8,7 @@ export type {
   ChatProject,
   SceneSnapshot,
   StoredMessage,
+  StoredPythonRun,
   StoredTurn,
   StoredUsage,
 } from "./types.js";

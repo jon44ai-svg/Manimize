@@ -1,9 +1,9 @@
 import type { DecisionLogEntry } from "@manimize/llm";
-import { asNumber, asScene, asString, isRecord } from "./normalizeBase";
+import { asNumber, asPythonRun, asScene, asString, isRecord } from "./normalizeBase";
 import { asIssues, asUsage, STATUS_LABELS } from "./normalizeUsage";
 import type { GenerationEventView, GenerationKind, GenerationOutcomeView } from "./types";
 
-export { asNumber, asScene, asString, isRecord } from "./normalizeBase";
+export { asNumber, asPythonRun, asScene, asString, isRecord } from "./normalizeBase";
 export { asUsage } from "./normalizeUsage";
 
 /**
@@ -71,6 +71,7 @@ function asKind(value: unknown): GenerationKind {
     value === "patch" ||
     value === "explain" ||
     value === "clarify" ||
+    value === "python" ||
     value === "error"
   ) {
     return value;
@@ -83,6 +84,7 @@ export function normalizeOutcome(value: unknown): GenerationOutcomeView {
   return {
     kind: asKind(record["kind"]),
     scene: asScene(record["scene"]),
+    python: asPythonRun(record["python"]),
     text: asString(record["text"]) ?? asString(record["message"]),
     note: asString(record["note"]),
     rawText: asString(record["rawText"]) ?? asString(record["raw"]),
@@ -115,6 +117,12 @@ export function normalizeEvent(value: unknown): GenerationEventView {
   const usage = asUsage(value["usage"]);
   if (type === "usage" && usage !== null) {
     return { type: "usage", usage, attempt: asNumber(value["attempt"]) };
+  }
+  if (type === "python") {
+    const status = value["status"];
+    if (status === "running" || status === "ok" || status === "error") {
+      return { type: "python", status, message: asString(value["message"]) };
+    }
   }
   const rawMessage =
     asString(value["message"]) ?? asString(value["status"]) ?? asString(value["state"]);
