@@ -89,7 +89,8 @@ Answer fields by type (each answer's `type` matches its question):
   (sums to 1); `legend` maps level numbers back to their descriptions.
   Normalize with `score / (levels - 1)` to get 0..1.
 - **usage**: `{ input_tokens, output_tokens }`, both required integers on
-  TypeSafe direct.
+  TypeSafe direct. OpenRouter adds `cost` (USD); a compatible server may
+  add `reasoning_tokens`. Both are optional on the wire.
 
 ## Contract translations in `packages/llm/src/decision/wire.ts`
 
@@ -106,8 +107,15 @@ two places; the client translates and validates with zod:
    from compatible custom servers (e.g. local mocks) are also accepted.
 
 Tolerances for compatible custom servers: missing `model` falls back to the
-configured model, missing/partial `usage` maps to `null` token counts, and
-unknown fields are stripped. Everything else is strict: answer type must
+configured model, missing/partial `usage` maps to `null` fields in the
+extended `TokenUsage` (`{inputTokens, outputTokens, costUsd,
+reasoningTokens}`; `costUsd` only from provider-reported `usage.cost`,
+never a price table), and unknown fields are stripped. Every
+`DecisionLogEntry` carries `usage: TokenUsage | null` — the billed call's
+usage for Jev answers (including answered-but-distrusted fallbacks), null
+for heuristic fallbacks and failed/unconfigured calls. Log entries
+persisted before this field existed have no `usage` key; the UI parser
+must default those to `usage: null`. Everything else is strict: answer type must
 match the question, choice must be one of the criteria options, probability
 distributions must cover exactly the options/levels and sum to 1 (±0.05 for
 rounding), and all probabilities/confidences must be within 0..1. Violations

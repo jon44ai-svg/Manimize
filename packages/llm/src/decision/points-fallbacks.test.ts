@@ -28,7 +28,11 @@ const templates: readonly TemplateCandidate[] = [
 function callWith(answers: Readonly<Record<string, DecisionAnswer>>): DecisionCall {
   const port: DecisionPort = {
     decide: () =>
-      Promise.resolve({ model: "jev-latest", answers, usage: { inputTokens: 1, outputTokens: 1 } }),
+      Promise.resolve({
+        model: "jev-latest",
+        answers,
+        usage: { inputTokens: 1, outputTokens: 1, costUsd: null, reasoningTokens: null },
+      }),
   };
   return { port, provider, apiKey: "key", fetchFn };
 }
@@ -58,6 +62,7 @@ describe("decision point fallbacks", () => {
     expect(guard.decision.action).toBe("allow");
     for (const outcome of [intent, ranking, triage, quality, guard]) {
       expect(outcome.log.source).toBe("fallback");
+      expect(outcome.log.usage).toBeNull();
       expect(outcome.log.latencyMs).toBeGreaterThanOrEqual(0);
     }
   });

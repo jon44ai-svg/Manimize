@@ -5,7 +5,10 @@
  * streaming SSE and non-streaming, CORS allow-all, no key required.
  * Prompt keywords select the envelope; see scripts/mock-scenes.ts.
  * Models mock-reject-json-schema / mock-reject-structured reproduce an
- * aggregator's generic structured-output 400 (docs/PROVIDERS.md).
+ * aggregator's generic structured-output 400 (docs/PROVIDERS.md);
+ * mock-reasoning-only streams reasoning with no answer text and answers
+ * non-streaming (empty-stream retry). OpenRouter-style usage.cost is
+ * returned only for `"usage": {"include": true}` requests.
  * Run: bun scripts/mock-llm.ts   (MOCK_PORT, default 8799; MOCK_HOST)
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -28,6 +31,7 @@ const MODELS = {
     { id: "mock-decision", object: "model", owned_by: "manimize-mock" },
     { id: "mock-reject-json-schema", object: "model", owned_by: "manimize-mock" },
     { id: "mock-reject-structured", object: "model", owned_by: "manimize-mock" },
+    { id: "mock-reasoning-only", object: "model", owned_by: "manimize-mock" },
   ],
 };
 

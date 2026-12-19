@@ -42,6 +42,10 @@ export function withMode(provider: ProviderConfig, mode: StructuredMode): Provid
   return { ...provider, capabilities: { ...provider.capabilities, structuredOutput: mode } };
 }
 
+export function withStreaming(provider: ProviderConfig, streaming: boolean): ProviderConfig {
+  return { ...provider, capabilities: { ...provider.capabilities, streaming } };
+}
+
 export function requestWith(
   provider: ProviderConfig,
   fetchFn: FetchFn,

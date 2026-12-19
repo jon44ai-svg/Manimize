@@ -29,7 +29,12 @@ describe("openai-chat dialect", () => {
     const result = await client.complete(requestWith(providerWith({}), fetchFn, deltas));
     expect(result.text).toBe('{"kind":"scene"}');
     expect(deltas).toEqual(['{"kind":', '"scene"}']);
-    expect(result.usage).toEqual({ inputTokens: 11, outputTokens: 7 });
+    expect(result.usage).toEqual({
+      inputTokens: 11,
+      outputTokens: 7,
+      costUsd: null,
+      reasoningTokens: null,
+    });
     expect(result.finishReason).toBe("stop");
     const call = calls[0];
     if (call === undefined) throw new Error("no call");

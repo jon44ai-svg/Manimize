@@ -7,11 +7,15 @@ import {
   type StructuredMode,
 } from "../types.js";
 import type { DialectComplete } from "./dialect.js";
+import { attemptWithEmptyRetry } from "./empty-retry.js";
 
 /**
  * Structured-output degradation policy (docs/PROVIDERS.md). Dialects send
  * exactly the mode they are given; this module owns when to step down,
- * when to stop, and what a client instance remembers.
+ * when to stop, and what a client instance remembers. Each attempt also
+ * gets the one empty-stream non-streaming retry (empty-retry.ts), in the
+ * same mode, before any step down — so a turn is bounded by
+ * ladder modes x 2 calls.
  */
 
 /** One degradation step when a provider rejects the structured field:
@@ -67,7 +71,7 @@ export async function completeWithDegradation(
 ): Promise<ChatResult> {
   const configured = request.provider.capabilities.structuredOutput;
   // No schema on the wire means nothing structured to degrade.
-  if (request.jsonSchema === null) return dialect(request, configured);
+  if (request.jsonSchema === null) return attemptWithEmptyRetry(request, configured, dialect);
   const ladder = modeLadder(configured);
   const key = learnedModeKey(request.provider);
   const learned = learnedModes.get(key);
@@ -84,7 +88,7 @@ export async function completeWithDegradation(
       },
     };
     try {
-      const result = await dialect(attempt, mode);
+      const result = await attemptWithEmptyRetry(attempt, mode, dialect);
       // Remember only a mode proven after a rejection, so later turns on
       // this client skip the failing call. In-memory only, by design.
       if (mostDetailed !== null) learnedModes.set(key, mode);
