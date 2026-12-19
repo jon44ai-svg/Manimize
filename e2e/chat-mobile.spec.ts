@@ -43,7 +43,9 @@ test("phone: prompt -> scene -> patch, with inspector", async ({ page }) => {
 
   await reveal(page, "chat-input", /chat/i);
   await sendPrompt(page, "Make it red", true);
-  await reveal(page, "inspector-json", /inspector/i);
+  await reveal(page, "inspector-summary", /inspector/i);
+  // Raw JSON is collapsed by default on phone (inspector declutter).
+  await page.getByText("Scene JSON").click();
   await expect(page.getByTestId("inspector-json")).toContainText("#450a0a", { timeout: 20_000 });
 
   await screenshot(page, "phone");

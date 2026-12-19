@@ -50,6 +50,8 @@ function asDecisionEntry(value: unknown): DecisionLogEntry | null {
     summary,
     probabilities,
     latencyMs: asNumber(value["latencyMs"]) ?? 0,
+    // Old persisted entries predate decision usage: null, not zero.
+    usage: asUsage(value["usage"]),
   };
 }
 

@@ -6,6 +6,7 @@ import { ConversationList } from "./ConversationList";
 import { InspectorPanel } from "./InspectorPanel";
 import { SceneStage } from "./SceneStage";
 import { SettingsPanel } from "./SettingsPanel";
+import { decisionModeLabel } from "./settings-ui/decisionState";
 import { useChatSession } from "./useChatSession";
 import type { PanelId } from "./types";
 import "./chat.css";
@@ -124,6 +125,9 @@ export function ChatPage() {
               scene={session.previewScene ?? session.scene}
               decisionLog={session.decisionLog}
               templateHint={session.templateHint}
+              providerLabel={`${session.settings.settings.provider.name} · ${session.settings.settings.provider.model}`}
+              usage={session.usage}
+              decisionModeLabel={decisionModeLabel(session.settings.settings)}
             />
           </div>
         </div>

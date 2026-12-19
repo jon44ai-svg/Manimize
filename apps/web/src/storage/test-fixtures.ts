@@ -109,6 +109,7 @@ export function projectFixture(): ChatProject {
         summary: "routed to scene",
         probabilities: { scene: 0.9 },
         latencyMs: 3,
+        usage: null,
       },
     ],
     sliderValues: { length: 1.5 },

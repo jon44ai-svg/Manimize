@@ -63,7 +63,11 @@ export async function expectScene(page: Page, title: RegExp): Promise<void> {
 export async function reveal(page: Page, testId: string, tabName: RegExp): Promise<void> {
   const target = page.getByTestId(testId);
   if (await target.isVisible().catch(() => false)) return;
-  const tab = page.getByRole("button", { name: tabName }).first();
+  // Prefer the bottom-nav tab by testid: name regexes also match e.g.
+  // "+ New chat" in the offscreen conversation drawer.
+  const navTab = page.getByTestId(`nav-${tabName.source.toLowerCase()}`);
+  const tab =
+    (await navTab.count()) > 0 ? navTab : page.getByRole("button", { name: tabName }).first();
   if (await tab.isVisible().catch(() => false)) await tab.click();
   await expect(target).toBeVisible({ timeout: 10_000 });
 }

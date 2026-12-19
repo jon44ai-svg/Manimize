@@ -24,6 +24,7 @@ function entry(
     summary: `${point} summary`,
     probabilities,
     latencyMs: 1,
+    usage: null,
   };
 }
 

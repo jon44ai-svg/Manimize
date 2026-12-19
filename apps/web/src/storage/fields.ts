@@ -21,6 +21,17 @@ export { parseStoredMessage } from "./fieldsMessage.js";
 
 /** Field-by-field parsers for config/message/log records (see guards.ts). */
 
+/** Decision usage; absent on entries persisted before it existed. */
+function parseTokenUsage(value: unknown): DecisionLogEntry["usage"] {
+  if (!isRecord(value)) return null;
+  return {
+    inputTokens: numberField(value, "inputTokens"),
+    outputTokens: numberField(value, "outputTokens"),
+    costUsd: numberField(value, "costUsd"),
+    reasoningTokens: numberField(value, "reasoningTokens"),
+  };
+}
+
 const DECISION_SOURCES: readonly DecisionLogEntry["source"][] = ["jev", "fallback"];
 
 export function parseProviderConfig(value: unknown): ProviderConfig | null {
@@ -111,5 +122,14 @@ export function parseDecisionLogEntry(value: unknown): DecisionLogEntry | null {
   ) {
     return null;
   }
-  return { id, at, point, source, summary, probabilities, latencyMs };
+  return {
+    id,
+    at,
+    point,
+    source,
+    summary,
+    probabilities,
+    latencyMs,
+    usage: parseTokenUsage(value["usage"]),
+  };
 }

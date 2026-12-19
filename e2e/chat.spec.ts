@@ -75,7 +75,7 @@ test("settings accept provider, model and key entry", async ({ page }) => {
 test("cancel stops a slow generation", async ({ page }) => {
   await openChat(page, mock.port);
   await sendPrompt(page, "Show a slow pendulum scene");
-  const cancel = page.getByTestId("chat-cancel");
+  const cancel = page.getByTestId("composer-cancel");
   await expect(cancel).toBeVisible({ timeout: 10_000 });
   await cancel.click();
   await expect(page.getByTestId("chat-messages")).toContainText(/cancelled/i, {
