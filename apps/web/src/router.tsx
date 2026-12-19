@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { Suspense, lazy, useMemo, useState } from "react";
 import {
   Link,
   Outlet,
@@ -18,6 +18,20 @@ import { Stage } from "./stage";
 import { ChatPage } from "./chat/index";
 import { ShareGate } from "./share/ShareScenePage";
 
+// /concepts is code-split: the concept catalog chunk loads only when the
+// gallery is visited, keeping it out of the gallery/chat entry bundle.
+const ConceptsPage = lazy(() =>
+  import("./concepts/ConceptsPage").then((module) => ({ default: module.ConceptsPage })),
+);
+
+function ConceptsRoute() {
+  return (
+    <Suspense fallback={<p>Loading concepts…</p>}>
+      <ConceptsPage />
+    </Suspense>
+  );
+}
+
 function Layout() {
   // The chat route is app-like on phones (full-height, compact header);
   // styles.css keys that off app-shell-chat. Other routes keep the
@@ -35,7 +49,7 @@ function Layout() {
         </p>
         <nav className="site-nav">
           <Link to="/">Gallery</Link> · <Link to="/papers">Paper POCs</Link> ·{" "}
-          <Link to="/chat">Chat</Link>
+          <Link to="/concepts">Concepts</Link> · <Link to="/chat">Chat</Link>
         </nav>
       </header>
       {/* Share links (#/s/<payload>) render the shared scene instead of
@@ -187,6 +201,11 @@ const papersRoute = createRoute({
   path: "/papers",
   component: Papers,
 });
+const conceptsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/concepts",
+  component: ConceptsRoute,
+});
 const chatRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/chat",
@@ -203,7 +222,7 @@ const sceneRoute = createRoute({
 const basepath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([indexRoute, papersRoute, chatRoute, sceneRoute]),
+  routeTree: rootRoute.addChildren([indexRoute, papersRoute, conceptsRoute, chatRoute, sceneRoute]),
   ...(basepath === "" ? {} : { basepath }),
 });
 
