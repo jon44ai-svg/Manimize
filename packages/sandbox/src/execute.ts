@@ -81,10 +81,7 @@ export interface ExecuteRequest {
   readonly limits: SandboxLimits;
 }
 
-export function executeInPyodide(
-  pyodide: SandboxPyodide,
-  request: ExecuteRequest,
-): ExecuteOutcome {
+export function executeInPyodide(pyodide: SandboxPyodide, request: ExecuteRequest): ExecuteOutcome {
   const { code, setupCode, allowedModules, limits } = request;
   const globals = pyodide.toPy({
     __manimize_code__: code,

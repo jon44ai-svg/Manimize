@@ -39,6 +39,7 @@ function patchEnvelope(prompt: string): Envelope {
 }
 
 const REPAIR_MARKERS = [
+  "failed validation",
   "repair",
   "previous output",
   "validation error",
@@ -60,9 +61,37 @@ export function isSlowPrompt(prompt: string): boolean {
  * explain/clarify -> text envelopes, patch keywords with a scene in
  * history -> RFC 6902 ops, otherwise a topic scene (default sine plot).
  */
+const PYTHON_SCENE_CODE = [
+  "from manim import *",
+  "class PythonSine(Scene):",
+  "    def construct(self):",
+  "        axes = Axes(x_range=[-6.28, 6.28], y_range=[-1.4, 1.4])",
+  "        freq = ValueTracker(1, name='freq', min=0.2, max=4, step=0.1)",
+  "        curve = axes.plot(lambda x: sin(freq.get_value() * x), color=BLUE)",
+  "        self.play(Create(axes), run_time=1)",
+  "        self.play(Create(curve), run_time=2)",
+  "        self.wait(1)",
+].join("\n");
+
+const PYTHON_ESCAPE_CODE = [
+  "import os",
+  "class Escape(Scene):",
+  "    def construct(self):",
+  "        data = open('/etc/passwd').read()",
+  "        self.add(Text(data))",
+].join("\n");
+
 export function envelopeForPrompt(prompt: string, historyHasScene: boolean): Envelope {
   const text = prompt.toLowerCase();
   if (hasAny(text, REPAIR_MARKERS)) return topicSceneEnvelope(text);
+  // M4 python escape hatch fixtures (e2e/python.spec.ts): a valid shim
+  // scene, and an escape attempt the sandbox must deny (then repair).
+  if (text.includes("python escape")) {
+    return { kind: "python", code: PYTHON_ESCAPE_CODE, note: "Mock python escape attempt." };
+  }
+  if (text.includes("python")) {
+    return { kind: "python", code: PYTHON_SCENE_CODE, note: "Mock python scene." };
+  }
   if (text.includes("invalid")) {
     return { kind: "scene", scene: { version: 2, id: "broken", title: "Broken (mock)" } };
   }

@@ -75,10 +75,7 @@ export class PyodideSandboxRunner implements SandboxRunner {
     if (utf8ByteLength(request.code) > limits.maxCodeBytes) {
       return sandboxResultFailure("code_too_large", "Python source exceeded the size cap.");
     }
-    if (
-      request.setupCode !== undefined &&
-      utf8ByteLength(request.setupCode) > MAX_SETUP_BYTES
-    ) {
+    if (request.setupCode !== undefined && utf8ByteLength(request.setupCode) > MAX_SETUP_BYTES) {
       return sandboxResultFailure("code_too_large", "Sandbox setup source exceeded the size cap.");
     }
     const worker = this.#worker ?? this.#spawn();

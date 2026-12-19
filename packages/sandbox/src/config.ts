@@ -9,8 +9,7 @@ export const HARD_LIMITS: SandboxLimits = {
   maxEmittedBytes: 1_048_576,
 };
 
-/** Byte cap for host-trusted setupCode (the manim shim is ~55KiB). */
-export const MAX_SETUP_BYTES = 262_144;
+export const MAX_SETUP_BYTES = 262_144; // host-trusted setupCode cap (shim ~55KiB)
 
 export const DEFAULT_LIMITS: SandboxLimits = {
   timeoutMs: 5_000,

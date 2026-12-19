@@ -33,6 +33,7 @@ describe("sandbox config", () => {
         type: "run",
         id: 1,
         code: "x=1",
+        setupCode: null,
         limits: DEFAULT_LIMITS,
         allowedModules: ["math"],
         indexURL: "https://example.invalid/",

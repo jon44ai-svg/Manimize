@@ -43,3 +43,11 @@ Jo (verbatim): "Also make sure there's a mobile ui as well, and that gh pages ca
 - Mobile UI first-class in M2: responsive touch-first (one-handed chat/stage/settings nav, touch orbit/pinch-zoom, large slider targets, no hover-only affordances, ~390px phone + tablet), Playwright mobile-viewport e2e + phone/desktop screenshots.
 - GitHub Pages hosts a working version: static build for jon44ai-svg/Manimize project site under /Manimize/ (asset paths, router base, SPA deep-link fallback), Pages deploy workflow, CI must not pull LFS, live URL verified 200 with current build. Web BYOK rules apply; CORS limits documented per provider family.
 - Future: Android APK — record only, do not build in M2; protect portable-frontend seam (no desktop-only APIs outside ports with web fallbacks); PWA manifest/icons if trivially cheap.
+
+## 2026-12-19 11:02 IST — M4 Python sandbox + Android APK spike approved (grill)
+Jo asked "Why not run real manim?" then "y" to the grill defaults:
+- **Order**: M4 Python sandbox before M5 accounts; 20-prompt eval deferred until after M4; M5 magic-link accounts/sync-artifacts-only plan unchanged.
+- **Runtime**: Pyodide in-browser first (Tauri CPython sidecar seam later). LLM Python emits scene IR via whitelisted API only — no network/filesystem/key access, 5s cap, default-deny, lazy-load only on a python turn.
+- **Shim, not real Manim**: Manim-like shim subset (Scene/play/Create/Transform → IR), NOT real Manim — Cairo/ffmpeg/TeX and per-frame Python cannot run on Pages/phone and video output kills interactivity; real Manim only as a possible future desktop sidecar escape hatch.
+- **Android**: Tauri Android sideloadable debug APK spike in parallel with M4.
+- Estimate pre-registered: median 60m / p10 30m / p90 150m wall (3 parallel streams + integration).

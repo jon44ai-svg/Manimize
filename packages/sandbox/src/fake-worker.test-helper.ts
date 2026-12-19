@@ -1,7 +1,7 @@
 import type { SandboxWorkerLike } from "./options.js";
 import type { SandboxWorkerRequest, SandboxWorkerResponse } from "./protocol.js";
 
-export const VALID_SCENE_JSON = JSON.stringify({
+const VALID_SCENE_JSON = JSON.stringify({
   version: 1,
   id: "s",
   title: "S",

@@ -7,9 +7,7 @@
       "dependencies": {
         "@manimize/ir": "workspace:*",
         "@manimize/llm": "workspace:*",
-        "@manimize/manim-shim": "workspace:*",
         "@manimize/renderer": "workspace:*",
-        "@manimize/sandbox": "workspace:*",
         "@manimize/templates": "workspace:*",
       },
       "devDependencies": {

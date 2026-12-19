@@ -40,8 +40,10 @@ export, not the core path.
   preserved even when repair falls back to a scene envelope.
 - `apps/web`: `PythonCodeCard` on the chat turn (status summary, structured
   error, scrollable code), live status text from python events, code+status
-  persisted with the message. Runner wiring point: `runGeneration.ts`
-  (`pythonSandbox: null` until stream A lands).
+  persisted with the message. Runner wired in `runGeneration.ts` via
+  `apps/web/src/chat/pythonSandbox.ts` (M4 integration): shim source runs
+  as sandbox `setupCode`, user code execs with restricted builtins,
+  fake manim/numpy served by the restricted importer.
 
 ## How mapping works
 

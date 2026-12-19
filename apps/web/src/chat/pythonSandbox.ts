@@ -7,18 +7,13 @@ import {
 import type { SandboxError, SandboxResult, SandboxRunner } from "@manimize/sandbox";
 
 /**
- * M4 integration adapter: manim-shim's dumb-executor port
- * (exec shim, call __manimize_run__, return envelope verbatim) on top of
- * the sandbox runner's emit contract. Reconciliation: the shim source
- * runs as host-trusted `setupCode` (pre-lockdown tier), then a tiny
- * host-generated wrapper calls `__manimize_run__(userCode)`; on success
- * it hands the scene to `emit_scene` (host IR validation in the
- * sandbox), on shim failure it raises with the envelope JSON after
- * ENVELOPE_MARKER so the structured error survives for the repair loop.
- * User code itself only ever runs in the shim's restricted namespace.
- *
- * Lazy: the sandbox package (and its Pyodide worker + self-hosted
- * assets) loads only when a python turn actually runs.
+ * M4 adapter: manim-shim's dumb-executor port (exec shim, call
+ * __manimize_run__, return envelope verbatim) on the sandbox emit
+ * contract. Shim source runs as host-trusted `setupCode`; a host wrapper
+ * calls `__manimize_run__(userCode)`, routes success through
+ * `emit_scene` (host IR validation), and raises shim failures with the
+ * envelope JSON after ENVELOPE_MARKER for the repair loop. Lazy: the
+ * sandbox package + Pyodide worker/assets load only on a python turn.
  */
 export const ENVELOPE_MARKER = "__MANIMIZE_ENVELOPE__:";
 
@@ -36,7 +31,7 @@ export function buildWrapperCode(userCode: string): string {
 }
 
 /** Extract the shim envelope JSON from a wrapper traceback, if present. */
-export function envelopeFromTraceback(traceback: string | undefined): string | null {
+function envelopeFromTraceback(traceback: string | undefined): string | null {
   if (traceback === undefined) return null;
   const start = traceback.lastIndexOf(ENVELOPE_MARKER);
   if (start < 0) return null;
@@ -86,30 +81,26 @@ function outcomeFromResult(result: SandboxResult): PythonRunOutcome {
       durationMs: result.durationMs,
     };
   }
-  return {
-    status: "failed",
-    error: mapSandboxError(result.error),
-    stdout: result.stdout,
-    durationMs: result.durationMs,
-  };
+  const error = mapSandboxError(result.error);
+  return { status: "failed", error, stdout: result.stdout, durationMs: result.durationMs };
 }
 
 async function loadRealRunner(): Promise<SandboxRunner> {
   const { createPyodideSandboxRunner } = await import("@manimize/sandbox");
   return createPyodideSandboxRunner({
-    // Self-hosted at build time (copy-pyodide-assets.mjs); BASE_URL is
-    // "/" locally and "/Manimize/" on Pages. Fetched only on python runs.
+    // Self-hosted assets (copy:pyodide); BASE_URL is "/" or "/Manimize/".
     indexURL: `${import.meta.env.BASE_URL}pyodide/`,
     workerFactory: () =>
       new Worker(new URL("./pythonWorker.ts", import.meta.url), { type: "module" }),
   });
 }
 
-/**
- * Port factory; `loadRunner` is the test seam (fake/in-process runners).
- * One runner is cached and reused; aborting a run disposes it (killing
- * the worker) so the next python turn respawns a fresh interpreter.
- */
+function isAborted(signal: AbortSignal): boolean {
+  return signal.aborted;
+}
+
+/** Port factory; `loadRunner` is the test seam. One runner is cached;
+ * aborting a run disposes it so the next turn respawns the worker. */
 export function createPythonSandboxPort(
   loadRunner: () => Promise<SandboxRunner> = loadRealRunner,
 ): PythonSandboxPort {
@@ -127,16 +118,17 @@ export function createPythonSandboxPort(
         stdout: "",
         durationMs: Math.round(performance.now() - startedAt),
       });
-      if (request.signal?.aborted === true) return cancelled();
+      const signal = request.signal;
+      if (signal?.aborted === true) return cancelled();
       const runner = await getRunner();
-      if (request.signal?.aborted === true) return cancelled();
+      // Re-check after the await: abort may have fired while loading.
+      if (signal !== null && isAborted(signal)) return cancelled();
       const result = runner.run({
         code: buildWrapperCode(request.code),
         setupCode: request.shimSource,
         limits: { timeoutMs: request.timeoutMs },
       });
-      if (request.signal === null) return outcomeFromResult(await result);
-      const signal = request.signal;
+      if (signal === null) return outcomeFromResult(await result);
       let onAbort: () => void = () => undefined;
       const aborted = new Promise<"aborted">((resolve) => {
         onAbort = () => resolve("aborted");

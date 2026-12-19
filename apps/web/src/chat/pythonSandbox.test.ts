@@ -106,7 +106,7 @@ describe("python sandbox adapter", () => {
       error: {
         code: "invalid_scene",
         message: "bad scene",
-        issues: [{ path: "nodes[0]", message: "unknown kind" }],
+        issues: [{ code: "schema", path: "nodes[0]", message: "unknown kind" }],
       },
       stdout: "",
       stderr: "",
