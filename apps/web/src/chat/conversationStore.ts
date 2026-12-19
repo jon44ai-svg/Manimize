@@ -5,6 +5,7 @@ import {
   saveConversation,
   type LoadedConversation,
 } from "./projectTransfer";
+import { accountStores } from "../account/stores";
 import { NEW_CONVERSATION_TITLE } from "./config";
 import { conversationTitle } from "./sessionMessages";
 import type { ConversationSummary, ProjectSnapshot } from "./types";
@@ -31,7 +32,11 @@ export function createConversationStore(isMock: boolean): ConversationStore {
       loadAll: listStoredConversations,
       load: loadStoredConversation,
       save: saveConversation,
-      remove: deleteStoredConversation,
+      remove: async (id) => {
+        await deleteStoredConversation(id);
+        // M5 tombstone: artifact sync propagates this deletion.
+        accountStores.recordTombstone(id, new Date().toISOString());
+      },
     };
   }
   const memory = new Map<string, LoadedConversation>();
