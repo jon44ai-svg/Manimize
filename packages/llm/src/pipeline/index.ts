@@ -28,6 +28,7 @@ export {
   type GenerationEvent,
   type GenerationInput,
   type GenerationResult,
+  type PythonTurnInfo,
   type GuardOutcome,
   type QualityOutcome,
   type RepairTriageOutcome,
@@ -55,6 +56,7 @@ export {
 export {
   ENVELOPE_SCHEMA_NAME,
   envelopeJsonSchema,
+  envelopeJsonSchemaFor,
   patchOpsJsonSchema,
   sceneJsonSchema,
   type JsonSchema,

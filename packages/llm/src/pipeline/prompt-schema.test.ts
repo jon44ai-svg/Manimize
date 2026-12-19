@@ -18,7 +18,7 @@ const catalog: readonly TemplateCatalogEntry[] = [
 
 describe("buildSystemPrompt", () => {
   it("carries envelope contract, IR summary, catalog and few-shot", () => {
-    const prompt = buildSystemPrompt(catalog);
+    const prompt = buildSystemPrompt(catalog, false);
     for (const needle of [
       '"kind":"scene"',
       '"kind":"patch"',

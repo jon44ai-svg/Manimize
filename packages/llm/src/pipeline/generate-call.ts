@@ -38,7 +38,7 @@ export async function callModel(
         apiKey: input.apiKey,
         messages,
         maxOutputTokens: GENERATION_LIMITS.maxOutputTokens,
-        jsonSchema: structuredSchemaFor(input.provider),
+        jsonSchema: structuredSchemaFor(input.provider, input.pythonSandbox !== null),
         schemaName: ENVELOPE_SCHEMA_NAME,
         signal: composed.signal,
         fetchFn: input.fetchFn,

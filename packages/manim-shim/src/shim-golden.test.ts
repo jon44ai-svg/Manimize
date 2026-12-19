@@ -44,7 +44,7 @@ class Bars(Scene):
         self.play(FadeIn(sq, shift=DOWN), FadeIn(label))
         self.play(Transform(sq, circ))
         self.play(circ.animate.shift(UP))
-        self.play(LaggedStart(*[Create(b) for b in bars._children], lag_ratio=0.2))
+        self.play(LaggedStart(*[Create(b) for b in bars], lag_ratio=0.2))
         self.wait(0.5)
 `);
     expect(scene.nodes.map((node) => node.kind)).toEqual([

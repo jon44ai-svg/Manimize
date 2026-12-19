@@ -64,6 +64,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@manimize/ir": "workspace:*",
+        "@manimize/manim-shim": "workspace:*",
         "@manimize/templates": "workspace:*",
         "zod": "4.6.7",
       },

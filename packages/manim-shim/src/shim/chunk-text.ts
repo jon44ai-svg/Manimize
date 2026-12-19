@@ -84,6 +84,15 @@ class VGroup(Mobject):
         self._children.extend(mobjects)
         return self
 
+    def __iter__(self):
+        return iter(self._children)
+
+    def __len__(self):
+        return len(self._children)
+
+    def __getitem__(self, index):
+        return self._children[index]
+
     def _size(self):
         if not self._children:
             return (0.0, 0.0)

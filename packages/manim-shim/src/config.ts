@@ -8,7 +8,7 @@ export const MANIM_SHIM_CONFIG = {
   /** Upper bound on LLM/user Python code length, chars. */
   maxCodeChars: 20_000,
   /** Default wall-clock budget handed to the sandbox port, ms. */
-  defaultTimeoutMs: 10_000,
+  defaultTimeoutMs: 5_000,
   /** Upper bound on the shim envelope JSON a runner may return, bytes. */
   maxEnvelopeBytes: 512_000,
   /** Stdout/stderr excerpt kept for UI/repair messages, chars. */

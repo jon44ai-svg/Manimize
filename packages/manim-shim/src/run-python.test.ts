@@ -24,7 +24,7 @@ describe("runPythonScene", () => {
       expect(result.scene.id).toBe("from-python");
       expect(result.stdout).toBe("hi");
     }
-    expect(mock.requests).toEqual([{ code: "class S(Scene): ...", timeoutMs: 10_000 }]);
+    expect(mock.requests).toEqual([{ code: "class S(Scene): ...", timeoutMs: 5_000 }]);
   });
 
   it("maps shim unsupported errors with alternatives intact", async () => {

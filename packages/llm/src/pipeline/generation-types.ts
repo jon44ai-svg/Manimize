@@ -1,4 +1,5 @@
 import type { Scene } from "@manimize/ir";
+import type { PythonSandboxPort } from "@manimize/manim-shim";
 import type {
   ChatMessage,
   DecisionLogEntry,
@@ -12,11 +13,9 @@ import type { GenerationState } from "./fsm.js";
 import type { RouteIntent, TemplateCatalogEntry } from "./prompt.js";
 
 /**
- * Orchestrator contracts. Decision hooks are a local structural interface:
- * stream B (decision/points.ts) implements them over DecisionPort with
- * heuristic fallbacks; the coordinator wires the two together. Every hook
- * may be null, and the whole hooks object may be null — generation then
- * runs prompt-only with no guard/route/quality decisions.
+ * Orchestrator contracts. Decision hooks are a local structural
+ * interface (decision/points.ts implements them with fallbacks);
+ * every hook may be null — generation then runs prompt-only.
  */
 
 export interface GuardOutcome {
@@ -102,16 +101,28 @@ export interface GenerationInput {
   readonly history: readonly ChatMessage[];
   readonly decisionHooks: DecisionHooks | null;
   readonly expressionChecker: ExpressionChecker | null;
+  /** Sandbox runner for the python envelope kind; null disables it. */
+  readonly pythonSandbox: PythonSandboxPort | null;
   readonly signal: AbortSignal | null;
   /** Per-request timeout; null uses GENERATION_LIMITS.requestTimeoutMs. */
   readonly timeoutMs: number | null;
   readonly onEvent: (event: GenerationEvent) => void;
 }
 
+/** Python escape-hatch facts for the chat turn card; null if unused. */
+export interface PythonTurnInfo {
+  readonly code: string;
+  readonly status: "ok" | "error" | "unavailable";
+  /** Formatted structured error; null on success. */
+  readonly message: string | null;
+  readonly durationMs: number | null;
+}
+
 export interface GenerationResult {
   readonly kind: EnvelopeKind | "error" | "cancelled";
-  /** New/patched scene for scene+patch kinds; null otherwise. */
+  /** New/patched/compiled scene for scene+patch+python; null otherwise. */
   readonly scene: Scene | null;
+  readonly python: PythonTurnInfo | null;
   /** explain/clarify text, patch note, or error/cancel message. */
   readonly text: string | null;
   readonly ops: readonly PatchOp[] | null;
@@ -129,5 +140,11 @@ export type GenerationEvent =
   | { readonly type: "partial-scene"; readonly scene: Scene; readonly attempt: number }
   | { readonly type: "decision"; readonly entry: DecisionLogEntry }
   | { readonly type: "usage"; readonly usage: TokenUsage; readonly attempt: number }
+  | {
+      readonly type: "python";
+      readonly status: "running" | "ok" | "error";
+      readonly message: string | null;
+      readonly attempt: number;
+    }
   | { readonly type: "done"; readonly result: GenerationResult }
   | { readonly type: "error"; readonly code: string; readonly message: string };

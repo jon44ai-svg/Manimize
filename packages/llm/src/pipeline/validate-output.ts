@@ -62,6 +62,30 @@ function textEnvelope(kind: "explain" | "clarify", raw: Record<string, unknown>)
   return { ok: true, envelope };
 }
 
+function pythonEnvelope(raw: Record<string, unknown>): ValidateResult {
+  const code = raw["code"];
+  if (typeof code !== "string" || code.trim() === "") {
+    return rejected([issue("envelope", "code", "python envelope needs non-empty code")]);
+  }
+  if (code.length > PIPELINE_CONFIG.maxPythonCodeChars) {
+    return rejected([
+      issue(
+        "cap",
+        "code",
+        `code length ${code.length} over cap ${PIPELINE_CONFIG.maxPythonCodeChars}`,
+      ),
+    ]);
+  }
+  const note = raw["note"];
+  if (note !== undefined && typeof note !== "string") {
+    return rejected([issue("envelope", "note", "note must be a string when present")]);
+  }
+  return {
+    ok: true,
+    envelope: { kind: "python", code, note: typeof note === "string" ? note : null },
+  };
+}
+
 function patchEnvelope(raw: Record<string, unknown>, options: ValidateOptions): ValidateResult {
   if (options.currentScene === null) {
     return rejected([
@@ -111,12 +135,13 @@ export function validateEnvelope(input: unknown, options: ValidateOptions): Vali
     return { ok: true, envelope: { kind: "scene", scene: checked.scene } };
   }
   if (kind === "patch") return patchEnvelope(input, options);
+  if (kind === "python") return pythonEnvelope(input);
   if (kind === "explain" || kind === "clarify") return textEnvelope(kind, input);
   return rejected([
     issue(
       "envelope",
       "kind",
-      `kind must be "scene", "patch", "explain" or "clarify", got ${JSON.stringify(kind)}`,
+      `kind must be "scene", "patch", "explain", "clarify" or "python", got ${JSON.stringify(kind)}`,
     ),
   ]);
 }

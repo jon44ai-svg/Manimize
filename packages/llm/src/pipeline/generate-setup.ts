@@ -39,7 +39,10 @@ export async function prepareGeneration(
   const templateHint =
     hint !== null && hint.templateId !== null ? hint.templateId : input.templateHint;
   const baseMessages: ChatMessage[] = [
-    { role: "system", content: buildSystemPrompt(input.templateCatalog) },
+    {
+      role: "system",
+      content: buildSystemPrompt(input.templateCatalog, input.pythonSandbox !== null),
+    },
     ...input.history.slice(-GENERATION_LIMITS.maxHistoryMessages),
     {
       role: "user",
