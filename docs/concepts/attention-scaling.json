@@ -1,0 +1,182 @@
+[
+  {
+    "id": "concept-attention-scaled-dot-product-attention",
+    "paper": "paper-attention",
+    "arxiv": "1706.03762",
+    "concept": "Scaled dot-product attention",
+    "explanation": "Dividing query-key logits by sqrt(d_k) keeps softmax gradients alive as dimension grows.",
+    "citation": "§3.2.1, p. 4",
+    "vizDesign": "Two softmax bar rows (unscaled vs scaled) as log2 d_k slider grows; highlight cycles keys. Unscaled saturates one-hot, scaled stays stable."
+  },
+  {
+    "id": "concept-attention-multi-head-attention-subspaces",
+    "paper": "paper-attention",
+    "arxiv": "1706.03762",
+    "concept": "Multi-head attention subspaces",
+    "explanation": "h parallel heads attend in different learned subspaces; each head uses d_k = d_model/h.",
+    "citation": "§3.2.2, pp. 4-5",
+    "vizDesign": "Heatmap grid with one row per head (h slider 1-16), each row a different attention pattern over 8 tokens; cycling row highlight; d_k=512/h readout."
+  },
+  {
+    "id": "concept-attention-causal-masking-in-the-decoder",
+    "paper": "paper-attention",
+    "arxiv": "1706.03762",
+    "concept": "Causal masking in the decoder",
+    "explanation": "Future positions are set to -infinity before softmax, so position i sees only outputs < i.",
+    "citation": "§3.2.3, p. 5",
+    "vizDesign": "8x8 attention heatmap with red masked future triangle; query-position slider outlines the active row, scan column animates."
+  },
+  {
+    "id": "concept-attention-encoder-decoder-cross-attention",
+    "paper": "paper-attention",
+    "arxiv": "1706.03762",
+    "concept": "Encoder-decoder cross-attention",
+    "explanation": "Decoder queries attend over encoder memory keys/values: every output position reads all inputs.",
+    "citation": "§3.2.3, p. 5",
+    "vizDesign": "Encoder token boxes on top, decoder query box below; weighted flow lines (width/opacity = alpha) plus weight bars; decoder-step slider moves the query."
+  },
+  {
+    "id": "concept-attention-residual-connections-and-layer-norm",
+    "paper": "paper-attention",
+    "arxiv": "1706.03762",
+    "concept": "Residual connections and layer norm",
+    "explanation": "Each sub-layer outputs LayerNorm(x + Sublayer(x)); all streams keep dimension d_model = 512.",
+    "citation": "§3.1, p. 3",
+    "vizDesign": "Three signed bar rows x, x+F(x), LayerNorm(...) with sublayer-gain slider; N=6 layer stack highlights in sequence."
+  },
+  {
+    "id": "concept-attention-position-wise-feed-forward-network",
+    "paper": "paper-attention",
+    "arxiv": "1706.03762",
+    "concept": "Position-wise feed-forward network",
+    "explanation": "The same two-layer ReLU network (512 -> 2048 -> 512) is applied to each position separately.",
+    "citation": "§3.3, p. 5",
+    "vizDesign": "Token row plus input/hidden(ReLU)/output bar rows (512-2048-512); position slider changes activations, highlight cycles positions showing shared weights."
+  },
+  {
+    "id": "concept-attention-sinusoidal-positional-encoding",
+    "paper": "paper-attention",
+    "arxiv": "1706.03762",
+    "concept": "Sinusoidal positional encoding",
+    "explanation": "Sine/cosine encodings across geometric wavelengths inject order without recurrence or convolution.",
+    "citation": "§3.5, p. 6",
+    "vizDesign": "Sinusoid curves at three frequencies over position, marker at slider position, sweep line, and PE vector bars for that position."
+  },
+  {
+    "id": "concept-attention-tied-embeddings-and-output-softmax",
+    "paper": "paper-attention",
+    "arxiv": "1706.03762",
+    "concept": "Tied embeddings and output softmax",
+    "explanation": "One weight matrix serves input embedding and pre-softmax projection; embeddings scale by sqrt(d_model).",
+    "citation": "§3.4, p. 5",
+    "vizDesign": "Shared-matrix boxes (embedding W / output W^T) joined by a tie line; embedding bars before/after sqrt(d_model) scaling, d_model slider, token cycles."
+  },
+  {
+    "id": "concept-attention-constant-path-length-self-attention",
+    "paper": "paper-attention",
+    "arxiv": "1706.03762",
+    "concept": "Constant path length self-attention",
+    "explanation": "Self-attention connects any two positions in O(1) steps; recurrence needs O(n), convolution O(log_k n).",
+    "citation": "§4, Table 1, p. 6",
+    "vizDesign": "Log-log path-length curves: self-attention flat O(1), convolution O(log_k n), recurrent O(n); sequence-length slider marker."
+  },
+  {
+    "id": "concept-attention-warmup-then-inverse-square-root-schedule",
+    "paper": "paper-attention",
+    "arxiv": "1706.03762",
+    "concept": "Warmup then inverse-square-root schedule",
+    "explanation": "Adam learning rate rises linearly for warmup_steps, then decays as 1/sqrt(step).",
+    "citation": "§5.3, p. 7",
+    "vizDesign": "Learning-rate curve vs log step: linear warmup to peak at warmup_steps slider, then inverse-square-root decay; sweep dot traces training."
+  },
+  {
+    "id": "concept-scaling-power-law-in-model-size",
+    "paper": "paper-scaling",
+    "arxiv": "2001.08361",
+    "concept": "Power law in model size",
+    "explanation": "Loss falls as a smooth power law in non-embedding parameters N; doubling N multiplies loss by about 0.95.",
+    "citation": "§1.2, Eq. (1.1), p. 4",
+    "vizDesign": "Log-log L(N) straight line with N slider marker, sweep dot, and shape-variant dots collapsing onto the line; doubling readout x0.95."
+  },
+  {
+    "id": "concept-scaling-power-law-in-dataset-size",
+    "paper": "paper-scaling",
+    "arxiv": "2001.08361",
+    "concept": "Power law in dataset size",
+    "explanation": "With early stopping, loss falls as a power law in dataset tokens D when the model is large enough.",
+    "citation": "§1.2, Eq. (1.2), p. 4; §3.3, p. 9",
+    "vizDesign": "Log-log L(D) curve with dataset-subset dots (early stopping) highlighted in sequence; D slider marker."
+  },
+  {
+    "id": "concept-scaling-power-law-in-compute-budget",
+    "paper": "paper-scaling",
+    "arxiv": "2001.08361",
+    "concept": "Power law in compute budget",
+    "explanation": "Optimally allocated compute Cmin buys loss as a power law; most training runs sit above the frontier.",
+    "citation": "§1.2, Eq. (1.3), p. 4",
+    "vizDesign": "Compute-efficient frontier L(Cmin) curve with suboptimal runs as red dots above it; Cmin slider marker."
+  },
+  {
+    "id": "concept-scaling-joint-loss-and-overfitting",
+    "paper": "paper-scaling",
+    "arxiv": "2001.08361",
+    "concept": "Joint loss and overfitting",
+    "explanation": "L(N, D) plateaus when either factor is held fixed; scaling N by 8x needs only about 5x more data.",
+    "citation": "§1.2, Eq. (1.5), p. 5; §4, pp. 10-11",
+    "vizDesign": "Family of L(N,D) curves for D/10, D, 10D (D slider) plateauing from overfitting/data bottleneck; sweep dot on middle curve."
+  },
+  {
+    "id": "concept-scaling-shape-independence-at-fixed-size",
+    "paper": "paper-scaling",
+    "arxiv": "2001.08361",
+    "concept": "Shape independence at fixed size",
+    "explanation": "At fixed non-embedding parameter count, depth/width/heads change loss by only a few percent.",
+    "citation": "§3.1, Fig. 5, p. 8",
+    "vizDesign": "Near-flat loss vs depth/width curve at fixed N plus a morphing layer stack (taller/narrower, same parameter area)."
+  },
+  {
+    "id": "concept-scaling-larger-models-are-more-sample-efficient",
+    "paper": "paper-scaling",
+    "arxiv": "2001.08361",
+    "concept": "Larger models are more sample efficient",
+    "explanation": "Bigger models reach a target loss with far fewer tokens and optimization steps than small ones.",
+    "citation": "§1.1, Fig. 2, pp. 3-4",
+    "vizDesign": "Training curves for N/10, N, 10N vs tokens with dashed target loss; crossing dots show larger models need fewer tokens; reveal animation."
+  },
+  {
+    "id": "concept-scaling-critical-batch-size",
+    "paper": "paper-scaling",
+    "arxiv": "2001.08361",
+    "concept": "Critical batch size",
+    "explanation": "The ideal batch size depends only on the loss: Bcrit roughly doubles for every 13% drop in loss.",
+    "citation": "§5.1, Eq. (1.4), pp. 5, 12",
+    "vizDesign": "Log Bcrit vs loss curve (slope -4.8) with target-loss slider marker and readout; notes on parallelism vs compute waste."
+  },
+  {
+    "id": "concept-scaling-universal-learning-curves",
+    "paper": "paper-scaling",
+    "arxiv": "2001.08361",
+    "concept": "Universal learning curves",
+    "explanation": "Training curves follow a predictable power law in steps, so early loss extrapolates to much longer training.",
+    "citation": "§5, Eq. (1.6)/(5.6), pp. 5, 13",
+    "vizDesign": "Learning curves for three model sizes: solid observed segment revealing over time, dashed power-law extrapolation; Smin slider marker."
+  },
+  {
+    "id": "concept-scaling-optimal-compute-allocation",
+    "paper": "paper-scaling",
+    "arxiv": "2001.08361",
+    "concept": "Optimal compute allocation",
+    "explanation": "Spend extra compute mostly on a larger model, stop far short of convergence: N grows as C^0.73, steps as C^0.03.",
+    "citation": "§6, Eqs. (1.7)-(1.8)/(6.1)-(6.2), pp. 5, 14-15",
+    "vizDesign": "Growth bars for N/B/S/D under compute growth slider (exponents 0.73/0.24/0.03/0.27) with stop-short-of-convergence banner."
+  },
+  {
+    "id": "concept-scaling-transfer-with-a-constant-offset",
+    "paper": "paper-scaling",
+    "arxiv": "2001.08361",
+    "concept": "Transfer with a constant offset",
+    "explanation": "Loss on other distributions improves in parallel with training loss, paying a roughly constant penalty.",
+    "citation": "§3.2.2, Fig. 8, pp. 9-10",
+    "vizDesign": "Parallel loss-vs-N curves for training/near/far distributions with constant vertical gap framed at slider N."
+  }
+]
