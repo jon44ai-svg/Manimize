@@ -17,7 +17,7 @@
     "beforeBuildCommand": "bun run --cwd ../.. build:web",
     "beforeDevCommand": "bun run --cwd ../.. dev",
     "devUrl": "http://localhost:5173",
-    "frontendDist": "../../web/dist"
+    "frontendDist": "../../../dist"
   },
   "bundle": {
     "active": true,
