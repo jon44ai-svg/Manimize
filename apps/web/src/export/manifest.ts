@@ -5,7 +5,7 @@ import type { ResolvedExportPlan } from "./validate";
 const MAX_SLUG_LENGTH = 60;
 
 /** Filesystem-safe slug from a scene title; never empty. */
-export function slugifyTitle(title: string): string {
+function slugifyTitle(title: string): string {
   const slug = title
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
