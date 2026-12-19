@@ -68,6 +68,14 @@
         "zod": "4.6.7",
       },
     },
+    "packages/manim-shim": {
+      "name": "@manimize/manim-shim",
+      "version": "0.1.0",
+      "dependencies": {
+        "@manimize/ir": "workspace:*",
+        "zod": "4.6.7",
+      },
+    },
     "packages/renderer": {
       "name": "@manimize/renderer",
       "version": "0.1.0",
@@ -182,6 +190,8 @@
     "@manimize/ir": ["@manimize/ir@workspace:packages/ir"],
 
     "@manimize/llm": ["@manimize/llm@workspace:packages/llm"],
+
+    "@manimize/manim-shim": ["@manimize/manim-shim@workspace:packages/manim-shim"],
 
     "@manimize/renderer": ["@manimize/renderer@workspace:packages/renderer"],
 

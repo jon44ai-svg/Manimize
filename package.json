@@ -10,7 +10,7 @@
   "scripts": {
     "bench": "bun run build:packages && bun scripts/bench.ts",
     "build": "bun run build:packages && bun run --filter @manimize/web build",
-    "build:packages": "bun run --filter @manimize/ir build && bun run --filter @manimize/renderer build && bun run --filter @manimize/templates build && bun run --filter @manimize/llm build",
+    "build:packages": "bun run --filter @manimize/ir build && bun run --filter @manimize/renderer build && bun run --filter @manimize/templates build && bun run --filter @manimize/manim-shim build && bun run --filter @manimize/llm build",
     "build:web": "bun run --filter @manimize/web build",
     "check": "bun run build:packages && bun run lint && bun run format:check && bun run typecheck",
     "dev": "bun run --filter @manimize/web dev",
@@ -23,7 +23,7 @@
     "tauri": "bun run --filter @manimize/desktop tauri",
     "test": "bun run build:packages && vitest run",
     "test:e2e": "playwright test",
-    "typecheck": "bun run --filter @manimize/ir typecheck && bun run --filter @manimize/renderer typecheck && bun run --filter @manimize/templates typecheck && bun run --filter @manimize/llm typecheck && bun run --filter @manimize/web typecheck && tsc -p tsconfig.json --noEmit",
+    "typecheck": "bun run --filter @manimize/ir typecheck && bun run --filter @manimize/renderer typecheck && bun run --filter @manimize/templates typecheck && bun run --filter @manimize/manim-shim typecheck && bun run --filter @manimize/llm typecheck && bun run --filter @manimize/web typecheck && tsc -p tsconfig.json --noEmit",
     "mock": "bun scripts/mock-llm.ts",
     "eval": "bun scripts/eval.ts",
     "eval:mock": "bun scripts/eval.ts --mock",
