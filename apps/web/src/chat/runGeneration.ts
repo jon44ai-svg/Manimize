@@ -22,6 +22,11 @@ import type { ChatMessageView, GenerationEventView, GenerationOutcomeView } from
  * decision model is disabled/unconfigured) + safe expression checker.
  */
 
+/** Shared across turns so the client's learned structured-output mode
+ * (degradation ladder, docs/PROVIDERS.md) survives between prompts.
+ * Holds no keys — those travel per request. */
+const sharedLlmClient = createLlmClient();
+
 export interface GenerationRequest {
   readonly provider: ProviderConfig;
   readonly apiKey: string | null;
@@ -63,7 +68,7 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
     duration: template.duration,
   }));
   const result = await generateScene({
-    llm: createLlmClient(),
+    llm: sharedLlmClient,
     provider: request.provider,
     apiKey: request.apiKey,
     fetchFn: platformFetch,

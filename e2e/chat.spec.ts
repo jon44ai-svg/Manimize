@@ -84,3 +84,19 @@ test("cancel stops a slow generation", async ({ page }) => {
   await page.getByTestId("chat-input").fill("Plot a sine wave");
   await expect(page.getByTestId("chat-send")).toBeEnabled({ timeout: 20_000 });
 });
+
+test("generic provider 400 degrades structured mode and still generates", async ({ page }) => {
+  // Jo 2026-12-19: OpenRouter + google/gemini-helium returned a generic
+  // HTTP 400 "Provider returned error" and the turn died. The mock model
+  // mock-reject-structured reproduces that shape (detail only in
+  // error.metadata); the client must walk json-schema -> json-object ->
+  // prompt-only and land the scene with no error shown.
+  await openChat(page, mock.port);
+  await reveal(page, "settings-open", /settings/i);
+  await page.getByTestId("settings-open").click();
+  await page.getByTestId("model-input").fill("mock-reject-structured");
+
+  await sendPrompt(page, "Show a pendulum with a length slider");
+  await expectScene(page, /pendulum/i);
+  await expect(page.getByTestId("chat-messages")).not.toContainText(/HTTP 400/);
+});
