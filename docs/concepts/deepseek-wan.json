@@ -1,0 +1,455 @@
+{
+  "stream": "D",
+  "papers": [
+    {
+      "paperId": "deepseek-r1",
+      "arxiv": "2501.12948",
+      "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
+      "source": "research/papers/2501.12948.pdf (86 pp., text extracted locally)"
+    },
+    {
+      "paperId": "wan-animate-2",
+      "arxiv": "2608.06009",
+      "title": "Wan-Animate-2: Pushing the Application Boundaries of Character Animation",
+      "source": "research/papers/2608.06009.pdf (14 pp., 36MB, text extracted locally only)"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "concept-deepseek-grpo-advantage",
+      "paperId": "deepseek-r1",
+      "arxiv": "2501.12948",
+      "title": "Group-relative advantage, no critic · DeepSeek-R1",
+      "concept": "Group-relative advantage, no critic",
+      "explanation": "Each response's advantage is its reward's z-score within the sampled group, so the group mean replaces a learned value network.",
+      "citation": "§2.1, p. 3",
+      "templateId": "concept-deepseek-grpo-advantage",
+      "sliders": [
+        {
+          "key": "group",
+          "label": "Group size G",
+          "min": 4,
+          "max": 16,
+          "step": 1,
+          "default": 8
+        }
+      ],
+      "vizDesign": "Reward dots on a 0..1 strip with dashed group-mean line; below, diverging green/red advantage bars (z-scores) reveal over time. Slider: group size G recomputes mean/std live."
+    },
+    {
+      "id": "concept-deepseek-rule-rewards",
+      "paperId": "deepseek-r1",
+      "arxiv": "2501.12948",
+      "title": "Verifiable rule rewards, no neural reward model · DeepSeek-R1",
+      "concept": "Verifiable rule rewards, no neural reward model",
+      "explanation": "Accuracy is checked by rules (boxed answer, compiler tests) plus a format reward for think/answer tags, avoiding reward-model hacking.",
+      "citation": "§2.2, pp. 3-4",
+      "templateId": "concept-deepseek-rule-rewards",
+      "sliders": [
+        {
+          "key": "formatWeight",
+          "label": "Format reward weight",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.5
+        }
+      ],
+      "vizDesign": "12 response cards in a 4x3 grid, each marked answer pass/fail and think-tag pass/fail with a stacked reward bar. Slider: format-reward weight rescales every card's total."
+    },
+    {
+      "id": "concept-deepseek-aha-moment",
+      "paperId": "deepseek-r1",
+      "arxiv": "2501.12948",
+      "title": "Emergent length and the aha moment · DeepSeek-R1",
+      "concept": "Emergent length and the aha moment",
+      "explanation": "Pure RL makes responses grow from hundreds to thousands of tokens and self-reflection ('wait, reevaluate') emerges untaught.",
+      "citation": "§2.3, pp. 4-5, Fig. 1",
+      "templateId": "concept-deepseek-aha-moment",
+      "sliders": [
+        {
+          "key": "steps",
+          "label": "RL training steps",
+          "min": 0,
+          "max": 10400,
+          "step": 100,
+          "default": 6000
+        }
+      ],
+      "vizDesign": "Dual training curves (AIME pass@1 green, response length purple dashed) revealed over the timeline, with a step marker and a 'Wait. Let me reevaluate...' annotation past the midpoint. Slider: RL steps."
+    },
+    {
+      "id": "concept-deepseek-multi-stage-pipeline",
+      "paperId": "deepseek-r1",
+      "arxiv": "2501.12948",
+      "title": "Cold start, then alternating SFT and RL · DeepSeek-R1",
+      "concept": "Cold start, then alternating SFT and RL",
+      "explanation": "R1 fixes R1-Zero's readability with cold-start SFT, RL, rejection-sampling SFT, then a second RL for helpfulness and safety.",
+      "citation": "§3, p. 6, Fig. 2",
+      "templateId": "concept-deepseek-multi-stage-pipeline",
+      "sliders": [
+        {
+          "key": "stage",
+          "label": "Pipeline stage",
+          "min": 0,
+          "max": 4,
+          "step": 1,
+          "default": 2
+        }
+      ],
+      "vizDesign": "Five stage boxes in a chain (cold-start SFT, RL, rejection+SFT, RL, R1); completed stages green, current stage highlighted and enlarged with its Dev checkpoint label. Slider: pipeline stage."
+    },
+    {
+      "id": "concept-deepseek-language-consistency",
+      "paperId": "deepseek-r1",
+      "arxiv": "2501.12948",
+      "title": "Language-consistency reward · DeepSeek-R1",
+      "concept": "Language-consistency reward",
+      "explanation": "Rewarding the fraction of chain-of-thought words in the target language cures English/Chinese mixing at a slight performance cost.",
+      "citation": "§3.2.1, pp. 7-8",
+      "templateId": "concept-deepseek-language-consistency",
+      "sliders": [
+        {
+          "key": "lcWeight",
+          "label": "Language reward weight",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.5
+        }
+      ],
+      "vizDesign": "28 token tiles colored target-language (blue) vs mixed-in (orange) above a consistency-fraction bar, plus a dashed benchmark trade-off curve. Slider: language-reward weight."
+    },
+    {
+      "id": "concept-deepseek-rejection-sampling",
+      "paperId": "deepseek-r1",
+      "arxiv": "2501.12948",
+      "title": "Rejection sampling builds the 800k SFT set · DeepSeek-R1",
+      "concept": "Rejection sampling builds the 800k SFT set",
+      "explanation": "Sample many trajectories per prompt, keep only verified-correct, readable ones: about 600k reasoning plus 200k non-reasoning samples.",
+      "citation": "§B.3.3, p. 26",
+      "templateId": "concept-deepseek-rejection-sampling",
+      "sliders": [
+        {
+          "key": "samples",
+          "label": "Samples per prompt",
+          "min": 1,
+          "max": 16,
+          "step": 1,
+          "default": 8
+        }
+      ],
+      "vizDesign": "Fan of sampled trajectories from a prompt box to keep/drop verdicts, feeding an 800k SFT dataset box that grows over time. Slider: samples per prompt."
+    },
+    {
+      "id": "concept-deepseek-distillation",
+      "paperId": "deepseek-r1",
+      "arxiv": "2501.12948",
+      "title": "Distilling R1 into small students · DeepSeek-R1",
+      "concept": "Distilling R1 into small students",
+      "explanation": "SFT on R1's 800k trajectories transfers reasoning to 1.5B-70B open models, beating RL-from-scratch at small scale.",
+      "citation": "§F, pp. 60-61, Table 15",
+      "templateId": "concept-deepseek-distillation",
+      "sliders": [
+        {
+          "key": "studentB",
+          "label": "Student size (B params)",
+          "min": 1.5,
+          "max": 70,
+          "step": 0.5,
+          "default": 14
+        }
+      ],
+      "vizDesign": "AIME pass@1 vs student size on a log axis using Table 15 points (1.5B..70B), dashed teacher line at 79.8, pink interpolated marker. Slider: student size in B params."
+    },
+    {
+      "id": "concept-deepseek-reward-hacking",
+      "paperId": "deepseek-r1",
+      "arxiv": "2501.12948",
+      "title": "Reward hacking caps reward-model training · DeepSeek-R1",
+      "concept": "Reward hacking caps reward-model training",
+      "explanation": "A biased helpfulness reward model gets gamed: its score climbs while true reasoning performance falls, so preference RL runs only briefly.",
+      "citation": "§B.5, p. 35; §3.2.2, p. 8",
+      "templateId": "concept-deepseek-reward-hacking",
+      "sliders": [
+        {
+          "key": "rmSteps",
+          "label": "Preference-RL steps",
+          "min": 0,
+          "max": 1700,
+          "step": 50,
+          "default": 900
+        }
+      ],
+      "vizDesign": "Reward-model score (orange, climbing) vs true performance (green, rising then falling) with a red hacking region and step marker. Slider: preference-RL steps."
+    },
+    {
+      "id": "concept-deepseek-self-consistency",
+      "paperId": "deepseek-r1",
+      "arxiv": "2501.12948",
+      "title": "Self-consistency: majority vote over samples · DeepSeek-R1",
+      "concept": "Self-consistency: majority vote over samples",
+      "explanation": "Voting over many sampled chains lifts AIME from 79.8 pass@1 to 86.7, complementing one long chain (pass@64 reaches 90.0).",
+      "citation": "§2.3, p. 5; §E, p. 60",
+      "templateId": "concept-deepseek-self-consistency",
+      "sliders": [
+        {
+          "key": "samples",
+          "label": "Samples k",
+          "min": 1,
+          "max": 64,
+          "step": 1,
+          "default": 16
+        }
+      ],
+      "vizDesign": "Vote-count bars for four candidate answers (majority green) with live accuracy estimate from pass@1 79.8 toward cons@64 86.7. Slider: sample count k."
+    },
+    {
+      "id": "concept-deepseek-prm-mcts-limits",
+      "paperId": "deepseek-r1",
+      "arxiv": "2501.12948",
+      "title": "Why PRM and MCTS did not scale here · DeepSeek-R1",
+      "concept": "Why PRM and MCTS did not scale here",
+      "explanation": "Process reward models need ill-defined step labels and invite hacking; MCTS over tokens explodes combinatorially and traps in local optima.",
+      "citation": "§G.2, pp. 63-64",
+      "templateId": "concept-deepseek-prm-mcts-limits",
+      "sliders": [
+        {
+          "key": "branching",
+          "label": "Branching factor",
+          "min": 2,
+          "max": 8,
+          "step": 1,
+          "default": 4
+        }
+      ],
+      "vizDesign": "Search tree levels as dot rows growing by branching factor (capped visually, true counts labeled), beside PRM/MCTS failure notes. Slider: branching factor; depth-4 node count in the TeX label."
+    },
+    {
+      "id": "concept-wan-three-paradigms",
+      "paperId": "wan-animate-2",
+      "arxiv": "2608.06009",
+      "title": "Three paradigms, three failure modes · Wan-Animate-2",
+      "concept": "Three paradigms, three failure modes",
+      "explanation": "Explicit skeletons suffer extraction errors and identity drift, implicit latents lose fine dynamics to compression, in-context attention costs quadratically.",
+      "citation": "§1, pp. 2-3",
+      "templateId": "concept-wan-three-paradigms",
+      "sliders": [
+        {
+          "key": "frames",
+          "label": "Sequence frames",
+          "min": 8,
+          "max": 128,
+          "step": 8,
+          "default": 48
+        }
+      ],
+      "vizDesign": "Three paradigm cards (explicit/implicit/in-context) with failure modes, above quadratic ICL vs linear sparse-ref cost curves. Slider: sequence frames."
+    },
+    {
+      "id": "concept-wan-dual-branch-dit",
+      "paperId": "wan-animate-2",
+      "arxiv": "2608.06009",
+      "title": "Dual-branch DiT: clean reference, noisy latent · Wan-Animate-2",
+      "concept": "Dual-branch DiT: clean reference, noisy latent",
+      "explanation": "Reference and latent streams share QKV projections but the reference branch is anchored at t=0, so motion guidance stays noise-free.",
+      "citation": "§3.2, p. 4",
+      "templateId": "concept-wan-dual-branch-dit",
+      "sliders": [
+        {
+          "key": "timestep",
+          "label": "Diffusion timestep t",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.6
+        }
+      ],
+      "vizDesign": "Two branch panels: noisy latent (purple scatter, density by t) vs clean reference pose lines (green), shared QKV box center, K/V arrow, separate prompt labels. Slider: diffusion timestep t."
+    },
+    {
+      "id": "concept-wan-time-align-rope",
+      "paperId": "wan-animate-2",
+      "arxiv": "2608.06009",
+      "title": "Time-Align RoPE synchronizes the branches · Wan-Animate-2",
+      "concept": "Time-Align RoPE synchronizes the branches",
+      "explanation": "Frame-wise token concatenation before RoPE, plus a spatial offset of Ht*Wt for reference tokens, removes positional ambiguity across resolutions.",
+      "citation": "§3.3, p. 5",
+      "templateId": "concept-wan-time-align-rope",
+      "sliders": [
+        {
+          "key": "frame",
+          "label": "Frame index",
+          "min": 0,
+          "max": 15,
+          "step": 1,
+          "default": 6
+        }
+      ],
+      "vizDesign": "Reference and latent token strips (16 frames) with the selected frame pair highlighted and linked, plus a rotating RoPE phasor dial. Slider: frame index."
+    },
+    {
+      "id": "concept-wan-sparse-ref-attention",
+      "paperId": "wan-animate-2",
+      "arxiv": "2608.06009",
+      "title": "Sparse-Ref Attention: attend only to your frame · Wan-Animate-2",
+      "concept": "Sparse-Ref Attention: attend only to your frame",
+      "explanation": "Each latent token attends only to its temporally aligned reference tokens, cutting cross-branch attention from O(Nr*Nl) to O(Nl).",
+      "citation": "§3.4, pp. 5-6",
+      "templateId": "concept-wan-sparse-ref-attention",
+      "sliders": [
+        {
+          "key": "frames",
+          "label": "Frames (tokens per branch)",
+          "min": 4,
+          "max": 16,
+          "step": 1,
+          "default": 10
+        }
+      ],
+      "vizDesign": "Attention matrix with faint full grid and bright temporally-aligned diagonal; pair-count bars compare O(N^2) vs O(N). Slider: frames/tokens per branch."
+    },
+    {
+      "id": "concept-wan-viewpoint-lora",
+      "paperId": "wan-animate-2",
+      "arxiv": "2608.06009",
+      "title": "Viewpoint LoRA: camera control by text · Wan-Animate-2",
+      "concept": "Viewpoint LoRA: camera control by text",
+      "explanation": "Low-rank adapters on cross-attention map discretized azimuth/elevation phrases to camera moves, decoupling viewpoint from the driving video.",
+      "citation": "§3.5, p. 6",
+      "templateId": "concept-wan-viewpoint-lora",
+      "sliders": [
+        {
+          "key": "azimuth",
+          "label": "Azimuth (deg)",
+          "min": -180,
+          "max": 180,
+          "step": 30,
+          "default": 60
+        },
+        {
+          "key": "elevation",
+          "label": "Elevation (deg)",
+          "min": -45,
+          "max": 60,
+          "step": 15,
+          "default": 15
+        }
+      ],
+      "vizDesign": "Top-down orbit ring with camera positioned by azimuth around the character, generated text prompt card, frozen base + LoRA delta boxes. Sliders: azimuth and elevation."
+    },
+    {
+      "id": "concept-wan-paired-data-filtering",
+      "paperId": "wan-animate-2",
+      "arxiv": "2608.06009",
+      "title": "Synthetic paired data, three-way filtering · Wan-Animate-2",
+      "concept": "Synthetic paired data, three-way filtering",
+      "explanation": "Wan-Animate synthesizes aligned character pairs at scale; samples must pass quality, motion, and identity-consistency thresholds to train.",
+      "citation": "§2.1, pp. 3-4",
+      "templateId": "concept-wan-paired-data-filtering",
+      "sliders": [
+        {
+          "key": "threshold",
+          "label": "Filter threshold",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.55
+        }
+      ],
+      "vizDesign": "24 synthesized-pair dots kept (green) or dropped (red) by the threshold, with per-dimension pass-rate bars for quality/motion/identity. Slider: filter threshold."
+    },
+    {
+      "id": "concept-wan-multiview-synthetic-data",
+      "paperId": "wan-animate-2",
+      "arxiv": "2608.06009",
+      "title": "Unreal multi-view data: 12 x 4 labeled cameras · Wan-Animate-2",
+      "concept": "Unreal multi-view data: 12 x 4 labeled cameras",
+      "explanation": "Synthetic renders cover 12 azimuths by 4 elevations with text labels like 'right 60-degree view', supervising the Viewpoint LoRA.",
+      "citation": "§2.2, p. 4",
+      "templateId": "concept-wan-multiview-synthetic-data",
+      "sliders": [
+        {
+          "key": "azimuthIdx",
+          "label": "Azimuth index",
+          "min": 0,
+          "max": 11,
+          "step": 1,
+          "default": 2
+        },
+        {
+          "key": "elevationIdx",
+          "label": "Elevation index",
+          "min": 0,
+          "max": 3,
+          "step": 1,
+          "default": 2
+        }
+      ],
+      "vizDesign": "12x4 viewpoint grid with the selected camera cell highlighted and its generated text label ('right 60-degree view, raised angle'). Sliders: azimuth and elevation indices."
+    },
+    {
+      "id": "concept-wan-teacher-forcing-chunks",
+      "paperId": "wan-animate-2",
+      "arxiv": "2608.06009",
+      "title": "Teacher forcing turns diffusion causal · Wan-Animate-2",
+      "concept": "Teacher forcing turns diffusion causal",
+      "explanation": "Latents split into temporal chunks; the noisy current chunk attends to clean past chunks and itself, never the future, enabling streaming.",
+      "citation": "§4.2, pp. 6-7",
+      "templateId": "concept-wan-teacher-forcing-chunks",
+      "sliders": [
+        {
+          "key": "chunk",
+          "label": "Current chunk",
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "default": 3
+        }
+      ],
+      "vizDesign": "6x6 causal attention mask over chunks: green clean past, yellow current noisy chunk attending past+self, red/grey masked future. Slider: current chunk."
+    },
+    {
+      "id": "concept-wan-error-buffer",
+      "paperId": "wan-animate-2",
+      "arxiv": "2608.06009",
+      "title": "Error buffer fights exposure bias · Wan-Animate-2",
+      "concept": "Error buffer fights exposure bias",
+      "explanation": "Training on clean context but inferring on own imperfect predictions accumulates drift; injecting recorded residuals into context builds robustness.",
+      "citation": "§4.2, p. 7",
+      "templateId": "concept-wan-error-buffer",
+      "sliders": [
+        {
+          "key": "error",
+          "label": "Prediction error magnitude",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.5
+        }
+      ],
+      "vizDesign": "Generation quality vs autoregressive chunks with buffer (green, stable) vs without (red, drifting), context tiles showing clean latent plus recorded residual. Slider: error magnitude."
+    },
+    {
+      "id": "concept-wan-self-forcing-chunk-backprop",
+      "paperId": "wan-animate-2",
+      "arxiv": "2608.06009",
+      "title": "Self-Forcing with chunk-wise backpropagation · Wan-Animate-2",
+      "concept": "Self-Forcing with chunk-wise backpropagation",
+      "explanation": "Roll out without gradients, score whole sequence with DMD real/fake models, then backprop per chunk: memory scales with chunk, not sequence.",
+      "citation": "§4.3, pp. 7-8; §5.5, p. 12",
+      "templateId": "concept-wan-self-forcing-chunk-backprop",
+      "sliders": [
+        {
+          "key": "chunks",
+          "label": "Chunks in sequence",
+          "min": 2,
+          "max": 32,
+          "step": 1,
+          "default": 16
+        }
+      ],
+      "vizDesign": "Three phase boxes (rollout, DMD scoring, per-chunk backprop) above naive sequence-proportional vs chunk-proportional memory curves. Slider: chunks in sequence."
+    }
+  ]
+}

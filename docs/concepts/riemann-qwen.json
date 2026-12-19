@@ -1,0 +1,402 @@
+{
+  "stream": "E",
+  "generatedFrom": "packages/templates/src/concepts/{riemann,qwen4}.ts exports (riemannConcepts/qwenConcepts)",
+  "papers": [
+    {
+      "paperId": "riemann-grh",
+      "arxiv": "2611.38136",
+      "title": "On a complete written proof of the Generalized Riemann Hypothesis for Dirichlet L-Functions",
+      "authors": "Baiying Liu",
+      "status": "CLAIMED proof, 698 pp., following Sernau's arrangement of Alpoege's construction; NOT peer-reviewed. Scenes caption this and draw deep machinery as schematics of stated bounds/identities."
+    },
+    {
+      "paperId": "qwen4-35b-a3b",
+      "arxiv": "2612.17856",
+      "title": "Qwen4-35B-A3B on One H100: A Deployment-Centric Analysis of a Hybrid Linear/Sparse-Attention Mixture-of-Experts Model",
+      "authors": "Yadav, Kumar, Zhao",
+      "status": "Measurement study on one H100 NVL; numbers cited per concept, curves between measured endpoints are schematic interpolations."
+    }
+  ],
+  "concepts": [
+    {
+      "id": "concept-riemann-grh-statement",
+      "paperId": "riemann-grh",
+      "arxiv": "2611.38136",
+      "title": "GRH: all L(s,χ) zeros on Re(s)=½",
+      "concept": "Generalized Riemann hypothesis for Dirichlet L-functions",
+      "explanation": "For every modulus q and character χ, L(s,χ) has no zero with Re(s)>½ (pole at s=1 allowed), so every zero in the strip lies on Re(s)=½.",
+      "citation": "Theorem 1.1, §1 Introduction, p.11",
+      "vizDesign": "Critical strip with per-character zero columns lighting up on Re(s)=1/2; pole at s=1 marked. Slider: characters shown (1-6).",
+      "sliders": [
+        {
+          "key": "chars",
+          "label": "Characters shown",
+          "min": 1,
+          "max": 6,
+          "default": 4
+        }
+      ]
+    },
+    {
+      "id": "concept-riemann-prime-remainder-bound",
+      "paperId": "riemann-grh",
+      "arxiv": "2611.38136",
+      "title": "Prime remainder R(x) ≤ C·x^(−½+δ)",
+      "concept": "One-sided weighted prime-remainder estimate",
+      "explanation": "GRH is reduced to a one-sided bound on a Λ-weighted prime remainder over n≡1 mod q₀=18480q: R(x) must stay below C·x^(−½+δ), however far it dips below.",
+      "citation": "§1, p.11; remainder defined §2.1, p.13",
+      "vizDesign": "Log-x plot: schematic oscillating remainder under the red ceiling C*x^(-1/2+delta). Slider: delta. One-sidedness annotated.",
+      "sliders": [
+        {
+          "key": "delta",
+          "label": "Tolerance δ",
+          "min": 0,
+          "max": 0.4,
+          "default": 0.1
+        }
+      ]
+    },
+    {
+      "id": "concept-riemann-mellin-criterion",
+      "paperId": "riemann-grh",
+      "arxiv": "2611.38136",
+      "title": "Mellin criterion excludes a zero ρ",
+      "concept": "One-sided Mellin-transform zero criterion",
+      "explanation": "If twists are zero-free in β≤Re(s)≤1, |Im(s)|≤H₀ and R(x)≤x^(β−1), positivity of the Mellin transform of h(x)=x^(β−1)−R(x) forbids any untwisted zero with Re(ρ)>β.",
+      "citation": "Lemma 46.1, §46.1, pp.625–626; setup §2.1, pp.13–14",
+      "vizDesign": "Strip + red exclusion rectangle beta<=Re<=1, |Im|<=H0; hypothetical zero rho crossed out over t. Slider: beta.",
+      "sliders": [
+        {
+          "key": "beta",
+          "label": "β (rectangle edge)",
+          "min": 0.55,
+          "max": 0.95,
+          "default": 0.7
+        }
+      ]
+    },
+    {
+      "id": "concept-riemann-quadratic-twist",
+      "paperId": "riemann-grh",
+      "arxiv": "2611.38136",
+      "title": "Quadratic twist χ_d(n) = (n/d)",
+      "concept": "Twist selection by a prime d in a prescribed class",
+      "explanation": "A prime d≡q₀/2−1 (mod q₀) defines χ_d(n)=(n/d); the weight 1−χ_d(n)∈{0,1,2} kills residue squares, and d is chosen so all twists are zero-free in the rectangle.",
+      "citation": "§1, p.11; §2.1, p.13; twist choice §46.2, p.627",
+      "vizDesign": "48-cell grid of real Legendre symbols (n/d) computed live, colored by weight 1-chi in {0,1,2}. Slider: toy prime d.",
+      "sliders": [
+        {
+          "key": "dIdx",
+          "label": "Prime d (index)",
+          "min": 0,
+          "max": 4,
+          "default": 2
+        }
+      ]
+    },
+    {
+      "id": "concept-riemann-covolume-sandwich",
+      "paperId": "riemann-grh",
+      "arxiv": "2611.38136",
+      "title": "Covolume sandwich squeezes R",
+      "concept": "Upper vs lower Gram-determinant (covolume) comparison",
+      "explanation": "The same automorphic family gets an upper covolume bound Cov(y)≤n(A−mR+L) and a lower bound D(A−3L)≤…; squeezing them forces mR small, hence the prime-remainder bound.",
+      "citation": "§1 Parts III+V, p.12; estimate §45, p.624",
+      "vizDesign": "Upper bound descending vs lower bound ascending in chain length m; yellow squeeze segment where they meet. Slider: error scale L.",
+      "sliders": [
+        {
+          "key": "err",
+          "label": "Error scale L",
+          "min": 0.02,
+          "max": 0.5,
+          "default": 0.15
+        }
+      ]
+    },
+    {
+      "id": "concept-riemann-translated-span",
+      "paperId": "riemann-grh",
+      "arxiv": "2611.38136",
+      "title": "Translated span fills (1−4/b²) of V",
+      "concept": "Large span of translates from moment bounds",
+      "explanation": "Diagonal and mixed orbital moments let one choose translates whose span has dimension n≥(1−4/b²)D — nearly all of the projected target V of dimension D.",
+      "citation": "§1 Part II, p.12; selection §16.2, p.197",
+      "vizDesign": "96-cell toy space filling to fraction 1-4/b^2. Slider: b.",
+      "sliders": [
+        {
+          "key": "b",
+          "label": "Weight parameter b",
+          "min": 2,
+          "max": 12,
+          "default": 6
+        }
+      ]
+    },
+    {
+      "id": "concept-riemann-theta-seesaw",
+      "paperId": "riemann-grh",
+      "arxiv": "2611.38136",
+      "title": "Theta lifts and the measured seesaw",
+      "concept": "Consecutive theta lifts identified by a seesaw identity",
+      "explanation": "A chain of m theta lifts climbs unitary groups of growing rank; the measured seesaw (Siegel–Weil) identifies lifts of the translated images so norms can be compared.",
+      "citation": "§1 Part III, p.12; seesaw §17.3, p.206; ranks §2.2, p.14",
+      "vizDesign": "Rank ladder of theta lifts with arrows + settling seesaw beam (lift side vs period side). Slider: chain length m.",
+      "sliders": [
+        {
+          "key": "steps",
+          "label": "Chain length m",
+          "min": 2,
+          "max": 8,
+          "default": 5
+        }
+      ]
+    },
+    {
+      "id": "concept-riemann-orbital-moments",
+      "paperId": "riemann-grh",
+      "arxiv": "2611.38136",
+      "title": "Orbital moments: diagonal vs mixed",
+      "concept": "Diagonal/mixed moment bounds and Schur's test",
+      "explanation": "Orbital integrals bound the Gram matrix of translates: diagonal entries are large, off-diagonal correlations are controlled, and Schur's test turns row sums into an operator-norm bound.",
+      "citation": "§9, p.73 (diagonal §9.2, mixed §9.3); Schur §15, p.177",
+      "vizDesign": "12x12 Gram-matrix heatmap, bright diagonal; row-sum/Schur readout. Slider: off-diagonal correlation rho.",
+      "sliders": [
+        {
+          "key": "rho",
+          "label": "Off-diagonal correlation",
+          "min": 0,
+          "max": 0.9,
+          "default": 0.25
+        }
+      ]
+    },
+    {
+      "id": "concept-riemann-selmer-bounds",
+      "paperId": "riemann-grh",
+      "arxiv": "2611.38136",
+      "title": "Selmer lengths grow at most polynomially",
+      "concept": "Selmer/cocycle length bounds via Galois representations",
+      "explanation": "Hecke systems give Galois representations whose Selmer cocycle modules have lengths bounded polynomially in the twist — the arithmetic control that lets Part V pick one good twist.",
+      "citation": "§1 Part IV, p.12; §24, p.297; §25, p.310; crystalline §29.1, p.339",
+      "vizDesign": "Schematic Selmer-length bars under polynomial ceiling C(1+k)^a. Slider: exponent a.",
+      "sliders": [
+        {
+          "key": "exp",
+          "label": "Bound exponent",
+          "min": 0.5,
+          "max": 3,
+          "default": 1.5
+        }
+      ]
+    },
+    {
+      "id": "concept-riemann-product-formula",
+      "paperId": "riemann-grh",
+      "arxiv": "2611.38136",
+      "title": "Product formula: local heights cancel",
+      "concept": "Product formula over places balancing determinant factors",
+      "explanation": "Determinant factors are estimated place by place (finite, ramified, complex embeddings); the product formula — local log-heights summing to zero — glues them into the global lower bound.",
+      "citation": "§23, p.294; applied §1 Part V, p.12 and §45, p.624",
+      "vizDesign": "Local log-height bars (recentered to sum exactly 0) + cumulative-sum polyline returning to 0. Slider: places shown.",
+      "sliders": [
+        {
+          "key": "places",
+          "label": "Places shown",
+          "min": 4,
+          "max": 14,
+          "default": 9
+        }
+      ]
+    },
+    {
+      "id": "concept-qwen-host-ngram-table",
+      "paperId": "qwen4-35b-a3b",
+      "arxiv": "2612.17856",
+      "title": "20.5 GB n-gram table lives on the host",
+      "concept": "Host-offloaded n-gram embedding table",
+      "explanation": "Only 39.7 GB of the 60.2 GB FP8 checkpoint sits on the GPU; the 20.5 GB n-gram table (16 rows read per token) stays in pinned host memory at no measurable cost, leaving a 49.9 GiB KV/state pool.",
+      "citation": "Abstract; §2, p.2; §5.1 Table 1, p.6; ablation §5.5, p.9",
+      "vizDesign": "Stacked GPU-memory bar (weights/pool/rest) vs host table bar; 16 row-dots stream over PCIe. Slider: table fraction on GPU (pool 49.9->30.9 GiB).",
+      "sliders": [
+        {
+          "key": "onGpu",
+          "label": "Table fraction on GPU",
+          "min": 0,
+          "max": 1,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "concept-qwen-state-vs-kv-crossover",
+      "paperId": "qwen4-35b-a3b",
+      "arxiv": "2612.17856",
+      "title": "Fixed 60 MiB state vs 5.9 KiB/token KV",
+      "concept": "Two-part per-sequence memory and its crossover",
+      "explanation": "Each sequence pays a fixed 60 MiB FP32 Gated-DeltaNet state plus only ~5.9 KiB/token of QSA KV (NVFP4): short requests are state-bound, long ones KV-bound, crossing near 10K tokens.",
+      "citation": "§2, p.2; §5.1, p.6 (5.9 MiB/1K tokens NVFP4, 20.3 BF16)",
+      "vizDesign": "Log-scale per-sequence memory: flat 60 MiB state vs 5.9 KiB/token KV, crossover ~10.4K marked. Slider: context log2.",
+      "sliders": [
+        {
+          "key": "ctxLog",
+          "label": "Context (log2 tokens)",
+          "min": 8,
+          "max": 18,
+          "default": 14
+        }
+      ]
+    },
+    {
+      "id": "concept-qwen-qsa-indexer-selection",
+      "paperId": "qwen4-35b-a3b",
+      "arxiv": "2612.17856",
+      "title": "QSA indexer reads ≤2,048 tokens/query",
+      "concept": "Block-sparse attention selection by a lightweight indexer",
+      "explanation": "In the 10 QSA layers an MQA indexer scores 4-token blocks and selects up to 512 blocks (2,048 tokens) per query, so attention reads stay bounded however long the context grows.",
+      "citation": "§2, p.2; consequence §5.5, p.9 and §5.6, p.10",
+      "vizDesign": "Block grid with indexer-selected blocks lit (hash-ranked, capped at 2048 tokens) + selection rays. Slider: context log2.",
+      "sliders": [
+        {
+          "key": "ctxLog",
+          "label": "Context (log2 tokens)",
+          "min": 12,
+          "max": 20,
+          "default": 18
+        }
+      ]
+    },
+    {
+      "id": "concept-qwen-mtp-draft-depth",
+      "paperId": "qwen4-35b-a3b",
+      "arxiv": "2612.17856",
+      "title": "MTP depth: 2 drafts ≥ default 3",
+      "concept": "Speculative draft depth vs accepted length",
+      "explanation": "On vLLM/W-chat, two MTP draft tokens match or beat the recipe's three at every concurrency (356 vs 355 tok/s single-user; 4,103 vs 4,050 at c=64): the third draft buys nothing on this GPU.",
+      "citation": "§5.5 + Table 4, pp.9–10; Figure 2, p.10",
+      "vizDesign": "Grouped bars of measured W-chat throughput at c=1/c=64 for draft depth 0-3 (Table 4). Slider: depth highlight.",
+      "sliders": [
+        {
+          "key": "depth",
+          "label": "Draft tokens",
+          "min": 0,
+          "max": 3,
+          "default": 2
+        }
+      ]
+    },
+    {
+      "id": "concept-qwen-mtp-load-flip",
+      "paperId": "qwen4-35b-a3b",
+      "arxiv": "2612.17856",
+      "title": "MTP helps alone, can hurt saturated",
+      "concept": "Speculative decoding payoff flips with load and workload",
+      "explanation": "MTP raises single-user speed 15–88% on three engines, but at c=64 on fixed-length traffic it lowers vLLM throughput 15% (rejected drafts are wasted work) while still adding 23% on conversational traffic.",
+      "citation": "§5.4 + Table 3, pp.8–9",
+      "vizDesign": "MTP % effect vs log concurrency: fixed-length +22->-15% crossing zero, W-chat +52->+23%; endpoints measured, between schematic. Slider: concurrency.",
+      "sliders": [
+        {
+          "key": "concLog",
+          "label": "Concurrency (log2)",
+          "min": 0,
+          "max": 6,
+          "default": 3
+        }
+      ]
+    },
+    {
+      "id": "concept-qwen-kv-precision-capacity",
+      "paperId": "qwen4-35b-a3b",
+      "arxiv": "2612.17856",
+      "title": "KV precision buys capacity, not speed",
+      "concept": "NVFP4/FP8/BF16 KV cache: capacity vs throughput tradeoff",
+      "explanation": "Decode throughput barely moves with KV precision (only 10 QSA layers cache, ≤2,048 tokens read), but the same 49.9 GiB pool holds 3.01M tokens in NVFP4 vs 1.41M in BF16; NVFP4 prefill is 5–9% slower.",
+      "citation": "§5.5, p.9; pool sizes Table 2, p.7; prefill §5.6, p.10",
+      "vizDesign": "Pool-capacity bars 3.01/2.11/1.41M tokens for NVFP4/FP8/BF16 with KiB/token. Slider: precision.",
+      "sliders": [
+        {
+          "key": "prec",
+          "label": "Precision (0=NVFP4,1=FP8,2=BF16)",
+          "min": 0,
+          "max": 2,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "concept-qwen-prefix-caching",
+      "paperId": "qwen4-35b-a3b",
+      "arxiv": "2612.17856",
+      "title": "Prefix caching: 2.5× on shared prefixes",
+      "concept": "Hybrid prefix caching with recurrent-state checkpoints",
+      "explanation": "With an 8,192-token shared prefix, prefix caching lifts vLLM from 800 to 1,987 tok/s at c=64 (TTFT 1,265→370 ms) — the largest single-setting effect — and costs ≤1% when it cannot hit.",
+      "citation": "§5.5, p.9",
+      "vizDesign": "Request rows: shared-prefix block (cached) + unique tail; throughput readout 800->1987 tok/s. Slider: shared fraction (endpoints measured).",
+      "sliders": [
+        {
+          "key": "shared",
+          "label": "Shared-prefix fraction",
+          "min": 0,
+          "max": 1,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "concept-qwen-flat-decode-long-context",
+      "paperId": "qwen4-35b-a3b",
+      "arxiv": "2612.17856",
+      "title": "Decode flat to 256K, TTFT linear",
+      "concept": "Long-context decode invariance from bounded reads + fixed state",
+      "explanation": "Single-request decode TPOT stays 3.2–4.1 ms from 4K to 256K prompts (fixed GDN state, bounded QSA reads); latency is all prefill, TTFT reaching 9.0 s at 256K with NVFP4 KV.",
+      "citation": "§5.6 + Figure 3, pp.10–11",
+      "vizDesign": "TPOT flat band 3.2-4.1 ms vs TTFT rising to 9.0 s at 256K, log prompt axis. Slider: prompt log2.",
+      "sliders": [
+        {
+          "key": "ctxLog",
+          "label": "Prompt (log2 tokens)",
+          "min": 12,
+          "max": 18,
+          "default": 16
+        }
+      ]
+    },
+    {
+      "id": "concept-qwen-power-energy-per-token",
+      "paperId": "qwen4-35b-a3b",
+      "arxiv": "2612.17856",
+      "title": "400 W cap; energy/token ÷10 at c=64",
+      "concept": "Power-bound throughput and energy per million tokens",
+      "explanation": "At c=64 the GPU sits at its 400 W cap (≥90% of samples, mean ≥359 W), and batching collapses energy from 269 to 27 Wh per million output tokens between c=1 and c=64 (vLLM+MTP, W-chat).",
+      "citation": "§5.7 + Figure 4, p.11",
+      "vizDesign": "Energy 269->27 Wh/1M tok (log-interpolated endpoints) + power rising to 400 W cap line. Slider: concurrency.",
+      "sliders": [
+        {
+          "key": "concLog",
+          "label": "Concurrency (log2)",
+          "min": 0,
+          "max": 6,
+          "default": 4
+        }
+      ]
+    },
+    {
+      "id": "concept-qwen-admission-vs-memory",
+      "paperId": "qwen4-35b-a3b",
+      "arxiv": "2612.17856",
+      "title": "Admission cap vs memory: which binds?",
+      "concept": "Engine admission limits vs KV-pool capacity",
+      "explanation": "SGLang+MTP admits at most 48 requests, but its 1.26M-token BF16 pool holds only ~38 prompts of 32K — so short prompts are admission-bound and long ones memory-bound; TokenSpeed's 80-sequence cap binds at both lengths.",
+      "citation": "§5.2, pp.6–7; Table 2, p.7",
+      "vizDesign": "Bars: SGLang admission cap 48 vs pool/prompt memory capacity vs TokenSpeed cap 80; binding limit highlighted. Slider: prompt length.",
+      "sliders": [
+        {
+          "key": "promptK",
+          "label": "Prompt length (K tokens)",
+          "min": 2,
+          "max": 64,
+          "default": 16
+        }
+      ]
+    }
+  ]
+}

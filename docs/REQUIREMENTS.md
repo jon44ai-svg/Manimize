@@ -51,3 +51,17 @@ Jo asked "Why not run real manim?" then "y" to the grill defaults:
 - **Shim, not real Manim**: Manim-like shim subset (Scene/play/Create/Transform → IR), NOT real Manim — Cairo/ffmpeg/TeX and per-frame Python cannot run on Pages/phone and video output kills interactivity; real Manim only as a possible future desktop sidecar escape hatch.
 - **Android**: Tauri Android sideloadable debug APK spike in parallel with M4.
 - Estimate pre-registered: median 60m / p10 30m / p90 150m wall (3 parallel streams + integration).
+
+## 2026-12-19 18:54 IST — M5 completion + 100 concepts from 10 papers approved
+Jo approved implementing all remaining M5 magic-link tasks PLUS mining
+the 10 research PDFs for 100 concepts (10 per paper, cited) and creating
+an interactive visualization for each, launched as one parallel wave
+(~3h predicted median):
+- M5: Supabase magic link + OTP behind a config seam with a working
+  no-account mode; no Supabase project exists yet — Jo's manual step is
+  creating it and pasting the project URL + anon key into Settings
+  (docs/M5-ACCOUNTS.md). Sync artifacts only; BYOK keys never synced.
+- Concepts: `docs/CONCEPTS-100.md` catalog (100 concepts, 10/paper,
+  section/page citations), 100 original interactive scenes in a
+  searchable, mobile-first, lazy-rendered gallery (no copied figures).
+- Eval: mock 20-prompt eval harness; live-key eval still needs Jo's key.

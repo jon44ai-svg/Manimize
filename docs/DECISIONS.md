@@ -98,3 +98,42 @@ Jo approved the proposed M0 defaults as-is ("y"). Recorded decisions:
 - Integration (coordinator): merged feat/m4-sandbox + feat/m4-shim + feat/android-apk. Contract reconciliation: sandbox prelude gained a host-trusted `setupCode` tier — shim source execs pre-lockdown (full builtins, real imports, captures exec/compile/globals), registers fake `manim`/`manimlib`/`numpy` with the restricted importer, and execs user code with restricted builtins; the web adapter (`apps/web/src/chat/pythonSandbox.ts`) wraps `__manimize_run__(code)`, routing success through `emit_scene` (host IR validation) and shim failure back as the structured envelope for repair. Injected into `runGeneration` (python kind now advertised).
 - Asset decision resolved: **self-host** Pyodide 0.29.5 (~12MB) via `copy:pyodide` build step into gitignored `apps/web/public/pyodide/` (CI/Pages/Tauri builds copy; dist verified to contain them); `indexURL = BASE_URL + pyodide/`; worker + assets lazy-load only on a python turn (e2e asserts zero /pyodide/ requests for scene turns, same-origin fetches after). CDN remains the sandbox package default for other consumers. Tauri CSP gained `script-src 'wasm-unsafe-eval'` + `worker-src 'self' blob:` for Pyodide in the Android/desktop webview.
 - Outcome 2026-12-19 11:48 IST: main `4fa41b6` pushed; check green, 411/411 unit, e2e 58/58 across reruns (local export-MP4 timeout under VM contention, green on rerun; CI playwright job likewise failed attempt 1, green attempt 2 — contention flake pattern, not M4). Pages deploy green; live https://jon44ai-svg.github.io/Manimize/ 200 and all five /Manimize/pyodide/ assets 200. Android APK workflow dispatched on main: run 50472209282 success in ~5m, artifact `manimize-android-debug-apk` (54.7MB, id 17303194301); artifact download via PAT helper blocked by redirect/host restriction, so no local APK file yet (tag `android-v*` run would attach it to a public Release). Actual ~46m wall from 11:02 approval vs median 60m predicted (3 streams + integration; variance: contract reconciliation needed a new trusted-setup tier, two adapter bugs found by tests — JS null crossing toPy, abort-before-listener race). Not yet verified: live-key python turn, Jo's realme (Pages python latency + APK install/run), Android webview Pyodide.
+
+## 2026-12-19 18:55 IST — M5 magic-link stream (feat/m5-magic-link)
+- Jo approved implementing remaining M5 tasks. No Supabase credentials exist, so: full client behind a config seam (project URL + anon key entered in Settings → Account & sync, stored device-locally), honest not-configured/signed-out/link-sent/signed-in states, explicit local-demo/mock mode when unconfigured. Manual step for Jo (create project, paste SQL schema+RLS, set redirect URLs, paste URL+anon key) in docs/M5-ACCOUNTS.md.
+- Decision: hand-rolled GoTrue Auth REST + PostgREST over injected platformFetch, no supabase-js dependency (seam is the AccountBackend port; mock adapter implements it for tests/demo). Magic link + email OTP both supported; redirect-hash completion + token refresh before sync.
+- Sync artifacts only: chat projects LWW by updatedAt + tombstones (deletion in conversationStore records one); allowlist payload rebuild + forbidden-field deep scan; BYOK keys/settings never read by sync, asserted in tests (polluted record cannot leak). Manual sync button, no realtime; whole-project LWW, no per-message merge.
+
+## 2026-12-19 18:54 IST — M5 + concepts-100 wave: decisions
+- Jo approved (18:54 IST): implement all remaining M5 magic-link tasks
+  PLUS mine the 10 PDFs for 100 concepts (10/paper, cited) with a
+  visualization for each, as one parallel wave (~3h predicted median).
+- M5 config seam: no Supabase project exists yet, so the client ships
+  complete behind a config seam (project URL + anon key entered in
+  Settings → Account & sync, device-local) with honest
+  not-configured/signed-out/link-sent/signed-in states and an explicit
+  local-demo mode. Manual step for Jo: create the Supabase project,
+  paste the schema+RLS SQL, set redirect URLs, paste URL + anon key
+  into Settings (full runbook: docs/M5-ACCOUNTS.md). Sync is artifacts
+  only (chat projects, LWW + tombstones); BYOK keys/settings never sync.
+- Concepts-100: original visualizations only (no copied figures/text),
+  one deterministic interactive scene per mined concept, each citing
+  section/page/equation. Canonical `ConceptViz` type + `allConcepts`
+  (100 = 10 papers × 10) in packages/templates/src/concepts/index.ts;
+  paperIds normalized to readable slugs (attention, scaling-laws,
+  diffusion, flash-attention, lora, mamba, deepseek-r1, wan-animate-2,
+  riemann-grh, qwen4-35b-a3b); exported via the
+  `@manimize/templates/concepts` subpath, not the templates barrel —
+  barrel-exporting pulled all 100 scenes into the entry bundle
+  (measured +116kB / +43kB gzip), defeating the lazy gallery chunk;
+  catalog in docs/CONCEPTS-100.md +
+  docs/concepts-100.json, per-stream records kept in docs/concepts/.
+  Gallery at /concepts: search + paper filter, paginated text cards
+  (no canvas mounts), one lazily-rendered scene, #/c/<id> deep links.
+  Honesty: GRH paper is a claimed, unreviewed proof (captioned in its
+  scenes); Qwen4 curves interpolate between measured endpoints.
+- Android: the android-v0.1.0 Release tag was NOT created — Jo did not
+  tap/approve it; the CI debug APK remains an artifact only.
+- Eval: mock harness 28/28 (20 generation + 8 decision cases against
+  the mock provider; docs/EVAL.md). Live-key eval still needs Jo's key
+  and has not been run.
