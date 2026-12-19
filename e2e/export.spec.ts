@@ -62,8 +62,9 @@ test("gif export: GIF89a, dims, frame count and duration", async ({ page }) => {
   await configureExport(page, SMALL_GIF);
   const probe = probeGif(await runExport(page, "pendulum.gif"));
   expect(probe.header).toBe("GIF89a");
-  expect(probe.widthPx).toBe(1280);
-  expect(probe.heightPx).toBe(720);
+  // Encoder caps GIF at 960x540 pixels (EXPORT_LIMITS); 720p downscales.
+  expect(probe.widthPx).toBe(960);
+  expect(probe.heightPx).toBe(540);
   expect(probe.frameCount).toBeGreaterThanOrEqual(10);
   expect(Math.abs(probe.totalDelaySeconds - TRIM_SECONDS)).toBeLessThanOrEqual(0.35);
 });

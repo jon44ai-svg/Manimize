@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { sceneToFrame, type Scene } from "@manimize/ir";
 import { ExportShareControls } from "../export-ui/ExportShareControls";
 import { useStageRenderer, STAGE_HEIGHT, STAGE_WIDTH } from "./useStageRenderer";
+import { SceneSliders } from "./SceneSliders";
 import { useViewGestures } from "./useViewGestures";
 import { IDENTITY_VIEW, VIEW_ZOOM_STEP, zoomView, type ViewTransform } from "./viewTransform";
 
@@ -118,35 +119,11 @@ export function SceneStage(props: SceneStageProps) {
         view={view}
         pngAtSeconds={renderer.time}
       />
-      <div className="scene-sliders">
-        {displayed.parameters.map((parameter) => {
-          const value = params[parameter.id] ?? parameter.default;
-          return (
-            <label key={parameter.id} className="scene-slider">
-              <span>
-                {parameter.label}: {value.toFixed(2)}
-                {parameter.unit === undefined ? "" : ` ${parameter.unit}`}
-              </span>
-              <input
-                type="range"
-                data-testid={`param-${parameter.id}`}
-                aria-label={parameter.label}
-                min={parameter.min}
-                max={parameter.max}
-                step={parameter.step ?? (parameter.max - parameter.min) / 100}
-                value={value}
-                onChange={(event) => {
-                  const next = Number(event.target.value);
-                  setParams((prev) => ({ ...prev, [parameter.id]: next }));
-                }}
-              />
-            </label>
-          );
-        })}
-        {displayed.parameters.length === 0 && (
-          <p className="scene-no-params">This scene has no sliders. Ask for one in chat.</p>
-        )}
-      </div>
+      <SceneSliders
+        scene={displayed}
+        params={params}
+        onParamChange={(id, value) => setParams((prev) => ({ ...prev, [id]: value }))}
+      />
     </section>
   );
 }

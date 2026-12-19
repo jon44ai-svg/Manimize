@@ -3,6 +3,7 @@ import {
   EXPORT_ASPECTS,
   EXPORT_PRESETS,
   FORMAT_LABELS,
+  GIF_MAX_PIXELS,
   type ExportAspect,
   type ExportPreset,
 } from "./config";
@@ -23,9 +24,9 @@ export interface ExportFieldsProps {
 }
 
 function formatDisabled(format: ExportFormat, support: ExportSupport | null): boolean {
-  if (support === null || support[format]) return false;
-  // MediaRecorder fallback can still produce video containers.
-  return !(support.mediaRecorderFallback && (format === "mp4" || format === "webm"));
+  // No MediaRecorder fallback by design (realtime capture is not
+  // deterministic; docs/EXPORT.md) — unsupported means disabled.
+  return support !== null && !support[format];
 }
 
 function isFormat(value: string): value is ExportFormat {
@@ -98,6 +99,9 @@ export function ExportFields(props: ExportFieldsProps) {
       </ExportField>
       <p className="export-dimensions" data-testid="export-dimensions">
         {width} × {height}px{isPng && choices.doubleScale ? " at 2x" : ""}
+        {choices.format === "gif" && width * height > GIF_MAX_PIXELS
+          ? " (GIF downscaled to fit 960×540 cap)"
+          : ""}
       </p>
       {isPng ? <PngFields {...props} /> : <TimingFields {...props} />}
       {!isPng && (

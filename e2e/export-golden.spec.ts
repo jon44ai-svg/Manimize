@@ -35,18 +35,18 @@ test("determinism + golden frame: repeat gif/png bytes and pixels match", async 
   );
   await configureExport(page, { format: "png", preset: "720p", aspect: "16:9", fps: "30" });
   const still = await runExport(page, "golden.png");
-  // Golden frame: downscaled 16x9 grayscale hash. Exact match within
+  // Golden frame: downscaled 64x36 grayscale hash. Exact match within
   // the same browser; font rasterization may differ across browsers,
   // so the pinned value is recorded from the first green CI run (see
   // annotation) rather than guessed pre-integration.
   const gray = await page.evaluate(async (base64: string) => {
     const blob = await (await fetch(`data:image/png;base64,${base64}`)).blob();
     const bitmap = await createImageBitmap(blob);
-    const canvas = new OffscreenCanvas(16, 9);
+    const canvas = new OffscreenCanvas(64, 36);
     const context = canvas.getContext("2d");
     if (context === null) throw new Error("no 2d context");
-    context.drawImage(bitmap, 0, 0, 16, 9);
-    const pixels = context.getImageData(0, 0, 16, 9).data;
+    context.drawImage(bitmap, 0, 0, 64, 36);
+    const pixels = context.getImageData(0, 0, 64, 36).data;
     const levels: number[] = [];
     for (let at = 0; at < pixels.length; at += 4) {
       levels.push(

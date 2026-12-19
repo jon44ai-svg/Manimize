@@ -27,6 +27,10 @@ export const EXPORT_FPS_OPTIONS: readonly number[] = [30, 60];
 /** GIF frame delays quantize coarsely; the UI caps GIF at this fps. */
 export const GIF_MAX_FPS = 30;
 
+/** Encoder GIF pixel cap (export/config.ts EXPORT_LIMITS): larger
+ * presets are downscaled to fit, manifest records effective dims. */
+export const GIF_MAX_PIXELS = 960 * 540;
+
 export const FORMAT_LABELS: Readonly<Record<ExportFormat, string>> = {
   mp4: "MP4 video",
   webm: "WebM video",

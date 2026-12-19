@@ -42,11 +42,11 @@ async function copyShareLink(page: Page): Promise<string> {
 }
 
 async function expectSharedScene(page: Page): Promise<void> {
+  // Share landing (docs/SHARE.md): shared scene on the real stage with
+  // open-in-chat adoption; no inspector on this page by design.
+  await expect(page.getByTestId("share-page")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId("scene-title")).toHaveText(/pendulum/i, { timeout: 20_000 });
-  await reveal(page, "inspector-json", /inspector/i);
-  await expect(page.getByTestId("inspector-json")).toContainText("mock-pendulum", {
-    timeout: 20_000,
-  });
+  await expect(page.getByTestId("share-open-in-chat")).toBeVisible();
 }
 
 test("share round-trip: copied link reproduces the scene in a fresh context", async ({
