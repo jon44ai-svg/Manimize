@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { isTauri } from "../platform/index";
+import { ChatBottomNav, ChatToolbar } from "./ChatChrome";
 import { ChatPanel } from "./ChatPanel";
+import { ConversationList } from "./ConversationList";
 import { InspectorPanel } from "./InspectorPanel";
 import { SceneStage } from "./SceneStage";
 import { SettingsPanel } from "./SettingsPanel";
-import { PANELS } from "./config";
 import { useChatSession } from "./useChatSession";
 import type { PanelId } from "./types";
 import "./chat.css";
+import "./chat-ui.css";
 
 const PHONE_MAX_WIDTH_PX = 760;
 
@@ -19,68 +21,71 @@ function platformLabel(): string {
 }
 
 /**
- * Chat page (stream D). Desktop: chat left, stage center, inspector/
- * settings right. Phone: one panel at a time with a bottom nav
+ * Chat page. Desktop: conversation sidebar, chat, stage center,
+ * inspector/settings right. Tablet/phone: conversations become a
+ * drawer; phone shows one panel at a time with a bottom nav
  * (Chat/Stage/Settings/Inspector), auto-switching to the stage when a
  * new scene lands. The coordinator mounts this at /chat.
  */
 export function ChatPage() {
   const session = useChatSession();
   const [activePanel, setActivePanel] = useState<PanelId>("chat");
-  const provider = session.settings.settings.provider;
+  const [conversationsOpen, setConversationsOpen] = useState(false);
 
-  // Phone: jump to the stage when a new scene lands.
+  // Phone: jump to the stage when a generation lands a new scene —
+  // not on conversation switch/new chat/import scene resets.
   const [previousScene, setPreviousScene] = useState(session.scene);
+  const [previousPhase, setPreviousPhase] = useState(session.phase);
+  if (session.phase !== previousPhase) setPreviousPhase(session.phase);
   if (session.scene !== previousScene) {
     setPreviousScene(session.scene);
-    if (typeof window !== "undefined" && window.innerWidth <= PHONE_MAX_WIDTH_PX) {
+    const fromGeneration = session.phase === "generating" || previousPhase === "generating";
+    if (
+      fromGeneration &&
+      typeof window !== "undefined" &&
+      window.innerWidth <= PHONE_MAX_WIDTH_PX
+    ) {
       setActivePanel("stage");
     }
   }
 
+  const openStage = (): void => {
+    setActivePanel("stage");
+    // Desktop: stage is already visible; bring it into view.
+    window.requestAnimationFrame(() => {
+      document
+        .querySelector('[data-testid="scene-stage"]')
+        ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+  };
+  // Scene-card Export/Share reuse the stage's ExportShareControls
+  // (mounting a second copy would duplicate export-open/share-open).
+  const openStageControl = (testId: string): void => {
+    openStage();
+    window.setTimeout(() => {
+      document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)?.click();
+    }, 50);
+  };
+
   return (
     <div className="chat-page" data-testid="chat-page" data-active-panel={activePanel}>
-      <div className="chat-toolbar">
-        <button
-          type="button"
-          data-testid="settings-open"
-          aria-pressed={activePanel === "settings"}
-          onClick={() => setActivePanel("settings")}
-        >
-          Settings
-        </button>
-        <button
-          type="button"
-          data-testid="inspector-open"
-          aria-pressed={activePanel === "inspector"}
-          onClick={() => setActivePanel("inspector")}
-        >
-          Inspector
-        </button>
-        <span className="chat-toolbar-spacer" />
-        <button
-          type="button"
-          data-testid="export-project"
-          onClick={() => void session.exportFile()}
-        >
-          Export
-        </button>
-        <label className="chat-import-label">
-          Import
-          <input
-            type="file"
-            data-testid="import-project"
-            accept="application/json,.json"
-            className="chat-import-input"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (file !== undefined) void session.importFile(file);
-            }}
-          />
-        </label>
-      </div>
+      <ChatToolbar
+        activePanel={activePanel}
+        onSelectPanel={setActivePanel}
+        onExportProject={() => void session.exportFile()}
+        onImportProject={(file) => void session.importFile(file)}
+      />
       <div className="chat-layout">
+        <ConversationList
+          conversations={session.conversations}
+          currentId={session.currentConversationId}
+          generating={session.phase === "generating"}
+          open={conversationsOpen}
+          onClose={() => setConversationsOpen(false)}
+          onNew={() => void session.newConversation()}
+          onSelect={(id) => void session.selectConversation(id)}
+          onDelete={(id) => void session.deleteConversation(id)}
+        />
         <div className="chat-slot chat-slot-chat">
           <ChatPanel
             messages={session.messages}
@@ -89,9 +94,15 @@ export function ChatPage() {
             streamingText={session.streamingText}
             error={session.error}
             usage={session.usage}
-            providerLabel={`${provider.name} · ${provider.model.length > 0 ? provider.model : "no model"}`}
+            startedAt={session.startedAt}
+            settings={session.settings}
+            conversationId={session.currentConversationId}
             onSend={(prompt) => void session.send(prompt)}
             onCancel={session.cancel}
+            onOpenConversations={() => setConversationsOpen(true)}
+            onOpenStage={openStage}
+            onExport={() => openStageControl("export-open")}
+            onShare={() => openStageControl("share-open")}
           />
         </div>
         <div className="chat-slot chat-slot-stage">
@@ -117,20 +128,7 @@ export function ChatPage() {
           </div>
         </div>
       </div>
-      <nav className="chat-bottom-nav" aria-label="Chat page panels">
-        {PANELS.map((panel) => (
-          <button
-            key={panel.id}
-            type="button"
-            data-testid={`nav-${panel.id}`}
-            aria-current={activePanel === panel.id ? "page" : undefined}
-            className={activePanel === panel.id ? "chat-nav-active" : undefined}
-            onClick={() => setActivePanel(panel.id)}
-          >
-            {panel.label}
-          </button>
-        ))}
-      </nav>
+      <ChatBottomNav activePanel={activePanel} onSelectPanel={setActivePanel} />
     </div>
   );
 }

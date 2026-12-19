@@ -11,6 +11,8 @@ describe("normalizeOutcome", () => {
       kind: "scene",
       scene: starterScene(),
       usage: { inputTokens: 10, outputTokens: 20 },
+      attempts: 3,
+      issues: [{ path: "nodes[0]", message: "bad radius" }],
       templateHint: "function-plot",
       decisionLog: [
         {
@@ -26,7 +28,15 @@ describe("normalizeOutcome", () => {
     });
     expect(outcome.kind).toBe("scene");
     expect(outcome.scene?.id).toBe("starter-scene");
-    expect(outcome.usage).toEqual({ inputTokens: 10, outputTokens: 20 });
+    // Old llm usage shape adapts to the frozen TokenUsage view with nulls.
+    expect(outcome.usage).toEqual({
+      inputTokens: 10,
+      outputTokens: 20,
+      costUsd: null,
+      reasoningTokens: null,
+    });
+    expect(outcome.attempts).toBe(3);
+    expect(outcome.issues).toEqual(["nodes[0]: bad radius"]);
     expect(outcome.templateHint).toBe("function-plot");
     expect(outcome.decisionLog).toHaveLength(1);
   });
@@ -45,9 +55,20 @@ describe("normalizeEvent", () => {
       type: "text-delta",
       delta: "hi",
     });
-    expect(normalizeEvent({ type: "status", message: "repairing" })).toEqual({
+    expect(normalizeEvent({ type: "status", state: "repairing" })).toEqual({
       type: "status",
-      message: "repairing",
+      message: "Repairing scene…",
+    });
+    expect(
+      normalizeEvent({
+        type: "usage",
+        attempt: 2,
+        usage: { input_tokens: 7, output_tokens: 3, cost: 0.001, reasoning_tokens: 1 },
+      }),
+    ).toEqual({
+      type: "usage",
+      attempt: 2,
+      usage: { inputTokens: 7, outputTokens: 3, costUsd: 0.001, reasoningTokens: 1 },
     });
     expect(normalizeEvent({ type: "mystery" })).toEqual({ type: "ignored" });
     expect(normalizeEvent(null)).toEqual({ type: "ignored" });

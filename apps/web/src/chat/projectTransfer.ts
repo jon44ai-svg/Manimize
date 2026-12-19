@@ -1,28 +1,36 @@
 import { projectStore, type ChatProject } from "../storage/index";
-import { CURRENT_PROJECT_ID, EXPORT_FILENAME } from "./config";
+import { EXPORT_FILENAME } from "./config";
 import { normalizeProject } from "./normalizeStorage";
-import type { ProjectSnapshot } from "./types";
+import { conversationTitle } from "./sessionMessages";
+import type { ConversationSummary, ProjectSnapshot } from "./types";
 
 /**
- * Autosave via stream E projectStore (IndexedDB); export/import as a
- * ProjectSnapshot JSON file (provider config included, keys absent by
- * construction). Storage-layer exportProject/importProject cover the
- * ChatProject envelope; the UI file format additionally carries provider
- * selection so an imported project restores its endpoint.
+ * Conversation persistence via the projectStore (IndexedDB): one
+ * ChatProject per conversation, autosaved under its own id. Export/
+ * import stays a ProjectSnapshot JSON file (provider config included,
+ * keys absent by construction).
  */
 
-function toChatProject(snapshot: ProjectSnapshot): ChatProject {
-  const now = new Date().toISOString();
+export interface LoadedConversation {
+  readonly summary: ConversationSummary;
+  readonly createdAt: string;
+  readonly snapshot: ProjectSnapshot;
+}
+
+function toChatProject(id: string, createdAt: string, snapshot: ProjectSnapshot): ChatProject {
   return {
-    id: CURRENT_PROJECT_ID,
-    title: snapshot.scene.title,
-    createdAt: snapshot.exportedAt,
-    updatedAt: now,
+    id,
+    title: conversationTitle(snapshot.messages, snapshot.scene),
+    createdAt,
+    updatedAt: new Date().toISOString(),
     messages: snapshot.messages.map((message) => ({
       id: message.id,
       role: message.role,
       content: message.text,
       at: message.at,
+      usage: message.usage,
+      scene: message.scene,
+      turn: message.turn,
     })),
     scene: snapshot.scene,
     snapshots: [],
@@ -31,26 +39,66 @@ function toChatProject(snapshot: ProjectSnapshot): ChatProject {
   };
 }
 
-export async function saveProjectAutosave(snapshot: ProjectSnapshot): Promise<void> {
+function fromChatProject(project: ChatProject): LoadedConversation | null {
+  if (project.scene === null) return null;
+  const snapshot = normalizeProject({
+    exportedAt: project.updatedAt,
+    messages: project.messages,
+    scene: project.scene,
+    decisionLog: project.decisionLog,
+  });
+  if (snapshot === null) return null;
+  return {
+    summary: { id: project.id, title: project.title, updatedAt: project.updatedAt },
+    createdAt: project.createdAt,
+    snapshot,
+  };
+}
+
+/** All stored conversations, most recently updated first (store order). */
+export async function listStoredConversations(): Promise<readonly LoadedConversation[]> {
   try {
-    await projectStore.save(toChatProject(snapshot));
+    const projects = await projectStore.list();
+    const loaded: LoadedConversation[] = [];
+    for (const project of projects) {
+      const conversation = fromChatProject(project);
+      if (conversation !== null) loaded.push(conversation);
+    }
+    return loaded;
   } catch {
-    // Autosave is best-effort; export remains the durable path.
+    return [];
   }
 }
 
-export async function loadProjectAutosave(): Promise<ProjectSnapshot | null> {
+export async function loadStoredConversation(id: string): Promise<LoadedConversation | null> {
   try {
-    const project = await projectStore.get(CURRENT_PROJECT_ID);
-    if (project === null || project.scene === null) return null;
-    return normalizeProject({
-      exportedAt: project.updatedAt,
-      messages: project.messages,
-      scene: project.scene,
-      decisionLog: project.decisionLog,
-    });
+    const project = await projectStore.get(id);
+    return project === null ? null : fromChatProject(project);
   } catch {
     return null;
+  }
+}
+
+export async function saveConversation(
+  id: string,
+  createdAt: string,
+  snapshot: ProjectSnapshot,
+): Promise<ConversationSummary | null> {
+  try {
+    const project = toChatProject(id, createdAt, snapshot);
+    await projectStore.save(project);
+    return { id: project.id, title: project.title, updatedAt: project.updatedAt };
+  } catch {
+    // Autosave is best-effort; export remains the durable path.
+    return null;
+  }
+}
+
+export async function deleteStoredConversation(id: string): Promise<void> {
+  try {
+    await projectStore.delete(id);
+  } catch {
+    // Best-effort: the list entry is removed locally either way.
   }
 }
 

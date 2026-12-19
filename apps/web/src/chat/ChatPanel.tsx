@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import { GENERATION_LIMITS } from "@manimize/llm";
 import { ChatError } from "./ChatError";
+import { Composer } from "./Composer";
 import { ExamplePrompts } from "./ExamplePrompts";
+import { MessageList } from "./MessageList";
+import { ModelSelector } from "./ModelSelector";
+import { formatUsage, sumMessageUsage, usageTitle } from "./usage";
+import type { SettingsController } from "./controllerTypes";
 import type { ChatMessageView, GenerationErrorView, GenerationPhase, UsageView } from "./types";
 
 export interface ChatPanelProps {
@@ -10,74 +13,60 @@ export interface ChatPanelProps {
   readonly statusText: string;
   readonly streamingText: string;
   readonly error: GenerationErrorView | null;
+  /** Live turn usage (cumulative); folded into the session total. */
   readonly usage: UsageView | null;
-  readonly providerLabel: string;
+  readonly startedAt: number | null;
+  readonly settings: SettingsController;
+  readonly conversationId: string;
   onSend(prompt: string): void;
   onCancel(): void;
-}
-
-function usageLabel(usage: UsageView | null): string {
-  if (usage === null) return "No token usage yet";
-  const input = usage.inputTokens === null ? "?" : String(usage.inputTokens);
-  const output = usage.outputTokens === null ? "?" : String(usage.outputTokens);
-  return `Tokens: ${input} in · ${output} out`;
+  onOpenConversations(): void;
+  onOpenStage(): void;
+  onExport(): void;
+  onShare(): void;
 }
 
 export function ChatPanel(props: ChatPanelProps) {
-  const [draft, setDraft] = useState("");
-  const listRef = useRef<HTMLDivElement>(null);
   const generating = props.phase === "generating";
-
-  const scrollKey =
-    props.messages.length + props.streamingText.length + (props.error === null ? 0 : 1);
-  useEffect(() => {
-    const list = listRef.current;
-    if (list !== null && scrollKey >= 0) list.scrollTop = list.scrollHeight;
-  }, [scrollKey]);
-
-  const submit = () => {
-    if (draft.trim().length === 0 || generating) return;
-    props.onSend(draft);
-    setDraft("");
-  };
-
-  // A failed turn leaves the user prompt as the last message (the error
-  // itself renders below, not as a message), so that prompt is the one
-  // Retry re-sends. Errors not tied to a prompt (e.g. a bad import file
-  // after a successful turn) get no Retry button.
   const lastMessage = props.messages[props.messages.length - 1];
-  const retryPrompt =
-    props.error !== null && lastMessage !== undefined && lastMessage.role === "user"
-      ? lastMessage.text
-      : null;
+  const currentFailureId =
+    props.phase === "error" && lastMessage?.turn?.outcome === "failed" ? lastMessage.id : null;
+  // Live error box only for failures with no turn message (validation,
+  // import); turn failures render as their collapsed history card.
+  const showErrorBox = props.error !== null && currentFailureId === null;
+  const total = sumMessageUsage(props.messages, generating ? props.usage : null);
 
   return (
     <section className="chat-panel" aria-label="Chat">
       <div className="chat-panel-head">
+        <button
+          type="button"
+          data-testid="conversation-open"
+          className="conversation-open"
+          aria-label="Open conversation list"
+          onClick={props.onOpenConversations}
+        >
+          ☰
+        </button>
         <h2>Chat</h2>
-        <span className="chat-provider-label">{props.providerLabel}</span>
+        <ModelSelector controller={props.settings} />
       </div>
-      <div className="chat-messages" data-testid="chat-messages" ref={listRef}>
-        {props.messages.map((message) => (
-          <article key={message.id} className={`chat-message chat-message-${message.role}`}>
-            <span className="chat-message-role">
-              {message.role === "user" ? "You" : "Manimize"}
-            </span>
-            <p>{message.text}</p>
-          </article>
-        ))}
-        {props.streamingText.length > 0 && (
-          <article className="chat-message chat-message-assistant chat-message-streaming">
-            <span className="chat-message-role">Manimize · writing…</span>
-            <p data-testid="streaming-text">{props.streamingText}</p>
-          </article>
-        )}
-      </div>
-      {props.messages.length <= 1 && !generating && <ExamplePrompts onPick={setDraft} />}
-      {props.error !== null && (
+      <MessageList
+        messages={props.messages}
+        streamingText={props.streamingText}
+        conversationId={props.conversationId}
+        currentFailureId={currentFailureId}
+        generating={generating}
+        onSend={props.onSend}
+        onOpenStage={props.onOpenStage}
+        onExport={props.onExport}
+        onShare={props.onShare}
+      />
+      {props.messages.length <= 1 && !generating && <ExamplePrompts onSend={props.onSend} />}
+      {showErrorBox && props.error !== null && (
         <ChatError
           error={props.error}
-          retryPrompt={retryPrompt}
+          retryPrompt={null}
           generating={generating}
           onRetry={props.onSend}
         />
@@ -86,53 +75,17 @@ export function ChatPanel(props: ChatPanelProps) {
         <span data-testid="chat-status" aria-live="polite">
           {props.statusText}
         </span>
-        <span data-testid="usage">{usageLabel(props.usage)}</span>
+        <span data-testid="usage-total" title={usageTitle(total) ?? undefined}>
+          {total.turns === 0 ? "No token usage yet" : `Session: ${formatUsage(total.usage)}`}
+        </span>
       </div>
-      <form
-        className="chat-composer"
-        onSubmit={(event) => {
-          event.preventDefault();
-          submit();
-        }}
-      >
-        <label className="chat-input-label" htmlFor="chat-input-field">
-          Describe a scene, or ask for a change
-        </label>
-        <textarea
-          id="chat-input-field"
-          data-testid="chat-input"
-          value={draft}
-          rows={3}
-          maxLength={GENERATION_LIMITS.maxPromptChars}
-          placeholder="e.g. Show the derivative of x² as a moving tangent line…"
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              submit();
-            }
-          }}
-        />
-        <div className="chat-composer-actions">
-          <button
-            type="submit"
-            data-testid="chat-send"
-            className="chat-send"
-            disabled={generating || draft.trim().length === 0}
-          >
-            {generating ? "Building…" : "Send"}
-          </button>
-          <button
-            type="button"
-            data-testid="chat-cancel"
-            className="chat-cancel"
-            disabled={!generating}
-            onClick={props.onCancel}
-          >
-            Cancel
-          </button>
-        </div>
-      </form>
+      <Composer
+        conversationId={props.conversationId}
+        generating={generating}
+        startedAt={props.startedAt}
+        onSend={props.onSend}
+        onCancel={props.onCancel}
+      />
     </section>
   );
 }

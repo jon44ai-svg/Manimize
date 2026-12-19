@@ -2,6 +2,7 @@ import type { Scene } from "@manimize/ir";
 import type { DecisionLogEntry, DecisionProviderConfig, ProviderConfig } from "@manimize/llm";
 import type {
   ChatMessageView,
+  ConversationSummary,
   GenerationErrorView,
   GenerationPhase,
   SettingsView,
@@ -51,12 +52,19 @@ export interface ChatSession {
   readonly streamingText: string;
   readonly error: GenerationErrorView | null;
   readonly usage: UsageView | null;
+  /** Epoch ms the live turn started; null when not generating. */
+  readonly startedAt: number | null;
   readonly scene: Scene;
   readonly previewScene: Scene | null;
   readonly decisionLog: readonly DecisionLogEntry[];
   readonly templateHint: string | null;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
+  readonly conversations: readonly ConversationSummary[];
+  readonly currentConversationId: string;
+  newConversation(): Promise<void>;
+  selectConversation(id: string): Promise<void>;
+  deleteConversation(id: string): Promise<void>;
   send(prompt: string): Promise<void>;
   cancel(): void;
   undo(): void;
@@ -83,7 +91,11 @@ export interface GenerationTurn {
   readonly error: GenerationErrorView | null;
   readonly usage: UsageView | null;
   readonly previewScene: Scene | null;
+  /** Epoch ms the live turn started; null when not generating. */
+  readonly startedAt: number | null;
   setStatusText(text: string): void;
+  /** Back to a fresh idle turn (conversation switch / new chat). */
+  reset(): void;
   setPhase(phase: GenerationPhase): void;
   setError(error: GenerationErrorView | null): void;
   clearPreview(): void;

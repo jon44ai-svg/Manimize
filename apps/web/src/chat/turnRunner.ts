@@ -1,0 +1,125 @@
+import type { Scene } from "@manimize/ir";
+import { errorMessage, rawTextOf, scrubSecrets } from "./errors";
+import { runGeneration } from "./runGeneration";
+import { assistantTextForOutcome, makeMessage } from "./sessionMessages";
+import { createLiveTurn, createTurnAppender } from "./turnAppend";
+import { outcomeForKind } from "./turnStatus";
+import type { SettingsController, TurnContext } from "./controllerTypes";
+import type { GenerationPhase, UsageView } from "./types";
+
+/**
+ * Executes one generation turn against the pipeline and appends exactly
+ * one assistant message for it — success, failure, or cancellation —
+ * carrying usage, the built scene, and the collapsed turn status.
+ * The hook (useGenerationTurn) owns phase/abort state; this owns the run.
+ */
+
+export interface TurnSink {
+  setStatusText(text: string): void;
+  appendDelta(delta: string): void;
+  setPreviewScene(scene: Scene): void;
+  setUsage(usage: UsageView): void;
+  setPhase(phase: GenerationPhase): void;
+  fail(settings: SettingsController, message: string, rawText: string | null): void;
+}
+
+export async function executeTurn(
+  prompt: string,
+  context: TurnContext,
+  signal: AbortSignal,
+  sink: TurnSink,
+): Promise<void> {
+  const { settings } = context;
+  const view = settings.settings;
+  const apiKey = settings.resolveApiKey();
+  const userMessage = makeMessage("user", prompt);
+  const nextMessages = [...context.messages, userMessage];
+  context.appendMessages([userMessage]);
+  const live = createLiveTurn();
+  const secrets = [apiKey, settings.resolveDecisionApiKey()];
+  const { appendTurn, failTurn } = createTurnAppender({
+    context,
+    provider: view.provider,
+    live,
+    scrub: (text) => scrubSecrets(text, secrets),
+    fail: sink.fail,
+  });
+
+  try {
+    const outcome = await runGeneration({
+      provider: view.provider,
+      apiKey,
+      decisionEnabled: view.decisionEnabled,
+      decisionProvider: view.decisionProvider,
+      decisionApiKey: settings.resolveDecisionApiKey(),
+      prompt,
+      messages: nextMessages,
+      currentScene: context.scene,
+      signal,
+      onEvent: (event) => {
+        if (event.type === "status") {
+          sink.setStatusText(event.message);
+          if (live.trail[live.trail.length - 1] !== event.message) {
+            live.trail.push(event.message);
+          }
+        }
+        if (event.type === "text-delta") sink.appendDelta(event.delta);
+        if (event.type === "partial-scene") sink.setPreviewScene(event.scene);
+        if (event.type === "decision") context.onDecisionEntries([event.entry]);
+        if (event.type === "usage") {
+          // Cumulative within the turn; the message carries the total.
+          live.usage = event.usage;
+          if (event.attempt !== null) {
+            live.maxAttempt = Math.max(live.maxAttempt ?? 0, event.attempt);
+          }
+          sink.setUsage(event.usage);
+        }
+      },
+    });
+    context.onDecisionEntries(outcome.decisionLog);
+    if (outcome.usage !== null) sink.setUsage(outcome.usage);
+    if (outcome.templateHint !== null) context.onTemplateHint(outcome.templateHint);
+    const turnUsage = outcome.usage ?? live.usage;
+    if (outcome.kind === "error") {
+      failTurn(
+        outcome.text ?? "Generation failed for an unknown reason.",
+        outcome.attempts,
+        turnUsage,
+        outcome.issues,
+        outcome.rawText,
+      );
+      return;
+    }
+    const reply = assistantTextForOutcome(outcome);
+    if (reply === null) {
+      failTurn(
+        "The model reply did not contain a usable scene. Try rephrasing, or expand the turn details below.",
+        outcome.attempts,
+        turnUsage,
+        outcome.issues,
+        outcome.rawText,
+      );
+      return;
+    }
+    if (outcome.scene !== null) context.onScene(outcome.scene);
+    appendTurn(
+      reply,
+      outcomeForKind(outcome.kind),
+      outcome.attempts,
+      turnUsage,
+      outcome.scene,
+      outcome.issues,
+      null,
+    );
+    sink.setPhase("idle");
+    sink.setStatusText("Ready");
+  } catch (caught) {
+    if (signal.aborted) {
+      appendTurn("Generation cancelled.", "cancelled", null, live.usage, null, [], null);
+      sink.setPhase("idle");
+      sink.setStatusText("Cancelled");
+    } else {
+      failTurn(errorMessage(caught), null, live.usage, [], rawTextOf(caught));
+    }
+  }
+}

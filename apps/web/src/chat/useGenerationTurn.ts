@@ -1,8 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { Scene } from "@manimize/ir";
-import { errorMessage, rawTextOf, scrubSecrets } from "./errors";
-import { runGeneration } from "./runGeneration";
-import { assistantTextForOutcome, makeMessage } from "./sessionMessages";
+import { scrubSecrets } from "./errors";
+import { executeTurn } from "./turnRunner";
 import type { GenerationTurn, SettingsController, TurnContext } from "./controllerTypes";
 import type { GenerationErrorView, GenerationPhase, UsageView } from "./types";
 
@@ -27,6 +26,7 @@ export function useGenerationTurn(): GenerationTurn {
   const [error, setError] = useState<GenerationErrorView | null>(null);
   const [usage, setUsage] = useState<UsageView | null>(null);
   const [previewScene, setPreviewScene] = useState<Scene | null>(null);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const fail = useCallback(
@@ -42,85 +42,51 @@ export function useGenerationTurn(): GenerationTurn {
     [],
   );
 
+  const reset = useCallback(() => {
+    abortRef.current?.abort();
+    setPhase("idle");
+    setStatusText("Ready");
+    setStreamingText("");
+    setError(null);
+    setUsage(null);
+    setPreviewScene(null);
+    setStartedAt(null);
+  }, []);
+
   const send = useCallback(
     async (prompt: string, context: TurnContext) => {
       const trimmed = prompt.trim();
       if (trimmed.length === 0 || phase === "generating") return;
       const { settings } = context;
-      const view = settings.settings;
-      const apiKey = settings.resolveApiKey();
-      const problem = validationProblem(view.provider, apiKey);
+      const problem = validationProblem(settings.settings.provider, settings.resolveApiKey());
       if (problem !== null) {
+        // No turn ran, so no history message: the live error box shows it.
         fail(settings, problem, null);
         return;
       }
-      const userMessage = makeMessage("user", trimmed);
-      const nextMessages = [...context.messages, userMessage];
-      context.appendMessages([userMessage]);
       setPhase("generating");
       setError(null);
       setStreamingText("");
       setPreviewScene(null);
-      setStatusText(`Contacting ${view.provider.name}…`);
+      setUsage(null);
+      setStatusText(`Contacting ${settings.settings.provider.name}…`);
+      setStartedAt(Date.now());
       const controller = new AbortController();
       abortRef.current = controller;
       try {
-        const outcome = await runGeneration({
-          provider: view.provider,
-          apiKey,
-          decisionEnabled: view.decisionEnabled,
-          decisionProvider: view.decisionProvider,
-          decisionApiKey: settings.resolveDecisionApiKey(),
-          prompt: trimmed,
-          messages: nextMessages,
-          currentScene: context.scene,
-          signal: controller.signal,
-          onEvent: (event) => {
-            if (event.type === "status") setStatusText(event.message);
-            if (event.type === "text-delta") setStreamingText((prev) => prev + event.delta);
-            if (event.type === "partial-scene") setPreviewScene(event.scene);
-            if (event.type === "decision") context.onDecisionEntries([event.entry]);
-            if (event.type === "usage") setUsage(event.usage);
-          },
+        await executeTurn(trimmed, context, controller.signal, {
+          setStatusText,
+          appendDelta: (delta) => setStreamingText((prev) => prev + delta),
+          setPreviewScene,
+          setUsage,
+          setPhase,
+          fail,
         });
-        context.onDecisionEntries(outcome.decisionLog);
-        if (outcome.usage !== null) setUsage(outcome.usage);
-        if (outcome.templateHint !== null) context.onTemplateHint(outcome.templateHint);
-        if (outcome.kind === "error") {
-          // Provider/pipeline failures surface as an error (with Retry),
-          // not as a normal assistant bubble.
-          fail(
-            settings,
-            outcome.text ?? "Generation failed for an unknown reason.",
-            outcome.rawText,
-          );
-          return;
-        }
-        const reply = assistantTextForOutcome(outcome);
-        if (reply === null) {
-          fail(
-            settings,
-            "The model reply did not contain a usable scene. Try rephrasing, or inspect the raw output below.",
-            outcome.rawText,
-          );
-          return;
-        }
-        if (outcome.scene !== null) context.onScene(outcome.scene);
-        context.appendMessages([makeMessage("assistant", reply)]);
-        setPhase("idle");
-        setStatusText("Ready");
-      } catch (caught) {
-        if (controller.signal.aborted) {
-          context.appendMessages([makeMessage("assistant", "Generation cancelled.")]);
-          setPhase("idle");
-          setStatusText("Cancelled");
-        } else {
-          fail(settings, errorMessage(caught), rawTextOf(caught));
-        }
       } finally {
         abortRef.current = null;
         setStreamingText("");
         setPreviewScene(null);
+        setStartedAt(null);
       }
     },
     [phase, fail],
@@ -138,10 +104,12 @@ export function useGenerationTurn(): GenerationTurn {
     error,
     usage,
     previewScene,
+    startedAt,
     setStatusText,
     setPhase,
     setError,
     clearPreview: () => setPreviewScene(null),
+    reset,
     fail,
     send,
     cancel,
