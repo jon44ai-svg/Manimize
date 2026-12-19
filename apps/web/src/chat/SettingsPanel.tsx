@@ -1,3 +1,4 @@
+import { AccountPanel } from "../account/AccountPanel";
 import { DecisionFields } from "./DecisionFields";
 import { ProviderFields } from "./ProviderFields";
 import type { SettingsPanelControllerInput } from "./settings-ui/controllerExtension";
@@ -33,6 +34,7 @@ export function SettingsPanel({ controller, platformLabel }: SettingsPanelProps)
       </div>
       <ProviderFields controller={controller} />
       <DecisionFields controller={controller} />
+      <AccountPanel />
     </section>
   );
 }
