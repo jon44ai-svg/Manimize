@@ -6,6 +6,7 @@ import {
 } from "@manimize/llm";
 import {
   CUSTOM_PROVIDER_ID,
+  OPENROUTER_DECISION_PRESET_ID,
   defaultCustomProvider,
   defaultDecisionProvider,
   type MockMode,
@@ -76,4 +77,18 @@ export function initialSettings(mock: MockMode | null): SettingsView {
     decisionProvider: DECISION_PRESETS[0] ?? defaultDecisionProvider(),
     rememberKey: false,
   };
+}
+
+/**
+ * One-tap OpenRouter decision setup: enable the decision model and select
+ * the OpenRouter System One (Jev) preset. Key copying is the key-draft
+ * hook's job (vault handling); this transition is settings-shape only, so
+ * previously saved settings keep loading unchanged.
+ */
+export function withOpenRouterDecision(prev: SettingsView): SettingsView {
+  const preset = DECISION_PRESETS.find(
+    (candidate: DecisionProviderConfig) => candidate.id === OPENROUTER_DECISION_PRESET_ID,
+  );
+  if (preset === undefined) return prev;
+  return { ...prev, decisionEnabled: true, decisionProvider: preset };
 }

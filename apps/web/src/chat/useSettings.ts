@@ -1,18 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadSettings, saveSettings } from "../storage/index";
-import { SETTINGS_SAVE_DEBOUNCE_MS, mockModeFromSearch } from "./config";
+import {
+  OPENROUTER_DECISION_PRESET_ID,
+  SETTINGS_SAVE_DEBOUNCE_MS,
+  mockModeFromSearch,
+} from "./config";
 import {
   withEditedDecisionProvider,
   withEditedProvider,
   withModel,
   withSelectedDecisionPreset,
   initialSettings,
+  withOpenRouterDecision,
   withSelectedProvider,
 } from "./settingsTransitions";
 import { useKeyDrafts } from "./useKeyDrafts";
 import { useModelList } from "./useModelList";
 import { toAppSettings, toSettingsView } from "./settingsMapping";
-import type { SettingsController } from "./controllerTypes";
+import type { SettingsPanelController } from "./settings-ui/controllerExtension";
 import type { SettingsView } from "./types";
 
 /**
@@ -24,7 +29,7 @@ import type { SettingsView } from "./types";
  * Mock settings are never persisted over the user's real settings.
  */
 
-export function useSettings(): SettingsController {
+export function useSettings(): SettingsPanelController {
   const [mock] = useState(() =>
     typeof window === "undefined" ? null : mockModeFromSearch(window.location.search),
   );
@@ -131,6 +136,11 @@ export function useSettings(): SettingsController {
         provider,
         decisionProvider: decisionProvider ?? prev.decisionProvider,
       }));
+    },
+    useOpenRouterKey: () => {
+      const copied = keys.copyChatKeyToDecision(OPENROUTER_DECISION_PRESET_ID);
+      if (copied) setSettings((prev) => withOpenRouterDecision(prev));
+      return copied;
     },
     resolveApiKey: keys.resolveApiKey,
     resolveDecisionApiKey: keys.resolveDecisionApiKey,

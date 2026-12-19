@@ -1,7 +1,7 @@
-import type { SettingsController } from "./controllerTypes";
+import type { SettingsPanelControllerInput } from "./settings-ui/controllerExtension";
 
 /** Model name input (manual always works) + fetched model list chips. */
-export function ModelFields({ controller }: { readonly controller: SettingsController }) {
+export function ModelFields({ controller }: { readonly controller: SettingsPanelControllerInput }) {
   const provider = controller.settings.provider;
   return (
     <>
@@ -37,6 +37,11 @@ export function ModelFields({ controller }: { readonly controller: SettingsContr
           </span>
         )}
       </div>
+      {controller.models.length > 0 && (
+        <p className="settings-models-count">
+          {controller.models.length} models fetched — tap one or keep typing.
+        </p>
+      )}
       {controller.models.length > 0 && (
         <div className="model-chips" data-testid="model-list">
           {controller.models.map((model) => (
