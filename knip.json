@@ -11,6 +11,7 @@
     "packages/ir": { "project": ["src/**/*.ts"] },
     "packages/renderer": { "project": ["src/**/*.ts"] },
     "packages/templates": { "project": ["src/**/*.ts"] },
-    "packages/llm": { "project": ["src/**/*.ts"] }
+    "packages/llm": { "project": ["src/**/*.ts"] },
+    "packages/sandbox": { "project": ["src/**/*.ts"] }
   }
 }
