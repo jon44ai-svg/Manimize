@@ -20,8 +20,9 @@ function entry(overrides: Partial<ConceptViz>): ConceptViz {
   return {
     id: "x",
     paperId: "paper-x",
+    paperTitle: "Paper X",
     arxiv: "0000.00000",
-    title: "Paper X",
+    title: "concept x scene",
     concept: "concept x",
     explanation: "explains x",
     citation: "Doe (2026). Paper X.",
@@ -37,7 +38,7 @@ const catalog: readonly ConceptViz[] = [
     id: "d1",
     paperId: "diffusion",
     arxiv: "2006.11239",
-    title: "Denoising Diffusion",
+    paperTitle: "Denoising Diffusion Probabilistic Models",
     concept: "forward noising process",
   }),
 ];
@@ -76,14 +77,21 @@ describe("concept deep links", () => {
   });
 });
 
-describe("stub registry", () => {
+describe("concept registry", () => {
+  it("holds the real 100-concept catalog: 10 papers × 10 concepts", () => {
+    expect(conceptRegistry).toHaveLength(100);
+    expect(paperOptions(conceptRegistry).map((p) => p.count)).toEqual(
+      Array.from({ length: 10 }, () => 10),
+    );
+  });
+
   it("has unique ids and complete fields for every entry", () => {
-    expect(conceptRegistry.length).toBeGreaterThan(0);
     expect(new Set(conceptRegistry.map((e) => e.id)).size).toBe(conceptRegistry.length);
     for (const concept of conceptRegistry) {
+      expect(concept.paperTitle).not.toBe("");
       expect(concept.arxiv).not.toBe("");
       expect(concept.explanation).not.toBe("");
-      expect(concept.citation).toContain(concept.arxiv);
+      expect(concept.citation).not.toBe("");
     }
   });
 });

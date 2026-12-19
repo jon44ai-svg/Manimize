@@ -77,6 +77,7 @@
         "packages/templates/src/templates/paper-riemann.ts",
         "packages/templates/src/templates/paper-scaling.ts",
         "packages/templates/src/templates/paper-wan.ts",
+        "packages/templates/src/concepts/*.ts",
         "scripts/bench.ts",
         "packages/ir/src/expression-parser.ts"
       ],

@@ -1,10 +1,8 @@
-/* oxlint-disable max-lines -- stream E owns exactly one file per paper and
-   must hold 10 concept templates in it; splitting is the integrator's call
-   (cf. the max-lines overrides for templates/paper-*.ts in .oxlintrc.json). */
 import type { ParamDef, SceneNode } from "@manimize/ir/frame";
 import { clamp01, easeInOut } from "@manimize/renderer";
 import { COLORS, baseScene, fmt, texLabel } from "../shared.js";
-import { defineTemplate, num, type Template } from "../types.js";
+import { defineTemplate, num } from "../types.js";
+import type { ConceptViz } from "./index.js";
 
 /**
  * Concept visualizations mined from Liu 2026 (arXiv:2611.38136), "On a
@@ -16,17 +14,6 @@ import { defineTemplate, num, type Template } from "../types.js";
  * Mining notes + citations: docs/concepts/riemann-qwen.md.
  * Original scenes only; pure (params, t) -> SceneIR, deterministic.
  */
-
-export interface ConceptViz {
-  readonly id: string;
-  readonly paperId: string;
-  readonly arxiv: string;
-  readonly title: string;
-  readonly concept: string;
-  readonly explanation: string;
-  readonly citation: string;
-  readonly template: Template;
-}
 
 export interface ConceptSpec {
   readonly slug: string;
@@ -153,6 +140,7 @@ export const slider = (
  */
 export function conceptFactory(
   paperId: string,
+  paperTitle: string,
   arxiv: string,
   idPrefix: string,
   caption: string,
@@ -178,6 +166,7 @@ export function conceptFactory(
     return {
       id,
       paperId,
+      paperTitle,
       arxiv,
       title: spec.title,
       concept: spec.concept,
@@ -200,7 +189,8 @@ const scene = (id: string, title: string, params: readonly ParamDef[], nodes: Sc
 const CAPTION =
   "Liu 2026 (arXiv:2611.38136): CLAIMED complete GRH proof — not peer-reviewed. Schematic.";
 const make = conceptFactory(
-  "grh-dirichlet",
+  "riemann-grh",
+  "On a complete written proof of the Generalized Riemann Hypothesis for Dirichlet L-Functions",
   "2611.38136",
   "concept-riemann",
   CAPTION,

@@ -1,14 +1,14 @@
 {
   "papers": [
     {
-      "paperId": "ddpm",
+      "paperId": "diffusion",
       "arxiv": "2006.11239",
       "title": "Denoising Diffusion Probabilistic Models",
       "authors": "Ho, Jain, Abbeel",
       "year": 2020
     },
     {
-      "paperId": "flashattention",
+      "paperId": "flash-attention",
       "arxiv": "2205.14135",
       "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
       "authors": "Dao, Fu, Ermon, Rudra, Ré",
@@ -18,7 +18,7 @@
   "concepts": [
     {
       "id": "concept-diffusion-forward-chain",
-      "paperId": "ddpm",
+      "paperId": "diffusion",
       "arxiv": "2006.11239",
       "title": "Forward Markov noising chain",
       "concept": "Fixed Gaussian Markov chain",
@@ -35,7 +35,7 @@
     },
     {
       "id": "concept-diffusion-closed-form-jump",
-      "paperId": "ddpm",
+      "paperId": "diffusion",
       "arxiv": "2006.11239",
       "title": "Closed-form jump to x_t",
       "concept": "Sampling x_t directly from x_0",
@@ -52,7 +52,7 @@
     },
     {
       "id": "concept-diffusion-beta-schedule-snr",
-      "paperId": "ddpm",
+      "paperId": "diffusion",
       "arxiv": "2006.11239",
       "title": "Linear beta schedule and SNR",
       "concept": "Signal-to-noise ratio collapse",
@@ -69,7 +69,7 @@
     },
     {
       "id": "concept-diffusion-variational-bound",
-      "paperId": "ddpm",
+      "paperId": "diffusion",
       "arxiv": "2006.11239",
       "title": "Variational bound decomposition",
       "concept": "ELBO split into L_T, L_{t-1}, L_0",
@@ -86,7 +86,7 @@
     },
     {
       "id": "concept-diffusion-tractable-posterior",
-      "paperId": "ddpm",
+      "paperId": "diffusion",
       "arxiv": "2006.11239",
       "title": "Tractable forward posterior",
       "concept": "Gaussian posterior q(x_{t-1}|x_t,x_0)",
@@ -103,7 +103,7 @@
     },
     {
       "id": "concept-diffusion-epsilon-prediction",
-      "paperId": "ddpm",
+      "paperId": "diffusion",
       "arxiv": "2006.11239",
       "title": "Epsilon-prediction parameterization",
       "concept": "Predicting noise instead of the mean",
@@ -120,7 +120,7 @@
     },
     {
       "id": "concept-diffusion-simplified-objective",
-      "paperId": "ddpm",
+      "paperId": "diffusion",
       "arxiv": "2006.11239",
       "title": "Simplified training objective",
       "concept": "Dropping the variational weight",
@@ -137,7 +137,7 @@
     },
     {
       "id": "concept-diffusion-ancestral-sampling",
-      "paperId": "ddpm",
+      "paperId": "diffusion",
       "arxiv": "2006.11239",
       "title": "Ancestral reverse sampling",
       "concept": "Langevin-like learned denoising chain",
@@ -154,7 +154,7 @@
     },
     {
       "id": "concept-diffusion-progressive-decompression",
-      "paperId": "ddpm",
+      "paperId": "diffusion",
       "arxiv": "2006.11239",
       "title": "Progressive lossy decompression",
       "concept": "Rate-distortion over reverse time",
@@ -171,7 +171,7 @@
     },
     {
       "id": "concept-diffusion-latent-interpolation",
-      "paperId": "ddpm",
+      "paperId": "diffusion",
       "arxiv": "2006.11239",
       "title": "Latent interpolation, coarse to fine",
       "concept": "Mixing noised latents before denoising",
@@ -188,7 +188,7 @@
     },
     {
       "id": "concept-flash-memory-hierarchy",
-      "paperId": "flashattention",
+      "paperId": "flash-attention",
       "arxiv": "2205.14135",
       "title": "GPU memory hierarchy: SRAM vs HBM",
       "concept": "Small fast SRAM, large slow HBM",
@@ -205,7 +205,7 @@
     },
     {
       "id": "concept-flash-memory-bound-roofline",
-      "paperId": "flashattention",
+      "paperId": "flash-attention",
       "arxiv": "2205.14135",
       "title": "Memory-bound vs compute-bound",
       "concept": "Arithmetic intensity and the roofline",
@@ -222,7 +222,7 @@
     },
     {
       "id": "concept-flash-materialized-attention",
-      "paperId": "flashattention",
+      "paperId": "flash-attention",
       "arxiv": "2205.14135",
       "title": "Standard attention materializes N x N",
       "concept": "S and P written to HBM",
@@ -239,7 +239,7 @@
     },
     {
       "id": "concept-flash-tiling-sram",
-      "paperId": "flashattention",
+      "paperId": "flash-attention",
       "arxiv": "2205.14135",
       "title": "Tiling Q, K, V into SRAM blocks",
       "concept": "Blockwise exact attention on-chip",
@@ -256,7 +256,7 @@
     },
     {
       "id": "concept-flash-online-softmax",
-      "paperId": "flashattention",
+      "paperId": "flash-attention",
       "arxiv": "2205.14135",
       "title": "Online softmax rescaling",
       "concept": "Running max m and sum l per block",
@@ -273,7 +273,7 @@
     },
     {
       "id": "concept-flash-io-complexity",
-      "paperId": "flashattention",
+      "paperId": "flash-attention",
       "arxiv": "2205.14135",
       "title": "IO complexity and lower bound",
       "concept": "HBM accesses Theta(N^2 d^2 / M)",
@@ -290,7 +290,7 @@
     },
     {
       "id": "concept-flash-recomputation-backward",
-      "paperId": "flashattention",
+      "paperId": "flash-attention",
       "arxiv": "2205.14135",
       "title": "Recomputation in the backward pass",
       "concept": "Store O, m, l; recompute S, P",
@@ -307,7 +307,7 @@
     },
     {
       "id": "concept-flash-linear-memory-exact",
-      "paperId": "flashattention",
+      "paperId": "flash-attention",
       "arxiv": "2205.14135",
       "title": "Exact attention, linear memory",
       "concept": "O(N) extra memory, same output",
@@ -324,7 +324,7 @@
     },
     {
       "id": "concept-flash-block-sparse",
-      "paperId": "flashattention",
+      "paperId": "flash-attention",
       "arxiv": "2205.14135",
       "title": "Block-sparse FlashAttention",
       "concept": "Skipping zero blocks saves IO",
@@ -341,7 +341,7 @@
     },
     {
       "id": "concept-flash-measured-speedups",
-      "paperId": "flashattention",
+      "paperId": "flash-attention",
       "arxiv": "2205.14135",
       "title": "Measured speedups, exact attention",
       "concept": "BERT, GPT-2, LRA end-to-end gains",

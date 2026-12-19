@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { isFrameScene, parseFrameScene } from "@manimize/ir/frame";
 import docsJson from "../../../../docs/concepts/deepseek-wan.json";
-import { deepseekConcepts, type ConceptViz } from "./deepseek.js";
+import { deepseekConcepts } from "./deepseek.js";
 import { wanConcepts } from "./wan.js";
+import type { ConceptViz } from "./index.js";
 
 const ALL: readonly ConceptViz[] = [...deepseekConcepts, ...wanConcepts];
 

@@ -12,8 +12,8 @@ import { conceptRegistry, type ConceptViz } from "./registry";
 import "./concepts.css";
 
 /**
- * /concepts gallery over the concept registry (registry.ts is the seam;
- * the coordinator swaps its source for the 100-concept catalog).
+ * /concepts gallery over the 100-concept registry (registry.ts is
+ * the seam to packages/templates/src/concepts/index.ts).
  *
  * Lazy by construction: this route is code-split in router.tsx, the
  * list renders paginated text cards only (no canvas), and exactly one

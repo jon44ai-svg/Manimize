@@ -3,7 +3,7 @@
   "generatedFrom": "packages/templates/src/concepts/{riemann,qwen4}.ts exports (riemannConcepts/qwenConcepts)",
   "papers": [
     {
-      "paperId": "grh-dirichlet",
+      "paperId": "riemann-grh",
       "arxiv": "2611.38136",
       "title": "On a complete written proof of the Generalized Riemann Hypothesis for Dirichlet L-Functions",
       "authors": "Baiying Liu",
@@ -20,7 +20,7 @@
   "concepts": [
     {
       "id": "concept-riemann-grh-statement",
-      "paperId": "grh-dirichlet",
+      "paperId": "riemann-grh",
       "arxiv": "2611.38136",
       "title": "GRH: all L(s,χ) zeros on Re(s)=½",
       "concept": "Generalized Riemann hypothesis for Dirichlet L-functions",
@@ -39,7 +39,7 @@
     },
     {
       "id": "concept-riemann-prime-remainder-bound",
-      "paperId": "grh-dirichlet",
+      "paperId": "riemann-grh",
       "arxiv": "2611.38136",
       "title": "Prime remainder R(x) ≤ C·x^(−½+δ)",
       "concept": "One-sided weighted prime-remainder estimate",
@@ -58,7 +58,7 @@
     },
     {
       "id": "concept-riemann-mellin-criterion",
-      "paperId": "grh-dirichlet",
+      "paperId": "riemann-grh",
       "arxiv": "2611.38136",
       "title": "Mellin criterion excludes a zero ρ",
       "concept": "One-sided Mellin-transform zero criterion",
@@ -77,7 +77,7 @@
     },
     {
       "id": "concept-riemann-quadratic-twist",
-      "paperId": "grh-dirichlet",
+      "paperId": "riemann-grh",
       "arxiv": "2611.38136",
       "title": "Quadratic twist χ_d(n) = (n/d)",
       "concept": "Twist selection by a prime d in a prescribed class",
@@ -96,7 +96,7 @@
     },
     {
       "id": "concept-riemann-covolume-sandwich",
-      "paperId": "grh-dirichlet",
+      "paperId": "riemann-grh",
       "arxiv": "2611.38136",
       "title": "Covolume sandwich squeezes R",
       "concept": "Upper vs lower Gram-determinant (covolume) comparison",
@@ -115,7 +115,7 @@
     },
     {
       "id": "concept-riemann-translated-span",
-      "paperId": "grh-dirichlet",
+      "paperId": "riemann-grh",
       "arxiv": "2611.38136",
       "title": "Translated span fills (1−4/b²) of V",
       "concept": "Large span of translates from moment bounds",
@@ -134,7 +134,7 @@
     },
     {
       "id": "concept-riemann-theta-seesaw",
-      "paperId": "grh-dirichlet",
+      "paperId": "riemann-grh",
       "arxiv": "2611.38136",
       "title": "Theta lifts and the measured seesaw",
       "concept": "Consecutive theta lifts identified by a seesaw identity",
@@ -153,7 +153,7 @@
     },
     {
       "id": "concept-riemann-orbital-moments",
-      "paperId": "grh-dirichlet",
+      "paperId": "riemann-grh",
       "arxiv": "2611.38136",
       "title": "Orbital moments: diagonal vs mixed",
       "concept": "Diagonal/mixed moment bounds and Schur's test",
@@ -172,7 +172,7 @@
     },
     {
       "id": "concept-riemann-selmer-bounds",
-      "paperId": "grh-dirichlet",
+      "paperId": "riemann-grh",
       "arxiv": "2611.38136",
       "title": "Selmer lengths grow at most polynomially",
       "concept": "Selmer/cocycle length bounds via Galois representations",
@@ -191,7 +191,7 @@
     },
     {
       "id": "concept-riemann-product-formula",
-      "paperId": "grh-dirichlet",
+      "paperId": "riemann-grh",
       "arxiv": "2611.38136",
       "title": "Product formula: local heights cancel",
       "concept": "Product formula over places balancing determinant factors",

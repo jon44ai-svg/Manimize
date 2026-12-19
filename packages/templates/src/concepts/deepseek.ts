@@ -1,21 +1,7 @@
-/* oxlint-disable max-lines -- 10 concept templates in one owned file, like paper-*.ts exemptions */
 import type { ParamDef, SceneNode, Vec2 } from "@manimize/ir/frame";
 import { COLORS, baseScene, fmt, texLabel } from "../shared.js";
-import { defineTemplate, num, type Template } from "../types.js";
-
-/** One paper concept, visualized as an original template (stream D).
- *  `title`/`concept` are per-concept; paper identity rides along so a
- *  registry/UI can group without a separate paper lookup. */
-export interface ConceptViz {
-  readonly id: string;
-  readonly paperId: string;
-  readonly arxiv: string;
-  readonly title: string;
-  readonly concept: string;
-  readonly explanation: string;
-  readonly citation: string;
-  readonly template: Template;
-}
+import { defineTemplate, num } from "../types.js";
+import type { ConceptViz } from "./index.js";
 
 /* Compact scene primitives shared with wan.ts (same stream, DRY).
  * Coordinates are world units in the fixed [-8,8]x[-4.5,4.5] frame. */
@@ -117,6 +103,7 @@ interface VizSpec {
 }
 interface PaperRef {
   readonly paperId: string;
+  readonly paperTitle: string;
   readonly arxiv: string;
   readonly prefix: string;
   readonly label: string;
@@ -157,6 +144,7 @@ export const makeViz =
     return {
       id,
       paperId: paper.paperId,
+      paperTitle: paper.paperTitle,
       arxiv: paper.arxiv,
       title,
       concept: spec.concept,
@@ -168,6 +156,7 @@ export const makeViz =
 
 const viz = makeViz({
   paperId: "deepseek-r1",
+  paperTitle: "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
   arxiv: "2501.12948",
   prefix: "concept-deepseek",
   label: "DeepSeek-R1",

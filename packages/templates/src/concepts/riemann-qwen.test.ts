@@ -1,8 +1,9 @@
 import doc from "../../../../docs/concepts/riemann-qwen.json";
 import { describe, expect, it } from "vitest";
 import { isFrameScene, parseFrameScene } from "@manimize/ir/frame";
-import { riemannConcepts, type ConceptViz } from "./riemann.js";
+import { riemannConcepts } from "./riemann.js";
 import { qwenConcepts } from "./qwen4.js";
+import type { ConceptViz } from "./index.js";
 
 const all: readonly ConceptViz[] = [...riemannConcepts, ...qwenConcepts];
 
@@ -15,7 +16,7 @@ describe("concept streams E (Riemann GRH + Qwen4)", () => {
     for (const c of riemannConcepts) {
       expect(c.id.startsWith("concept-riemann-")).toBe(true);
       expect(c.arxiv).toBe("2611.38136");
-      expect(c.paperId).toBe("grh-dirichlet");
+      expect(c.paperId).toBe("riemann-grh");
     }
     for (const c of qwenConcepts) {
       expect(c.id.startsWith("concept-qwen-")).toBe(true);

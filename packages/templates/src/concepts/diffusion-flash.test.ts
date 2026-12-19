@@ -1,8 +1,9 @@
 import docsJson from "../../../../docs/concepts/diffusion-flash.json";
 import { describe, expect, it } from "vitest";
 import { isFrameScene, parseFrameScene } from "@manimize/ir/frame";
-import { alphaBarAt, diffusionConcepts, type ConceptViz } from "./diffusion.js";
+import { alphaBarAt, diffusionConcepts } from "./diffusion.js";
 import { flashConcepts } from "./flashattention.js";
+import type { ConceptViz } from "./index.js";
 
 const all: readonly ConceptViz[] = [...diffusionConcepts, ...flashConcepts];
 
@@ -28,12 +29,12 @@ describe("concepts stream B registry", () => {
     expect(new Set(all.map((c) => c.concept)).size).toBe(20);
     for (const c of diffusionConcepts) {
       expect(c.id).toMatch(/^concept-diffusion-[a-z0-9-]+$/);
-      expect(c.paperId).toBe("ddpm");
+      expect(c.paperId).toBe("diffusion");
       expect(c.arxiv).toBe("2006.11239");
     }
     for (const c of flashConcepts) {
       expect(c.id).toMatch(/^concept-flash-[a-z0-9-]+$/);
-      expect(c.paperId).toBe("flashattention");
+      expect(c.paperId).toBe("flash-attention");
       expect(c.arxiv).toBe("2205.14135");
     }
   });

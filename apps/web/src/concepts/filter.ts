@@ -32,7 +32,7 @@ export function paperOptions(registry: readonly ConceptViz[]): readonly PaperOpt
     const existing = byPaperId.get(entry.paperId);
     byPaperId.set(entry.paperId, {
       paperId: entry.paperId,
-      title: entry.title,
+      title: entry.paperTitle,
       arxiv: entry.arxiv,
       count: (existing?.count ?? 0) + 1,
     });
@@ -41,7 +41,15 @@ export function paperOptions(registry: readonly ConceptViz[]): readonly PaperOpt
 }
 
 function haystack(entry: ConceptViz): string {
-  return [entry.concept, entry.title, entry.explanation, entry.citation, entry.arxiv, entry.paperId]
+  return [
+    entry.concept,
+    entry.title,
+    entry.paperTitle,
+    entry.explanation,
+    entry.citation,
+    entry.arxiv,
+    entry.paperId,
+  ]
     .join(" ")
     .toLowerCase();
 }

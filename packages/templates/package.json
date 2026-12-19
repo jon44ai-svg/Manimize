@@ -7,6 +7,10 @@
     ".": {
       "default": "./dist/index.js",
       "types": "./dist/index.d.ts"
+    },
+    "./concepts": {
+      "default": "./dist/concepts/index.js",
+      "types": "./dist/concepts/index.d.ts"
     }
   },
   "scripts": {

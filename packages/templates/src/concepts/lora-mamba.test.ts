@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { isFrameScene, parseFrameScene } from "@manimize/ir/frame";
-import { loraConcepts, type ConceptViz } from "./lora.js";
+import { loraConcepts } from "./lora.js";
 import { mambaConcepts } from "./mamba.js";
+import type { ConceptViz } from "./index.js";
 
 const groups: readonly (readonly [string, string, readonly ConceptViz[]])[] = [
   ["lora", "2106.09685", loraConcepts],

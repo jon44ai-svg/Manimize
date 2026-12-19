@@ -23,7 +23,7 @@ export function ConceptScene({ concept, onBack }: { concept: ConceptViz; onBack:
       </p>
       <h2>{concept.concept}</h2>
       <p className="card-meta">
-        {concept.title} ·{" "}
+        {concept.paperTitle} ·{" "}
         <a href={`https://arxiv.org/abs/${concept.arxiv}`}>arXiv:{concept.arxiv}</a>
       </p>
       <Stage key={template.id} template={template} params={params} controls />
@@ -53,7 +53,7 @@ export function ConceptScene({ concept, onBack }: { concept: ConceptViz; onBack:
       <h3>What this shows</h3>
       <p data-testid="concept-explanation">{concept.explanation}</p>
       <p className="card-meta concept-citation" data-testid="concept-citation">
-        {concept.citation}
+        {concept.paperTitle} — {concept.citation} · arXiv:{concept.arxiv}
       </p>
     </section>
   );

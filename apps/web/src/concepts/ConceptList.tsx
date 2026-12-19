@@ -58,7 +58,8 @@ function ConceptCard({
     <article data-testid="concept-card" className="card concept-card">
       <h3>{entry.concept}</h3>
       <p className="card-meta">
-        {entry.title} · <a href={`https://arxiv.org/abs/${entry.arxiv}`}>arXiv:{entry.arxiv}</a>
+        {entry.paperTitle} ·{" "}
+        <a href={`https://arxiv.org/abs/${entry.arxiv}`}>arXiv:{entry.arxiv}</a>
       </p>
       <p>{entry.explanation}</p>
       <button

@@ -1,6 +1,7 @@
 import type { ParamDef, SceneNode } from "@manimize/ir/frame";
 import { COLORS, baseScene, fmt, texLabel } from "../shared.js";
-import { defineTemplate, num, type Template } from "../types.js";
+import { defineTemplate, num } from "../types.js";
+import type { ConceptViz } from "./index.js";
 
 /**
  * Attention Is All You Need (Vaswani et al., 2017), arXiv:1706.03762 —
@@ -8,17 +9,6 @@ import { defineTemplate, num, type Template } from "../types.js";
  * and scene helpers reused by scaling.ts. Toy embeddings/weights are
  * hand-chosen for legibility; no figures or text are copied.
  */
-/** One visualizable paper concept + its interactive template (coordinator unifies). */
-export interface ConceptViz {
-  readonly id: string;
-  readonly paperId: string;
-  readonly arxiv: string;
-  readonly title: string;
-  readonly concept: string;
-  readonly explanation: string;
-  readonly citation: string;
-  readonly template: Template;
-}
 type Nodes = (v: number, u: number) => SceneNode[];
 /** Positional concept spec; slug/id are derived from the concept name. */
 export const defineConcept = (
@@ -144,7 +134,7 @@ export function curve(
   });
   return { id, kind: "plot", points, style: { stroke: color, width, ...(dash ? { dash } : {}) } };
 }
-export const grid = (
+const grid = (
   id: string,
   rows: readonly (readonly number[])[],
   x: number,
@@ -190,7 +180,7 @@ export const bars = (
     );
   }),
 ];
-export const softmax = (xs: readonly number[]): number[] => {
+const softmax = (xs: readonly number[]): number[] => {
   const m = Math.max(...xs);
   const e = xs.map((x) => Math.exp(x - m));
   const s = e.reduce((a, b) => a + b, 0);
@@ -211,6 +201,7 @@ const slugify = (s: string): string =>
     .replace(/^-|-$/g, "");
 export function conceptList(
   paperId: string,
+  paperTitle: string,
   arxiv: string,
   prefix: string,
   specs: readonly ConceptSpec[],
@@ -255,6 +246,7 @@ export function conceptList(
     return {
       id,
       paperId,
+      paperTitle,
       arxiv,
       title: spec.concept,
       concept: spec.concept,
@@ -266,7 +258,8 @@ export function conceptList(
 }
 const TOKENS = ["the", "cat", "sat", "on", "the", "mat", "softly", "now"];
 export const attentionConcepts: readonly ConceptViz[] = conceptList(
-  "paper-attention",
+  "attention",
+  "Attention Is All You Need",
   "1706.03762",
   "concept-attention",
   [

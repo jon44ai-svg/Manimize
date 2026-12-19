@@ -1,4 +1,3 @@
-/* oxlint-disable max-lines -- 10 concept templates in one owned file, like paper-*.ts exemptions */
 import type { ParamDef } from "@manimize/ir/frame";
 import { COLORS, fmt } from "../shared.js";
 import {
@@ -16,14 +15,15 @@ import {
   sig,
   tex,
   txt,
-  type ConceptViz,
 } from "./deepseek.js";
+import type { ConceptViz } from "./index.js";
 
 /** Wan-Animate-2 concepts (stream D). Original visualizations only:
  *  diagrams/curves derived from the paper's mechanisms and numbers,
  *  no figures, frames, or text reproduced from the PDF. */
 const viz = makeViz({
   paperId: "wan-animate-2",
+  paperTitle: "Wan-Animate-2: Pushing the Application Boundaries of Character Animation",
   arxiv: "2608.06009",
   prefix: "concept-wan",
   label: "Wan-Animate-2",

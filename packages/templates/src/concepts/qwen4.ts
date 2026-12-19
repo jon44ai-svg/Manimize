@@ -1,6 +1,3 @@
-/* oxlint-disable max-lines -- stream E owns exactly one file per paper and
-   must hold 10 concept templates in it; splitting is the integrator's call
-   (cf. the max-lines overrides for templates/paper-*.ts in .oxlintrc.json). */
 import type { SceneNode } from "@manimize/ir/frame";
 import { COLORS, fmt, texLabel } from "../shared.js";
 import { num } from "../types.js";
@@ -17,8 +14,8 @@ import {
   seg,
   slider,
   text,
-  type ConceptViz,
 } from "./riemann.js";
+import type { ConceptViz } from "./index.js";
 
 /**
  * Concept visualizations mined from Yadav, Kumar & Zhao 2026
@@ -34,6 +31,7 @@ const CAPTION =
   "Yadav et al. 2026 (arXiv:2612.17856): measured on one H100 NVL; curves between measured points are schematic.";
 const concept = conceptFactory(
   "qwen4-35b-a3b",
+  "Qwen4-35B-A3B on One H100: A Deployment-Centric Analysis of a Hybrid Linear/Sparse-Attention Mixture-of-Experts Model",
   "2612.17856",
   "concept-qwen",
   CAPTION,

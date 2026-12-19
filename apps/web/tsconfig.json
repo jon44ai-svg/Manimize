@@ -11,6 +11,7 @@
       "@manimize/renderer": ["../../packages/renderer/src/index.ts"],
       "@manimize/renderer/three": ["../../packages/renderer/src/three.ts"],
       "@manimize/templates": ["../../packages/templates/src/index.ts"],
+      "@manimize/templates/concepts": ["../../packages/templates/src/concepts/index.ts"],
       "@manimize/llm": ["../../packages/llm/src/index.ts"],
       "@manimize/manim-shim": ["../../packages/manim-shim/src/index.ts"],
       "@manimize/sandbox": ["../../packages/sandbox/src/index.ts"],

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { isFrameScene, parseFrameScene } from "@manimize/ir/frame";
 import { defaultParams, resolveParams } from "../types.js";
-import { attentionConcepts, type ConceptViz } from "./attention.js";
+import { attentionConcepts } from "./attention.js";
 import { scalingConcepts } from "./scaling.js";
+import type { ConceptViz } from "./index.js";
 
 const ALL: readonly ConceptViz[] = [...attentionConcepts, ...scalingConcepts];
 
@@ -15,12 +16,12 @@ describe("concept catalogs", () => {
     for (const c of attentionConcepts) {
       expect(c.id).toMatch(/^concept-attention-[a-z0-9-]+$/);
       expect(c.arxiv).toBe("1706.03762");
-      expect(c.paperId).toBe("paper-attention");
+      expect(c.paperId).toBe("attention");
     }
     for (const c of scalingConcepts) {
       expect(c.id).toMatch(/^concept-scaling-[a-z0-9-]+$/);
       expect(c.arxiv).toBe("2001.08361");
-      expect(c.paperId).toBe("paper-scaling");
+      expect(c.paperId).toBe("scaling-laws");
     }
   });
 

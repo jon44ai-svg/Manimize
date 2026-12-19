@@ -14,8 +14,8 @@ import {
   rect,
   slider,
   txt,
-  type ConceptViz,
 } from "./attention.js";
+import type { ConceptViz } from "./index.js";
 
 /**
  * Scaling Laws for Neural Language Models (Kaplan et al., 2020),
@@ -51,7 +51,8 @@ const crossX = (fn: (x: number) => number, target: number, x0: number, x1: numbe
 };
 
 export const scalingConcepts: readonly ConceptViz[] = conceptList(
-  "paper-scaling",
+  "scaling-laws",
+  "Scaling Laws for Neural Language Models",
   "2001.08361",
   "concept-scaling",
   [

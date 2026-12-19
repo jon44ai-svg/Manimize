@@ -1,9 +1,7 @@
-/* oxlint-disable max-lines -- ten concept templates in one owned file, like the exempt
-   paper-*.ts templates; integrator may prefer an .oxlintrc.json override instead. */
 import type { SceneNode } from "@manimize/ir/frame";
 import { COLORS, baseScene, fmt, texLabel } from "../shared.js";
 import { defineTemplate, num } from "../types.js";
-import type { ConceptViz } from "./lora.js";
+import type { ConceptViz } from "./index.js";
 
 const B = { xMin: -8, xMax: 8, yMin: -4.5, yMax: 4.5 };
 const DUR = 8;
@@ -192,6 +190,7 @@ function make(s: Spec): ConceptViz {
   return {
     id,
     paperId: "mamba",
+    paperTitle: "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
     arxiv: "2312.00752",
     title: s.title,
     concept: s.concept,

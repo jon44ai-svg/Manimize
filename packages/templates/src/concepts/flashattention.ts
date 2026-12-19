@@ -1,9 +1,10 @@
 import type { SceneNode } from "@manimize/ir/frame";
 import { COLORS } from "../shared.js";
 import { conceptFactory, labeled, vizNodes, vizRect, type ConceptSpec } from "./diffusion.js";
+import type { ConceptViz } from "./index.js";
 
 /** Grid renderer for attention-matrix concepts; other modes reuse vizNodes
- * from diffusion.ts, which also defines ConceptViz and the shared engine. */
+ * from diffusion.ts, which defines the shared engine (type: ./index.ts). */
 function gridNodes(...[mode, values, u]: Parameters<typeof vizNodes>): SceneNode[] {
   if (mode !== "grid") return vizNodes(mode, values, u);
   const cols = Math.ceil(Math.sqrt(values.length));
@@ -22,8 +23,14 @@ function gridNodes(...[mode, values, u]: Parameters<typeof vizNodes>): SceneNode
     ]),
   );
 }
-const defineFlash = conceptFactory("flashattention", "2205.14135", "flash", gridNodes);
-export const flashConcepts: readonly ReturnType<typeof defineFlash>[] = (
+const defineFlash = conceptFactory(
+  "flash-attention",
+  "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+  "2205.14135",
+  "flash",
+  gridNodes,
+);
+export const flashConcepts: readonly ConceptViz[] = (
   [
     [
       ["memory-hierarchy", "GPU memory hierarchy: SRAM vs HBM", "Small fast SRAM, large slow HBM"],

@@ -1,19 +1,7 @@
 import type { ParamDef, SceneNode } from "@manimize/ir/frame";
 import { COLORS, baseScene, fmt, texLabel } from "../shared.js";
-import { defineTemplate, num, type Template } from "../types.js";
-/** One mined paper concept plus its original interactive visualization.
- * max-lines exception (like templates/paper-*.ts): 10 concepts + shared
- * engine in one owned file; integrator to add the oxlint override. */
-export interface ConceptViz {
-  readonly id: string;
-  readonly paperId: string;
-  readonly arxiv: string;
-  readonly title: string;
-  readonly concept: string;
-  readonly explanation: string;
-  readonly citation: string;
-  readonly template: Template;
-}
+import { defineTemplate, num } from "../types.js";
+import type { ConceptViz } from "./index.js";
 export type VizMode = "bars" | "curve" | "grid" | "chain";
 export type LabeledValue = readonly [string, number];
 type ParamSpec = readonly [string, string, number, number, number, string];
@@ -24,9 +12,9 @@ type Cite = readonly [string, VizMode, ParamSpec];
 export type ConceptSpec = readonly [Meta, Cite, string, string, Series];
 const DURATION = 8;
 const BOUNDS = { xMin: -8, xMax: 8, yMin: -4.5, yMax: 4.5 };
-export const PALETTE = [COLORS.blue, COLORS.green, COLORS.orange, COLORS.purple, COLORS.pink];
+const PALETTE = [COLORS.blue, COLORS.green, COLORS.orange, COLORS.purple, COLORS.pink];
 const LABEL_STYLE = { fill: COLORS.muted, fontSize: 13 };
-export function vizLabel(id: string, x: number, y: number, text: string): SceneNode {
+function vizLabel(id: string, x: number, y: number, text: string): SceneNode {
   return { id, kind: "text", at: [x, y], text, align: "center", style: LABEL_STYLE };
 }
 type RectArgs = readonly [string, number, number, number, number, string, number];
@@ -94,7 +82,13 @@ export function vizNodes(mode: VizMode, values: readonly LabeledValue[], u: numb
     return nodes;
   });
 }
-export function conceptFactory(paperId: string, arxiv: string, prefix: string, render = vizNodes) {
+export function conceptFactory(
+  paperId: string,
+  paperTitle: string,
+  arxiv: string,
+  prefix: string,
+  render = vizNodes,
+) {
   return (spec: ConceptSpec): ConceptViz => {
     const [[slug, title, concept], [citation, mode, paramSpec], explanation, tex, series] = spec;
     const [key, label, min, max, def, paramTex] = paramSpec;
@@ -136,10 +130,15 @@ export function conceptFactory(paperId: string, arxiv: string, prefix: string, r
           ],
         ),
     });
-    return { id, paperId, arxiv, title, concept, explanation, citation, template };
+    return { id, paperId, paperTitle, arxiv, title, concept, explanation, citation, template };
   };
 }
-const defineDiffusion = conceptFactory("ddpm", "2006.11239", "diffusion");
+const defineDiffusion = conceptFactory(
+  "diffusion",
+  "Denoising Diffusion Probabilistic Models",
+  "2006.11239",
+  "diffusion",
+);
 export const diffusionConcepts: readonly ConceptViz[] = (
   [
     [

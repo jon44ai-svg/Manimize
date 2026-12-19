@@ -15,6 +15,11 @@ export * from "./types.js";
 export * from "./papers.js";
 export * from "./math.js";
 export { COLORS, BG } from "./shared.js";
+// allConcepts/ConceptViz are deliberately NOT barrel-exported here:
+// importing them via this entry would pull all 100 concept scenes into
+// every consumer's bundle. Use the "@manimize/templates/concepts"
+// subpath (packages/templates/src/concepts/index.ts) instead, which
+// keeps the catalog in the lazy /concepts gallery chunk.
 export {
   binarySearch,
   derivativeTangent,

@@ -1,20 +1,8 @@
-/* oxlint-disable max-lines -- ten concept templates in one owned file, like the exempt
-   paper-*.ts templates; integrator may prefer an .oxlintrc.json override instead. */
 import type { SceneNode } from "@manimize/ir/frame";
 import { COLORS, baseScene, fmt, texLabel } from "../shared.js";
-import { defineTemplate, num, type Template } from "../types.js";
+import { defineTemplate, num } from "../types.js";
+import type { ConceptViz } from "./index.js";
 
-/** One paper concept + its original, deterministic visualization template. */
-export interface ConceptViz {
-  readonly id: string;
-  readonly paperId: string;
-  readonly arxiv: string;
-  readonly title: string;
-  readonly concept: string;
-  readonly explanation: string;
-  readonly citation: string;
-  readonly template: Template;
-}
 const B = { xMin: -8, xMax: 8, yMin: -4.5, yMax: 4.5 };
 const DUR = 8;
 type Draw = (v: number, u: number) => SceneNode[];
@@ -182,6 +170,7 @@ function make(s: Spec): ConceptViz {
   return {
     id,
     paperId: "lora",
+    paperTitle: "LoRA: Low-Rank Adaptation of Large Language Models",
     arxiv: "2106.09685",
     title: s.title,
     concept: s.concept,
