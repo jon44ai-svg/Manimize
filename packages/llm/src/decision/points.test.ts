@@ -27,7 +27,11 @@ const templates: readonly TemplateCandidate[] = [
 function callWith(answers: Readonly<Record<string, DecisionAnswer>>): DecisionCall {
   const port: DecisionPort = {
     decide: () =>
-      Promise.resolve({ model: "jev-latest", answers, usage: { inputTokens: 1, outputTokens: 1 } }),
+      Promise.resolve({
+        model: "jev-latest",
+        answers,
+        usage: { inputTokens: 1, outputTokens: 1, costUsd: 0.000002, reasoningTokens: null },
+      }),
   };
   return { port, provider, apiKey: "key", fetchFn };
 }
@@ -47,6 +51,12 @@ describe("decision points with Jev answers", () => {
     );
     expect(confident.decision).toBe("patch-edit");
     expect(confident.log.source).toBe("jev");
+    expect(confident.log.usage).toEqual({
+      inputTokens: 1,
+      outputTokens: 1,
+      costUsd: 0.000002,
+      reasoningTokens: null,
+    });
     const unsure = await routeIntent(
       callWith({
         intent: {

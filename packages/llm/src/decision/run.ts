@@ -7,14 +7,15 @@ import type {
   DecisionProviderConfig,
   DecisionQuestion,
   FetchFn,
+  TokenUsage,
 } from "../types.js";
 
 /**
  * Shared plumbing for the five decision points: one timed Jev call, or a
  * deterministic fallback. A point never throws — unconfigured provider,
  * timeout, provider error, and unusable answers all land in the fallback,
- * and every outcome produces a DecisionLogEntry (summaries never contain
- * prompt text).
+ * and every outcome produces a DecisionLogEntry carrying the call's usage
+ * when one was billed (summaries never contain prompt text).
  */
 
 export interface DecisionCall {
@@ -44,6 +45,7 @@ function makeLog(
   summary: string,
   probabilities: Readonly<Record<string, number>>,
   startedAtMs: number,
+  usage: TokenUsage | null,
 ): DecisionLogEntry {
   logCounter += 1;
   return {
@@ -54,6 +56,7 @@ function makeLog(
     summary,
     probabilities,
     latencyMs: Math.max(0, Math.round(performance.now() - startedAtMs)),
+    usage,
   };
 }
 
@@ -64,7 +67,8 @@ export function fallbackOutcome<T>(
   probabilities: Readonly<Record<string, number>>,
   startedAtMs: number,
 ): DecisionOutcome<T> {
-  return { decision, log: makeLog(point, "fallback", summary, probabilities, startedAtMs) };
+  // Heuristic fallback: no decision call was billed for this entry.
+  return { decision, log: makeLog(point, "fallback", summary, probabilities, startedAtMs, null) };
 }
 
 export async function runDecision<T>(input: {
@@ -102,17 +106,18 @@ export async function runDecision<T>(input: {
       }),
     )
     .then(
-      (result) => result.answers,
+      (result) => ({ answers: result.answers, usage: result.usage }),
       () => null,
     );
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
   const timedOut = new Promise<null>((resolve) => {
     timeoutId = setTimeout(() => resolve(null), GENERATION_LIMITS.decisionTimeoutMs);
   });
-  const answers = await Promise.race([attempt, timedOut]);
+  const answered = await Promise.race([attempt, timedOut]);
   clearTimeout(timer);
   if (timeoutId !== null) clearTimeout(timeoutId);
-  if (answers === null) return fallback("decision call failed or timed out");
+  if (answered === null) return fallback("decision call failed or timed out");
+  const { answers, usage } = answered;
   let interpreted: Interpreted<T> | null;
   try {
     interpreted = input.interpret(answers);
@@ -121,16 +126,25 @@ export async function runDecision<T>(input: {
   }
   if (interpreted === null) return fallback("decision answer unusable");
   if (interpreted.kind === "fallback") {
-    return fallbackOutcome(
+    // The decision model answered but its answer was not trusted; the
+    // call was still billed, so its usage rides on the fallback entry.
+    const log = makeLog(
       input.point,
-      interpreted.decision,
+      "fallback",
       interpreted.summary,
       interpreted.probabilities,
       startedAtMs,
+      usage,
     );
+    return { decision: interpreted.decision, log };
   }
-  return {
-    decision: interpreted.decision,
-    log: makeLog(input.point, "jev", interpreted.summary, interpreted.probabilities, startedAtMs),
-  };
+  const log = makeLog(
+    input.point,
+    "jev",
+    interpreted.summary,
+    interpreted.probabilities,
+    startedAtMs,
+    usage,
+  );
+  return { decision: interpreted.decision, log };
 }

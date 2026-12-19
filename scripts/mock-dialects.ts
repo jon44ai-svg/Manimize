@@ -87,6 +87,7 @@ export function systemOne(res: ServerResponse, body: Json): void {
   sendJson(res, 200, {
     model: str(body["model"]) || "mock-decision",
     answers,
-    usage: { input_tokens: 1, output_tokens: 1 },
+    // cost mirrors OpenRouter's System-One usage.cost.
+    usage: { input_tokens: 1, output_tokens: 1, cost: 0.000002 },
   });
 }

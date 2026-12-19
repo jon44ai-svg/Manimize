@@ -5,16 +5,11 @@ import {
   type ChatResult,
   type StructuredMode,
 } from "../types.js";
-import {
-  collectStream,
-  emitWholeText,
-  mergeUsage,
-  usageFrom,
-  type StreamState,
-} from "./dialect.js";
+import { appendReasoning, collectStream, resultOrEmpty, type StreamState } from "./dialect.js";
 import { callProvider, readJsonBody } from "./http.js";
 import { arrayField, isRecord, recordField, stringField, type JsonRecord } from "./json.js";
 import { isEventStream } from "./sse.js";
+import { mergeUsage, usageFrom } from "./usage.js";
 
 /** Anthropic Messages dialect: system is top-level, structured output is a
  * forced tool whose input is the result JSON. json-object has no wire field
@@ -70,21 +65,28 @@ function textFromBlocks(payload: JsonRecord): string {
   return text;
 }
 
+/** Extended-thinking blocks; redacted_thinking carries no readable text. */
+function reasoningFromBlocks(payload: JsonRecord): string {
+  let text = "";
+  for (const block of arrayField(payload, "content")) {
+    if (isRecord(block) && stringField(block, "type") === "thinking") {
+      text += stringField(block, "thinking") ?? "";
+    }
+  }
+  return text;
+}
+
 function resultFromJson(request: ChatRequest, payload: unknown): ChatResult {
   if (!isRecord(payload)) {
     throw new LlmError("bad_response", `${request.provider.name} returned an unexpected shape.`);
   }
-  const text = textFromBlocks(payload);
-  if (text === "") {
-    throw new LlmError("bad_response", `${request.provider.name} returned no completion text.`);
-  }
-  emitWholeText(request, text);
-  return {
-    text,
+  return resultOrEmpty(request, {
+    text: textFromBlocks(payload),
+    reasoningText: reasoningFromBlocks(payload),
     usage: usageFrom(recordField(payload, "usage")),
     model: stringField(payload, "model") ?? request.provider.model,
     finishReason: stringField(payload, "stop_reason"),
-  };
+  });
 }
 
 function applyEvent(request: ChatRequest, state: StreamState, event: JsonRecord): void {
@@ -102,6 +104,9 @@ function applyEvent(request: ChatRequest, state: StreamState, event: JsonRecord)
   if (type === "content_block_delta") {
     const delta = recordField(event, "delta");
     if (delta !== null) {
+      if (stringField(delta, "type") === "thinking_delta") {
+        appendReasoning(state, stringField(delta, "thinking") ?? "");
+      }
       const piece = stringField(delta, "text") ?? stringField(delta, "partial_json") ?? "";
       if (piece !== "") {
         state.text += piece;

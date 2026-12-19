@@ -64,10 +64,14 @@ function addNullable(a: number | null, b: number | null): number | null {
   return a + b;
 }
 
+/** Accumulated across repair/degradation calls; a field no call reported
+ * stays null (never zero), cost sums only provider-reported costs. */
 export function addUsage(total: TokenUsage, next: TokenUsage): TokenUsage {
   return {
     inputTokens: addNullable(total.inputTokens, next.inputTokens),
     outputTokens: addNullable(total.outputTokens, next.outputTokens),
+    costUsd: addNullable(total.costUsd, next.costUsd),
+    reasoningTokens: addNullable(total.reasoningTokens, next.reasoningTokens),
   };
 }
 

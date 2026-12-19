@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AUTH_STYLES, PROTOCOLS, STRUCTURED_MODES } from "../types.js";
+import { tokenUsage } from "./usage.js";
 import { createLlmClient } from "./client.js";
 import {
   bodyRecord,
@@ -32,7 +33,7 @@ describe("openai-responses dialect", () => {
     const provider = providerWith({ protocol: PROTOCOLS.openAiResponses });
     const result = await client.complete(requestWith(provider, fetchFn, deltas));
     expect(result.text).toBe('{"kind":"patch"}');
-    expect(result.usage).toEqual({ inputTokens: 20, outputTokens: 9 });
+    expect(result.usage).toEqual(tokenUsage(20, 9, null, null));
     expect(result.finishReason).toBe("completed");
     const call = calls[0];
     if (call === undefined) throw new Error("no call");
@@ -112,7 +113,7 @@ describe("anthropic dialect", () => {
     );
     const result = await client.complete(requestWith(anthropic, fetchFn, deltas));
     expect(result.text).toBe('{"kind":"scene"}');
-    expect(result.usage).toEqual({ inputTokens: 30, outputTokens: 12 });
+    expect(result.usage).toEqual(tokenUsage(30, 12, null, null));
     expect(result.finishReason).toBe("tool_use");
     const call = calls[0];
     if (call === undefined) throw new Error("no call");
@@ -141,6 +142,6 @@ describe("anthropic dialect", () => {
     };
     const result = await client.complete(requestWith(provider, fetchFn, []));
     expect(result.text).toBe('{"kind":"clarify"}');
-    expect(result.usage).toEqual({ inputTokens: 5, outputTokens: 6 });
+    expect(result.usage).toEqual(tokenUsage(5, 6, null, null));
   });
 });

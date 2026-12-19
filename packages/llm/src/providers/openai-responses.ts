@@ -5,16 +5,11 @@ import {
   type ChatResult,
   type StructuredMode,
 } from "../types.js";
-import {
-  collectStream,
-  emitWholeText,
-  mergeUsage,
-  usageFrom,
-  type StreamState,
-} from "./dialect.js";
+import { appendReasoning, collectStream, resultOrEmpty, type StreamState } from "./dialect.js";
 import { callProvider, readJsonBody } from "./http.js";
 import { arrayField, isRecord, recordField, stringField, type JsonRecord } from "./json.js";
 import { isEventStream } from "./sse.js";
+import { mergeUsage, usageFrom } from "./usage.js";
 
 /** OpenAI Responses dialect: input items in, output items / typed SSE
  * events out, structured output under text.format. */
@@ -72,25 +67,40 @@ function textFromOutput(payload: JsonRecord): string {
   return text;
 }
 
+/** Reasoning summary/text from output items of type "reasoning". */
+function reasoningFromOutput(payload: JsonRecord): string {
+  let text = "";
+  for (const item of arrayField(payload, "output")) {
+    if (!isRecord(item) || stringField(item, "type") !== "reasoning") continue;
+    for (const part of [...arrayField(item, "summary"), ...arrayField(item, "content")]) {
+      if (isRecord(part)) text += stringField(part, "text") ?? "";
+    }
+  }
+  return text;
+}
+
 function resultFromJson(request: ChatRequest, payload: unknown): ChatResult {
   if (!isRecord(payload)) {
     throw new LlmError("bad_response", `${request.provider.name} returned an unexpected shape.`);
   }
-  const text = stringField(payload, "output_text") ?? textFromOutput(payload);
-  if (text === "") {
-    throw new LlmError("bad_response", `${request.provider.name} returned no completion text.`);
-  }
-  emitWholeText(request, text);
-  return {
-    text,
+  return resultOrEmpty(request, {
+    text: stringField(payload, "output_text") ?? textFromOutput(payload),
+    reasoningText: reasoningFromOutput(payload),
     usage: usageFrom(recordField(payload, "usage")),
     model: stringField(payload, "model") ?? request.provider.model,
     finishReason: stringField(payload, "status"),
-  };
+  });
 }
 
 function applyEvent(request: ChatRequest, state: StreamState, event: JsonRecord): void {
   const type = stringField(event, "type") ?? "";
+  if (
+    type === "response.reasoning_summary_text.delta" ||
+    type === "response.reasoning_text.delta"
+  ) {
+    appendReasoning(state, stringField(event, "delta") ?? "");
+    return;
+  }
   if (type === "response.output_text.delta" || type === "response.function_call_arguments.delta") {
     const piece = stringField(event, "delta") ?? "";
     if (piece !== "") {

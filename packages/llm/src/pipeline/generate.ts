@@ -20,7 +20,7 @@ export async function generateScene(input: GenerationInput): Promise<GenerationR
   const fsm = new GenerationFsm();
   const run: RunState = {
     attempts: 0,
-    usage: { inputTokens: null, outputTokens: null },
+    usage: { inputTokens: null, outputTokens: null, costUsd: null, reasoningTokens: null },
     rawLastOutput: null,
     issues: [],
   };

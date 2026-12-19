@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { tokenUsage } from "../providers/usage.js";
 import type { DecisionProviderConfig, FetchFn } from "../types.js";
 import { createDecisionClient } from "./client.js";
 import { DECISION_PRESETS, decisionPresetById } from "./presets.js";
@@ -106,7 +107,7 @@ describe("createDecisionClient", () => {
       '"criteria":{"true":"It is unsafe"}',
     );
     expect(result.model).toBe("jev-1.14.0");
-    expect(result.usage).toEqual({ inputTokens: 120, outputTokens: 12 });
+    expect(result.usage).toEqual(tokenUsage(120, 12, 0.001, null));
     expect(result.answers["unsafe"]).toEqual({ type: "noul", noul: 0.04 });
     expect(result.answers["quality"]).toEqual({
       type: "score",
@@ -142,6 +143,6 @@ describe("createDecisionClient", () => {
       ),
     );
     expect(result.model).toBe("jev-latest");
-    expect(result.usage).toEqual({ inputTokens: null, outputTokens: null });
+    expect(result.usage).toEqual(tokenUsage(null, null, null, null));
   });
 });

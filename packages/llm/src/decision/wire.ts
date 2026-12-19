@@ -7,8 +7,9 @@ import type { DecisionAnswer, DecisionQuestion } from "../types.js";
  * but `{ true, false }` on the wire (a non-null string describes the true
  * case), and score `probabilities` is an object keyed by level number (plus
  * a `legend`) on the wire but an ordered array in our contract. Array-form
- * score probabilities from compatible custom servers are also accepted, and
- * unknown fields (OpenRouter adds id/provider/usage.cost) are stripped.
+ * score probabilities from compatible custom servers are also accepted.
+ * OpenRouter's extra usage.cost is kept (surfaced as costUsd); other
+ * unknown fields (id/provider) are stripped.
  */
 
 const PROBABILITY_SUM_TOLERANCE = 0.05;
@@ -37,6 +38,8 @@ export const decisionResponseSchema = z.object({
     .object({
       input_tokens: z.number().int().min(0).optional(),
       output_tokens: z.number().int().min(0).optional(),
+      cost: z.number().min(0).optional(),
+      reasoning_tokens: z.number().int().min(0).optional(),
     })
     .optional(),
 });

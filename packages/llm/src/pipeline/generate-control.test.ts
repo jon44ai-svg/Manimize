@@ -25,8 +25,9 @@ function fakeLlm(steps: readonly Step[]): { llm: LlmPort; requests: ChatRequest[
         request.onTextDelta(step.text);
         return Promise.resolve({
           text: step.text,
-          usage: { inputTokens: null, outputTokens: null },
+          usage: { inputTokens: null, outputTokens: null, costUsd: null, reasoningTokens: null },
           model: "fake",
+          reasoningText: "",
           finishReason: "stop",
         });
       },

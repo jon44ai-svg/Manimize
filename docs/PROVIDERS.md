@@ -60,6 +60,65 @@ no code change per vendor.
 - Non-streaming turns (or a JSON reply to a streaming request) still emit
   the full text once via `onTextDelta`.
 
+## Usage accounting + reasoning (2026-12-19, Jo's "Tokens: ? in · ? out")
+
+`TokenUsage` is `{inputTokens, outputTokens, costUsd, reasoningTokens}`,
+every field `number | null`. Null means the provider did not report it —
+never zero, never estimated. `costUsd` comes only from a provider-reported
+`usage.cost` (OpenRouter); Manimize keeps no price table, so providers
+without a cost field always report `costUsd: null`. Usage accumulates
+(sums, null-aware) across repair calls and the empty-stream retry below,
+and rides on `GenerationResult.usage` plus `usage` events. Reasoning text
+accumulates separately on `ChatResult.reasoningText` (never emitted as
+answer deltas, so partial-scene parsing never sees it).
+
+| Dialect | Request | Parse |
+|---|---|---|
+| `openai-chat` | streaming: `stream_options.include_usage`; OpenRouter (preset id `openrouter` or host `openrouter.ai`): also `"usage": {"include": true}`, streaming and non-streaming | final chunk (empty `choices`) / response `usage`: `prompt_tokens`, `completion_tokens`, `completion_tokens_details.reasoning_tokens` (or flat `reasoning_tokens`), `cost` |
+| `openai-responses` | nothing (usage is always on `response.completed` / the response object) | `input_tokens`, `output_tokens`, `output_tokens_details.reasoning_tokens` |
+| `anthropic-messages` | nothing | `message_start` usage (input) merged with `message_delta` usage (output); `cache_creation_input_tokens` + `cache_read_input_tokens` are added to `input_tokens` (Anthropic reports them beside, not inside, it) when a base input count is present |
+
+OpenRouter's usage accounting is opt-in per request: `include_usage`
+alone does not turn it on, which is why real OpenRouter turns showed
+"Tokens: ? in · ? out" before this fix. The `usage: {include: true}`
+field is sent only to OpenRouter — strict compatible endpoints may
+reject unknown fields. Assumption, not live-verified (no key in this
+worktree): the opt-in shape and `usage.cost` follow OpenRouter's
+documented usage accounting; the mock server reproduces it
+(`usage.cost` only when opted in, deterministic 1µ$/token).
+
+Reasoning capture per dialect: chat `delta.reasoning` /
+`delta.reasoning_content` (`reasoning_details` only as a fallback so
+providers sending both don't double-count; same fields on the
+non-streaming message), Anthropic `thinking_delta` / `thinking` blocks,
+Responses `response.reasoning_summary_text.delta` /
+`response.reasoning_text.delta` and `reasoning` output items.
+
+### Empty-stream policy
+
+Reasoning models can stream only thinking and finish with no answer text
+(Jo, 2026-12-19: "OpenRouter streamed no completion text"). Dialects
+throw `EmptyCompletionError` carrying finish reason, reasoning text and
+usage; the client layer (`providers/empty-retry.ts`, inside the
+degradation attempt so every dialect benefits) retries **once
+non-streaming, same structured mode**, then accumulates usage/reasoning
+from both calls. Bounds and guards:
+
+- Only when the empty result arrived over SSE. A non-streaming empty
+  result, or a JSON reply to a streaming request, is already the whole
+  answer — re-asking identically would not help.
+- Never after an abort (user cancel or timeout): a cancelled turn stays
+  cancelled.
+- No answer delta can duplicate: reasoning never emits deltas, and the
+  retry is the first answer text.
+- A 400/422 from the retry still walks the degradation ladder (its
+  code/status are preserved), so a turn is bounded by ladder modes × 2
+  calls.
+- If the retry also returns empty, the error states both finish reasons
+  and the reasoning volume; if it fails, the (sanitized) provider detail
+  is included. Reasoning text itself is never quoted into errors.
+
+
 ## Preset registry (verified 2026-12-19 against official docs)
 
 Model is intentionally empty in every preset — ids churn; list models or
@@ -105,4 +164,7 @@ Notes / honest limits:
   reproduces the aggregator failure for e2e: models
   `mock-reject-json-schema` (generic 400 + `metadata.raw` while
   `response_format` is json_schema) and `mock-reject-structured` (same
-  for any `response_format`) in `scripts/mock-llm.ts`.
+  for any `response_format`) in `scripts/mock-llm.ts`, plus
+  `mock-reasoning-only` (reasoning-only stream, answers non-streaming)
+  and OpenRouter-style opt-in `usage.cost` for the usage/empty-stream
+  paths above.

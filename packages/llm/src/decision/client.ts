@@ -86,10 +86,10 @@ export function createDecisionClient(): DecisionPort {
         model: parsed.data.model ?? provider.model,
         answers,
         usage: {
-          inputTokens:
-            parsed.data.usage === undefined ? null : (parsed.data.usage.input_tokens ?? null),
-          outputTokens:
-            parsed.data.usage === undefined ? null : (parsed.data.usage.output_tokens ?? null),
+          inputTokens: parsed.data.usage?.input_tokens ?? null,
+          outputTokens: parsed.data.usage?.output_tokens ?? null,
+          costUsd: parsed.data.usage?.cost ?? null,
+          reasoningTokens: parsed.data.usage?.reasoning_tokens ?? null,
         },
       };
     },

@@ -53,9 +53,19 @@ export interface ChatMessage {
   readonly content: string;
 }
 
+/**
+ * Provider-reported usage for one call, or accumulated across calls.
+ * Every field is null when the provider did not report it — never zero,
+ * never estimated. costUsd only ever comes from a provider-reported cost
+ * (OpenRouter `usage.cost`); Manimize keeps no price table.
+ * reasoningTokens is the reasoning/thinking share of outputTokens when
+ * the provider breaks it out.
+ */
 export interface TokenUsage {
   readonly inputTokens: number | null;
   readonly outputTokens: number | null;
+  readonly costUsd: number | null;
+  readonly reasoningTokens: number | null;
 }
 
 export type FetchFn = (input: string, init: RequestInit) => Promise<Response>;
@@ -75,6 +85,9 @@ export interface ChatRequest {
 
 export interface ChatResult {
   readonly text: string;
+  /** Accumulated reasoning/thinking text; "" when none was reported.
+   * Never part of `text` and never emitted via onTextDelta. */
+  readonly reasoningText: string;
   readonly usage: TokenUsage;
   readonly model: string;
   readonly finishReason: string | null;
@@ -181,4 +194,8 @@ export interface DecisionLogEntry {
   readonly summary: string;
   readonly probabilities: Readonly<Record<string, number>>;
   readonly latencyMs: number;
+  /** Usage of the decision call that produced this entry; null for
+   * heuristic fallbacks and failed/unconfigured calls. Entries persisted
+   * before this field existed parse with usage: null (UI-side). */
+  readonly usage: TokenUsage | null;
 }

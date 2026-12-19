@@ -1,34 +1,12 @@
-import {
-  LlmError,
-  type ChatRequest,
-  type ChatResult,
-  type StructuredMode,
-  type TokenUsage,
-} from "../types.js";
-import { isRecord, numberField, parseJson, type JsonRecord } from "./json.js";
+import type { ChatRequest, ChatResult, StructuredMode, TokenUsage } from "../types.js";
+import { EmptyCompletionError } from "./empty-completion.js";
+import { isRecord, parseJson, type JsonRecord } from "./json.js";
 import { readSseEvents } from "./sse.js";
+import { EMPTY_USAGE } from "./usage.js";
 
 /** One protocol dialect. `mode` is the (possibly degraded) structured mode
  * the client selected for this attempt; dialects never re-decide policy. */
 export type DialectComplete = (request: ChatRequest, mode: StructuredMode) => Promise<ChatResult>;
-
-export const EMPTY_USAGE: TokenUsage = { inputTokens: null, outputTokens: null };
-
-/** Usage from either naming family: prompt/completion or input/output. */
-export function usageFrom(usage: JsonRecord | null): TokenUsage {
-  if (usage === null) return EMPTY_USAGE;
-  return {
-    inputTokens: numberField(usage, "input_tokens") ?? numberField(usage, "prompt_tokens"),
-    outputTokens: numberField(usage, "output_tokens") ?? numberField(usage, "completion_tokens"),
-  };
-}
-
-export function mergeUsage(base: TokenUsage, next: TokenUsage): TokenUsage {
-  return {
-    inputTokens: next.inputTokens ?? base.inputTokens,
-    outputTokens: next.outputTokens ?? base.outputTokens,
-  };
-}
 
 /** Non-streaming turns still surface text once, so partial-render callers
  * see the same delta contract as streaming turns. */
@@ -38,6 +16,7 @@ export function emitWholeText(request: ChatRequest, text: string): void {
 
 export interface StreamState {
   text: string;
+  reasoningText: string;
   usage: TokenUsage;
   model: string;
   finishReason: string | null;
@@ -49,7 +28,15 @@ export function appendDelta(request: ChatRequest, state: StreamState, piece: str
   request.onTextDelta(piece);
 }
 
-/** Shared SSE loop; dialects supply only their per-event interpretation. */
+/** Reasoning accumulates silently: it is not answer text, so it never
+ * goes through onTextDelta (partial-scene parsing must not see it). */
+export function appendReasoning(state: StreamState, piece: string): void {
+  state.reasoningText += piece;
+}
+
+/** Shared SSE loop; dialects supply only their per-event interpretation.
+ * An empty stream throws EmptyCompletionError with everything learned
+ * (finish reason, reasoning, usage) for the retry layer. */
 export async function collectStream(
   request: ChatRequest,
   response: Response,
@@ -57,6 +44,7 @@ export async function collectStream(
 ): Promise<ChatResult> {
   const state: StreamState = {
     text: "",
+    reasoningText: "",
     usage: EMPTY_USAGE,
     model: request.provider.model,
     finishReason: null,
@@ -67,12 +55,47 @@ export async function collectStream(
     if (isRecord(event)) apply(state, event);
   }
   if (state.text === "") {
-    throw new LlmError("bad_response", `${request.provider.name} streamed no completion text.`);
+    throw new EmptyCompletionError({
+      providerName: request.provider.name,
+      streamed: true,
+      finishReason: state.finishReason,
+      reasoningText: state.reasoningText,
+      usage: state.usage,
+      model: state.model,
+    });
   }
   return {
     text: state.text,
+    reasoningText: state.reasoningText,
     usage: state.usage,
     model: state.model,
     finishReason: state.finishReason,
   };
+}
+
+/** Non-streaming result, or EmptyCompletionError when there is no answer
+ * text. streamed is false: this response already arrived whole, so the
+ * retry layer must not re-ask the same way. */
+export function resultOrEmpty(
+  request: ChatRequest,
+  parts: {
+    readonly text: string;
+    readonly reasoningText: string;
+    readonly usage: TokenUsage;
+    readonly model: string;
+    readonly finishReason: string | null;
+  },
+): ChatResult {
+  if (parts.text === "") {
+    throw new EmptyCompletionError({
+      providerName: request.provider.name,
+      streamed: false,
+      finishReason: parts.finishReason,
+      reasoningText: parts.reasoningText,
+      usage: parts.usage,
+      model: parts.model,
+    });
+  }
+  emitWholeText(request, parts.text);
+  return parts;
 }

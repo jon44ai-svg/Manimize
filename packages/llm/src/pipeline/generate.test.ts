@@ -1,5 +1,6 @@
 import { validateScene } from "@manimize/ir";
 import { describe, expect, it } from "vitest";
+import { tokenUsage } from "../providers/usage.js";
 import type { ChatRequest, LlmPort, ProviderConfig } from "../types.js";
 import { generateScene } from "./generate.js";
 import type { GenerationEvent, GenerationInput } from "./generation-types.js";
@@ -29,8 +30,9 @@ function fakeLlm(steps: readonly Step[]): { llm: LlmPort; requests: ChatRequest[
       for (const delta of step.deltas) request.onTextDelta(delta);
       return Promise.resolve({
         text: step.deltas.join(""),
-        usage: { inputTokens: 10, outputTokens: 5 },
+        usage: { inputTokens: 10, outputTokens: 5, costUsd: 0.001, reasoningTokens: 2 },
         model: "fake",
+        reasoningText: "",
         finishReason: "stop",
       });
     },
@@ -92,7 +94,7 @@ describe("generateScene", () => {
     expect(result.kind).toBe("scene");
     expect(result.scene?.id).toBe("sine-wave");
     expect(result.attempts).toBe(1);
-    expect(result.usage).toEqual({ inputTokens: 10, outputTokens: 5 });
+    expect(result.usage).toEqual(tokenUsage(10, 5, 0.001, 2));
     expect(result.state).toBe("done");
     expect(requests[0]?.jsonSchema).toBeNull();
     const states = events.flatMap((e) => (e.type === "status" ? [e.state] : []));
@@ -119,7 +121,8 @@ describe("generateScene", () => {
     const result = await generateScene(inputFor(llm, []));
     expect(result.kind).toBe("scene");
     expect(result.attempts).toBe(2);
-    expect(result.usage).toEqual({ inputTokens: 20, outputTokens: 10 });
+    // Repair loop accumulates every call, cost and reasoning included.
+    expect(result.usage).toEqual(tokenUsage(20, 10, 0.002, 4));
     const repairTurn = requests[1]?.messages.at(-1);
     expect(repairTurn?.content).toContain("failed validation");
   });
