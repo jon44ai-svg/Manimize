@@ -1,25 +1,33 @@
 import { PROVIDER_PRESETS, type ProviderConfig } from "@manimize/llm";
-import { AUTH_STYLE_OPTIONS, CUSTOM_PROVIDER_ID, PROTOCOL_OPTIONS } from "./config";
-import type { SettingsController } from "./controllerTypes";
+import { platformFetch } from "../platform/index";
+import { CUSTOM_PROVIDER_ID } from "./config";
 import { ModelFields } from "./ModelFields";
+import { ProviderAdvancedFields } from "./settings-ui/ProviderAdvancedFields";
+import { connectionTestSignal, testChatConnection } from "./settings-ui/connectionTests";
+import type { SettingsPanelControllerInput } from "./settings-ui/controllerExtension";
+import { KeyField } from "./settings-ui/KeyField";
+import { TestAction } from "./settings-ui/TestAction";
 
-function protocolValue(value: string): ProviderConfig["protocol"] {
-  if (value === "openai-responses" || value === "anthropic-messages") return value;
-  return "openai-chat";
-}
-
-function authStyleValue(value: string): ProviderConfig["authStyle"] {
-  if (value === "bearer" || value === "x-api-key") return value;
-  return "none";
-}
-
-/** Provider preset/custom fields, model picker, and the BYOK key input. */
-export function ProviderFields({ controller }: { readonly controller: SettingsController }) {
+/**
+ * Chat provider card: preset (incl. OpenRouter), base URL, auth, model,
+ * BYOK key, and a test-connection action. Grouped-card pattern after
+ * Open WebUI's connection settings (patterns only).
+ */
+export function ProviderFields({
+  controller,
+}: {
+  readonly controller: SettingsPanelControllerInput;
+}) {
   const { settings } = controller;
   const provider = settings.provider;
+  const modelLabel = provider.model.trim().length > 0 ? provider.model : "no model chosen yet";
   return (
-    <fieldset className="settings-group">
-      <legend>Model provider (bring your own key)</legend>
+    <fieldset className="settings-group settings-card" data-testid="provider-settings">
+      <legend>Chat provider</legend>
+      <p className="settings-card-summary">
+        {provider.name} · {modelLabel}
+        {controller.hasSavedKey ? " · key saved on this device" : ""}
+      </p>
       <label className="settings-field">
         <span>Provider</span>
         <select
@@ -36,30 +44,6 @@ export function ProviderFields({ controller }: { readonly controller: SettingsCo
         </select>
       </label>
       <label className="settings-field">
-        <span>Name</span>
-        <input
-          data-testid="provider-name"
-          value={provider.name}
-          onChange={(event) => controller.editProvider({ name: event.target.value })}
-        />
-      </label>
-      <label className="settings-field">
-        <span>API protocol</span>
-        <select
-          data-testid="provider-protocol"
-          value={provider.protocol}
-          onChange={(event) =>
-            controller.editProvider({ protocol: protocolValue(event.target.value) })
-          }
-        >
-          {PROTOCOL_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="settings-field">
         <span>Base URL</span>
         <input
           data-testid="provider-base-url"
@@ -70,37 +54,17 @@ export function ProviderFields({ controller }: { readonly controller: SettingsCo
           onChange={(event) => controller.editProvider({ baseUrl: event.target.value })}
         />
       </label>
-      <label className="settings-field">
-        <span>Authentication</span>
-        <select
-          data-testid="provider-auth-style"
-          value={provider.authStyle}
-          onChange={(event) =>
-            controller.editProvider({ authStyle: authStyleValue(event.target.value) })
-          }
-        >
-          {AUTH_STYLE_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
       <ModelFields controller={controller} />
-      <label className="settings-field">
-        <span>API key{provider.requiresKey ? "" : " (not required for this provider)"}</span>
-        <input
-          type="password"
-          data-testid="api-key-input"
-          value={controller.keyDraft}
-          autoComplete="off"
-          spellCheck={false}
-          placeholder={
-            controller.hasSavedKey ? "Key saved on this device — type to replace" : "Paste API key"
-          }
-          onChange={(event) => controller.setKeyDraft(event.target.value)}
-        />
-      </label>
+      <KeyField
+        label={`API key (bring your own)${provider.requiresKey ? "" : " — not required for this provider"}`}
+        testId="api-key-input"
+        value={controller.keyDraft}
+        hasSavedKey={controller.hasSavedKey}
+        savedPlaceholder="Key saved on this device — type to replace"
+        emptyPlaceholder="Paste API key"
+        disabled={false}
+        onChange={controller.setKeyDraft}
+      />
       <div className="settings-row">
         <label className="settings-check">
           <input
@@ -117,6 +81,21 @@ export function ProviderFields({ controller }: { readonly controller: SettingsCo
           </button>
         )}
       </div>
+      <TestAction
+        testId="settings-test-connection"
+        resultTestId="settings-test-result"
+        label="Test connection"
+        busyLabel="Testing…"
+        run={() =>
+          testChatConnection({
+            provider: controller.settings.provider,
+            apiKey: controller.resolveApiKey(),
+            fetchFn: platformFetch,
+            signal: connectionTestSignal(),
+          })
+        }
+      />
+      <ProviderAdvancedFields controller={controller} />
       <p className="settings-warning">
         Your key is sent only to the provider above, directly from this device. Remembered keys are
         stored on this device only (browser storage, or the OS keychain in the desktop app) — never

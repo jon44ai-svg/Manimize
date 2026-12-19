@@ -1,0 +1,84 @@
+/* Inspector summary + grouped decision log (stream J). Selectors carry
+   .inspector-panel so they win over chat.css regardless of import order. */
+
+.inspector-panel .inspector-summary {
+  margin: 0.6rem 0 0;
+  border: 1px solid var(--chat-border);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  background: var(--chat-surface-raised);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.inspector-panel .inspector-summary div {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, auto) 1fr;
+  gap: 0.75rem;
+}
+
+.inspector-panel .inspector-summary dt {
+  color: var(--chat-muted);
+  font-size: 0.85rem;
+}
+
+.inspector-panel .inspector-summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.inspector-panel .inspector-summary-meta {
+  color: var(--chat-muted);
+  font-size: 0.85rem;
+}
+
+.inspector-panel .decision-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.inspector-panel .decision-turn h4 {
+  margin: 0.4rem 0 0;
+  font-size: 0.88rem;
+  color: var(--chat-muted);
+  overflow-wrap: anywhere;
+}
+
+.inspector-panel .decision-source-badge {
+  flex: none;
+  border: 1px solid var(--chat-border);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.78rem;
+  color: var(--chat-muted);
+}
+
+.inspector-panel .decision-source-model {
+  border-color: var(--chat-accent);
+  color: var(--chat-accent);
+}
+
+.inspector-panel .decision-entry-top {
+  overflow-wrap: anywhere;
+}
+
+.inspector-panel .decision-entry-meta,
+.inspector-panel .decision-entry-summary {
+  color: var(--chat-muted);
+  font-size: 0.85rem;
+}
+
+.inspector-panel .decision-distribution summary,
+.inspector-panel .inspector-json-details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--chat-muted);
+}
+
+.inspector-panel .inspector-json-details {
+  margin-top: 1rem;
+}

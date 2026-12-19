@@ -23,6 +23,19 @@ export const COPIED_FEEDBACK_MS = 1_500;
 export const TURN_DETAIL_RAW_MAX_CHARS = 4_000;
 export const SCENE_CARD_THUMB_WIDTH = 320;
 export const SCENE_CARD_THUMB_HEIGHT = 180;
+/** Preset ids the settings UI special-cases (OpenRouter key reuse). */
+export const OPENROUTER_PROVIDER_ID = "openrouter";
+export const OPENROUTER_DECISION_PRESET_ID = "openrouter-systemone";
+export const OPENROUTER_HOST = "openrouter.ai";
+/** Bounds for the settings "test" actions so a dead endpoint cannot hang the UI. */
+export const CONNECTION_TEST_TIMEOUT_MS = 20_000;
+export const DECISION_TEST_TIMEOUT_MS = 20_000;
+/**
+ * Inspector turn grouping: decision entries carry no turn id, so consecutive
+ * entries further apart than this start a new turn group (a repeated
+ * turn-opening point also does; see settings-ui/inspectorModel.ts).
+ */
+export const DECISION_TURN_GAP_MS = 20_000;
 
 export const PANELS: readonly { readonly id: PanelId; readonly label: string }[] = [
   { id: "chat", label: "Chat" },

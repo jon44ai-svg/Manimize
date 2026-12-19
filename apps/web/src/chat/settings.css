@@ -1,0 +1,110 @@
+/* Settings cards (stream J). Selectors carry .settings-panel so they win
+   over chat.css regardless of import order; chat.css stays coordinator-owned. */
+
+.settings-panel .settings-summary {
+  border: 1px solid var(--chat-border);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  background: var(--chat-surface-raised);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.settings-panel .settings-summary p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.settings-panel .settings-card {
+  background: var(--chat-surface);
+}
+
+.settings-panel .settings-card-summary {
+  margin: 0;
+  color: var(--chat-muted);
+  overflow-wrap: anywhere;
+}
+
+.settings-panel .settings-key-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.settings-panel .settings-key-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-panel .settings-key-toggle {
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.settings-panel .settings-models-count {
+  margin: 0;
+  color: var(--chat-muted);
+  font-size: 0.85rem;
+}
+
+.settings-panel .settings-test {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.settings-panel .settings-test-result {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.settings-panel .settings-test-ok {
+  color: #9fe8b1;
+}
+
+.settings-panel .settings-test-failed {
+  color: var(--chat-danger);
+}
+
+.settings-panel .settings-decision-state {
+  margin: 0;
+  border: 1px solid var(--chat-border);
+  border-radius: 8px;
+  padding: 0.7rem 0.8rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.settings-panel .settings-decision-on {
+  border-color: var(--chat-accent);
+}
+
+.settings-panel .settings-reuse-key {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  align-items: flex-start;
+  border: 1px dashed var(--chat-accent);
+  border-radius: 8px;
+  padding: 0.7rem 0.8rem;
+  color: var(--chat-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.settings-panel .settings-advanced summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--chat-muted);
+}
+
+.settings-panel .settings-advanced .settings-field {
+  margin-top: 0.6rem;
+}

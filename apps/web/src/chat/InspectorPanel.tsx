@@ -1,21 +1,72 @@
-import { useState } from "react";
-import type { Scene } from "@manimize/ir";
+import { useEffect, useState } from "react";
+import { hashScene, type Scene } from "@manimize/ir";
 import type { DecisionLogEntry } from "@manimize/llm";
+import { DecisionLogView } from "./settings-ui/DecisionLogView";
+import { decisionModeFromLog } from "./settings-ui/inspectorModel";
+import "./inspector.css";
+
+/**
+ * Session usage for the summary. costUsd/reasoningTokens are additive
+ * optional fields mirroring stream H's TokenUsage extension; absent values
+ * render as "—" rather than a fabricated zero.
+ */
+export interface InspectorUsageView {
+  readonly inputTokens: number | null;
+  readonly outputTokens: number | null;
+  readonly costUsd?: number | null;
+  readonly reasoningTokens?: number | null;
+}
 
 export interface InspectorPanelProps {
   readonly scene: Scene;
   readonly decisionLog: readonly DecisionLogEntry[];
   readonly templateHint: string | null;
+  /** Additive (stream J): "Provider · model"; coordinator passes it from session settings. */
+  readonly providerLabel?: string;
+  /** Additive (stream J): session usage; coordinator passes session.usage. */
+  readonly usage?: InspectorUsageView | null;
+  /** Additive (stream J): plain-language decision mode from settings. */
+  readonly decisionModeLabel?: string;
 }
 
-function probabilityLabel(probability: number): string {
-  return `${Math.round(probability * 100)}%`;
+const PHONE_MAX_WIDTH_PX = 760;
+const SHORT_HASH_LENGTH = 8;
+
+function tokenLabel(value: number | null | undefined): string {
+  return value === null || value === undefined ? "—" : value.toLocaleString();
 }
 
-/** Read-only scene JSON, template hint, and the decision-point log. */
+function costLabel(value: number | null | undefined): string {
+  return value === null || value === undefined ? "—" : `$${value.toFixed(4)}`;
+}
+
+/**
+ * Inspector, summary first: scene identity, provider/model, session
+ * tokens/cost and decision mode up top; grouped decision log next; raw
+ * scene JSON collapsed (by default on phone, open on desktop).
+ */
 export function InspectorPanel(props: InspectorPanelProps) {
   const [copied, setCopied] = useState(false);
+  const [shortHash, setShortHash] = useState<string | null>(null);
+  const [jsonOpen, setJsonOpen] = useState(
+    () => typeof window === "undefined" || window.innerWidth > PHONE_MAX_WIDTH_PX,
+  );
   const sceneJson = JSON.stringify(props.scene, null, 2);
+  const usage = props.usage ?? null;
+
+  useEffect(() => {
+    let cancelled = false;
+    hashScene(props.scene)
+      .then((hash) => {
+        if (!cancelled) setShortHash(hash.slice(0, SHORT_HASH_LENGTH));
+      })
+      .catch(() => {
+        if (!cancelled) setShortHash(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [props.scene]);
 
   const copyJson = () => {
     void navigator.clipboard
@@ -35,52 +86,55 @@ export function InspectorPanel(props: InspectorPanelProps) {
           {copied ? "Copied" : "Copy JSON"}
         </button>
       </div>
-      <p className="template-hint" data-testid="template-hint">
-        {props.templateHint === null
-          ? "No template hint yet — the decision model suggests one after a generation."
-          : `Template hint: ${props.templateHint}`}
-      </p>
-      <h3>Scene JSON</h3>
-      <pre className="inspector-json" data-testid="inspector-json">
-        {sceneJson}
-      </pre>
+      <dl className="inspector-summary" data-testid="inspector-summary">
+        <div>
+          <dt>Scene</dt>
+          <dd>
+            {props.scene.title}
+            <span className="inspector-summary-meta">
+              {" "}
+              · #{shortHash ?? "…"} · {props.scene.nodes.length} nodes
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt>Provider / model</dt>
+          <dd>{props.providerLabel ?? "—"}</dd>
+        </div>
+        <div>
+          <dt>Session tokens</dt>
+          <dd>
+            {tokenLabel(usage?.inputTokens)} in · {tokenLabel(usage?.outputTokens)} out
+            {usage?.reasoningTokens !== undefined && usage.reasoningTokens !== null
+              ? ` · ${tokenLabel(usage.reasoningTokens)} reasoning`
+              : ""}
+          </dd>
+        </div>
+        <div>
+          <dt>Session cost</dt>
+          <dd>{costLabel(usage?.costUsd)}</dd>
+        </div>
+        <div>
+          <dt>Decisions</dt>
+          <dd>{props.decisionModeLabel ?? decisionModeFromLog(props.decisionLog)}</dd>
+        </div>
+        <div>
+          <dt>Template hint</dt>
+          <dd data-testid="template-hint">{props.templateHint ?? "—"}</dd>
+        </div>
+      </dl>
       <h3>Decision log</h3>
-      <div className="decision-log" data-testid="decision-log">
-        {props.decisionLog.length === 0 && (
-          <p className="decision-log-empty">
-            No decisions yet. Routing, template ranking, repair, and quality checks will appear here
-            with their probabilities.
-          </p>
-        )}
-        {props.decisionLog.map((entry) => (
-          <article key={entry.id} className="decision-entry">
-            <header>
-              <strong>{entry.point}</strong>
-              <span>
-                {entry.source === "jev" ? "decision model" : "heuristic fallback"} ·{" "}
-                {entry.latencyMs.toFixed(0)}ms
-              </span>
-            </header>
-            <p>{entry.summary}</p>
-            {Object.keys(entry.probabilities).length > 0 && (
-              <ul className="decision-probabilities">
-                {Object.entries(entry.probabilities).map(([label, probability]) => (
-                  <li key={label}>
-                    <span>{label}</span>
-                    <span className="decision-bar" aria-hidden="true">
-                      <span
-                        className="decision-bar-fill"
-                        style={{ width: probabilityLabel(probability) }}
-                      />
-                    </span>
-                    <span>{probabilityLabel(probability)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </article>
-        ))}
-      </div>
+      <DecisionLogView decisionLog={props.decisionLog} />
+      <details
+        className="inspector-json-details"
+        open={jsonOpen}
+        onToggle={(event) => setJsonOpen(event.currentTarget.open)}
+      >
+        <summary>Scene JSON</summary>
+        <pre className="inspector-json" data-testid="inspector-json">
+          {sceneJson}
+        </pre>
+      </details>
     </section>
   );
 }
