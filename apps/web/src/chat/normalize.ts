@@ -1,11 +1,10 @@
-import { validateScene, type Scene } from "@manimize/ir";
 import type { DecisionLogEntry } from "@manimize/llm";
-import type {
-  GenerationEventView,
-  GenerationKind,
-  GenerationOutcomeView,
-  UsageView,
-} from "./types";
+import { asNumber, asScene, asString, isRecord } from "./normalizeBase";
+import { asIssues, asUsage, STATUS_LABELS } from "./normalizeUsage";
+import type { GenerationEventView, GenerationKind, GenerationOutcomeView } from "./types";
+
+export { asNumber, asScene, asString, isRecord } from "./normalizeBase";
+export { asUsage } from "./normalizeUsage";
 
 /**
  * Defensive normalization at the sibling-stream seams (llm pipeline,
@@ -14,32 +13,6 @@ import type {
  * schema, and anything unrecognized degrades to an explicit null/empty
  * instead of crashing the page.
  */
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-export function asString(value: unknown): string | null {
-  return typeof value === "string" && value.length > 0 ? value : null;
-}
-
-export function asNumber(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
-export function asScene(value: unknown): Scene | null {
-  if (!isRecord(value)) return null;
-  const result = validateScene(value);
-  return result.ok ? result.scene : null;
-}
-
-function asUsage(value: unknown): UsageView | null {
-  if (!isRecord(value)) return null;
-  const inputTokens = asNumber(value["inputTokens"] ?? value["input_tokens"]);
-  const outputTokens = asNumber(value["outputTokens"] ?? value["output_tokens"]);
-  if (inputTokens === null && outputTokens === null) return null;
-  return { inputTokens, outputTokens };
-}
 
 const DECISION_POINTS: readonly DecisionLogEntry["point"][] = [
   "injection-guard",
@@ -112,6 +85,8 @@ export function normalizeOutcome(value: unknown): GenerationOutcomeView {
     note: asString(record["note"]),
     rawText: asString(record["rawText"]) ?? asString(record["raw"]),
     usage: asUsage(record["usage"]),
+    attempts: asNumber(record["attempts"]),
+    issues: asIssues(record["issues"]),
     decisionLog: asDecisionLog(record["decisionLog"] ?? record["decisions"]),
     templateHint: asString(record["templateHint"]) ?? asString(record["templateId"]),
   };
@@ -136,9 +111,13 @@ export function normalizeEvent(value: unknown): GenerationEventView {
     return { type: "decision", entry };
   }
   const usage = asUsage(value["usage"]);
-  if (type === "usage" && usage !== null) return { type: "usage", usage };
-  const message =
+  if (type === "usage" && usage !== null) {
+    return { type: "usage", usage, attempt: asNumber(value["attempt"]) };
+  }
+  const rawMessage =
     asString(value["message"]) ?? asString(value["status"]) ?? asString(value["state"]);
-  if (message !== null) return { type: "status", message };
+  if (rawMessage !== null) {
+    return { type: "status", message: STATUS_LABELS[rawMessage] ?? rawMessage };
+  }
   return { type: "ignored" };
 }

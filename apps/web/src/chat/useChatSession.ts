@@ -1,9 +1,10 @@
 import { useCallback, useState } from "react";
 import type { DecisionLogEntry } from "@manimize/llm";
 import { downloadProjectExport, readProjectImport } from "./projectTransfer";
-import { greetingMessage, mergeDecisionLog } from "./sessionMessages";
+import { greetingMessage, isPristine, mergeDecisionLog } from "./sessionMessages";
+import { starterScene } from "./starterScene";
+import { useConversations } from "./useConversations";
 import { useGenerationTurn } from "./useGenerationTurn";
-import { useProjectAutosave } from "./useProjectAutosave";
 import { useSceneHistory } from "./useSceneHistory";
 import { useSettings } from "./useSettings";
 import type { ChatSession } from "./controllerTypes";
@@ -12,7 +13,7 @@ import type { ChatMessageView, ProjectSnapshot } from "./types";
 /**
  * Chat session composition: settings/keys (useSettings), generation
  * lifecycle (useGenerationTurn), scene history (useSceneHistory),
- * persistence (useProjectAutosave/projectTransfer). This hook owns only
+ * conversations + autosave (useConversations). This hook owns only
  * messages, the decision log, and the template hint.
  */
 export function useChatSession(): ChatSession {
@@ -38,10 +39,31 @@ export function useChatSession(): ChatSession {
     };
   }, [messages, history.scene, decisionLog, settings.settings]);
 
-  useProjectAutosave(settings.isMock, snapshot, (saved) => {
-    setMessages(saved.messages);
-    history.reset(saved.scene);
-    setDecisionLog(saved.decisionLog);
+  const applySnapshot = useCallback(
+    (saved: ProjectSnapshot) => {
+      setMessages(saved.messages.length > 0 ? saved.messages : [greetingMessage(settings.isMock)]);
+      history.reset(saved.scene);
+      setDecisionLog(saved.decisionLog);
+      setTemplateHint(null);
+      turn.reset();
+    },
+    [history, settings.isMock, turn],
+  );
+
+  const resetFresh = useCallback(() => {
+    setMessages([greetingMessage(settings.isMock)]);
+    history.reset(starterScene());
+    setDecisionLog([]);
+    setTemplateHint(null);
+    turn.reset();
+  }, [history, settings.isMock, turn]);
+
+  const conversations = useConversations({
+    isMock: settings.isMock,
+    snapshot,
+    applySnapshot,
+    resetFresh,
+    isPristineCurrent: () => isPristine(messages),
   });
 
   const send = useCallback(
@@ -65,19 +87,11 @@ export function useChatSession(): ChatSession {
         turn.fail(settings, "That file is not a valid Manimize project export.", null);
         return;
       }
-      setMessages(
-        imported.messages.length > 0 ? imported.messages : [greetingMessage(settings.isMock)],
-      );
-      history.reset(imported.scene);
-      turn.clearPreview();
-      setDecisionLog(imported.decisionLog);
-      setTemplateHint(null);
-      turn.setError(null);
-      turn.setPhase("idle");
+      applySnapshot(imported);
       settings.applyImportedSettings(imported.provider, imported.decisionProvider);
       turn.setStatusText(`Imported “${imported.scene.title}”`);
     },
-    [turn, history, settings],
+    [turn, settings, applySnapshot],
   );
 
   return {
@@ -88,12 +102,18 @@ export function useChatSession(): ChatSession {
     streamingText: turn.streamingText,
     error: turn.error,
     usage: turn.usage,
+    startedAt: turn.startedAt,
     scene: history.scene,
     previewScene: turn.previewScene,
     decisionLog,
     templateHint,
     canUndo: history.canUndo,
     canRedo: history.canRedo,
+    conversations: conversations.conversations,
+    currentConversationId: conversations.currentId,
+    newConversation: conversations.newConversation,
+    selectConversation: conversations.selectConversation,
+    deleteConversation: conversations.deleteConversation,
     send,
     cancel: turn.cancel,
     undo: () => {

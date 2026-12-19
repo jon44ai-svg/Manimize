@@ -11,6 +11,18 @@ export const CURRENT_PROJECT_ID = "current";
 export const EXPORT_FILENAME = "manimize-project.json";
 export const SETTINGS_SAVE_DEBOUNCE_MS = 300;
 export const PROJECT_SAVE_DEBOUNCE_MS = 800;
+/** localStorage key prefix for per-conversation composer drafts (no keys). */
+export const DRAFT_STORAGE_PREFIX = "manimize.draft.";
+export const CONVERSATION_TITLE_MAX_CHARS = 48;
+export const NEW_CONVERSATION_TITLE = "New chat";
+/** Message list counts as pinned to the bottom within this distance. */
+export const NEAR_BOTTOM_PX = 96;
+export const ELAPSED_TICK_MS = 250;
+export const COPIED_FEEDBACK_MS = 1_500;
+/** Raw model output kept in a turn card's detail (chars). */
+export const TURN_DETAIL_RAW_MAX_CHARS = 4_000;
+export const SCENE_CARD_THUMB_WIDTH = 320;
+export const SCENE_CARD_THUMB_HEIGHT = 180;
 
 export const PANELS: readonly { readonly id: PanelId; readonly label: string }[] = [
   { id: "chat", label: "Chat" },

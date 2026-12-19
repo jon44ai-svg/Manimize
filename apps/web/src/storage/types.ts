@@ -15,12 +15,46 @@ export interface AppSettings {
   readonly decisionEnabled: boolean;
 }
 
+/** Persisted token/cost usage; mirrors the llm TokenUsage contract. */
+export interface StoredUsage {
+  readonly inputTokens: number | null;
+  readonly outputTokens: number | null;
+  readonly costUsd: number | null;
+  readonly reasoningTokens: number | null;
+}
+
+export type StoredTurnOutcome =
+  | "scene"
+  | "patch"
+  | "explain"
+  | "clarify"
+  | "failed"
+  | "cancelled"
+  | "unknown";
+
+/** Persisted collapsed turn status (attempts/repairs/errors summary). */
+export interface StoredTurn {
+  readonly outcome: StoredTurnOutcome;
+  readonly attempts: number | null;
+  readonly elapsedMs: number | null;
+  readonly providerLabel: string;
+  readonly detail: readonly string[];
+}
+
 export interface StoredMessage {
   readonly id: string;
   readonly role: "system" | "user" | "assistant";
   readonly content: string;
   /** ISO-8601 timestamp. */
   readonly at: string;
+  /**
+   * Turn extras for assistant replies. Optional at the persistence
+   * boundary: records written before they existed (and the share-link
+   * adoption slot) omit them; parseStoredMessage fills explicit nulls.
+   */
+  readonly usage?: StoredUsage | null;
+  readonly scene?: Scene | null;
+  readonly turn?: StoredTurn | null;
 }
 
 /** One undoable scene state, identified by its content hash. */

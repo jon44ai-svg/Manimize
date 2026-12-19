@@ -13,7 +13,7 @@ import {
 } from "@manimize/llm";
 import { templates } from "@manimize/templates";
 import { platformFetch } from "../platform/index";
-import { normalizeEvent } from "./normalize";
+import { asUsage, normalizeEvent } from "./normalize";
 import type { ChatMessageView, GenerationEventView, GenerationOutcomeView } from "./types";
 
 /**
@@ -106,7 +106,11 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
     text: result.text,
     note: result.kind === "patch" ? result.text : null,
     rawText: result.rawLastOutput,
-    usage: result.usage,
+    // Boundary adaptation: local llm TokenUsage may lack cost/reasoning
+    // until Stream H lands; asUsage fills them with explicit nulls.
+    usage: asUsage(result.usage),
+    attempts: result.attempts,
+    issues: result.issues.map((issue) => `${issue.path}: ${issue.message}`),
     decisionLog,
     templateHint: templateHintFromLog(decisionLog),
   };

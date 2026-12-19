@@ -16,11 +16,11 @@ import {
   stringField,
   stringRecord,
 } from "./guards.js";
-import type { StoredMessage } from "./types.js";
+
+export { parseStoredMessage } from "./fieldsMessage.js";
 
 /** Field-by-field parsers for config/message/log records (see guards.ts). */
 
-const MESSAGE_ROLES: readonly StoredMessage["role"][] = ["system", "user", "assistant"];
 const DECISION_SOURCES: readonly DecisionLogEntry["source"][] = ["jev", "fallback"];
 
 export function parseProviderConfig(value: unknown): ProviderConfig | null {
@@ -89,16 +89,6 @@ export function parseDecisionProviderConfig(value: unknown): DecisionProviderCon
     return null;
   }
   return { id, name, baseUrl, path, model, requiresKey };
-}
-
-export function parseStoredMessage(value: unknown): StoredMessage | null {
-  if (!isRecord(value)) return null;
-  const id = stringField(value, "id");
-  const role = oneOf(stringField(value, "role"), MESSAGE_ROLES);
-  const content = stringField(value, "content");
-  const at = stringField(value, "at");
-  if (id === null || role === null || content === null || at === null) return null;
-  return { id, role, content, at };
 }
 
 export function parseDecisionLogEntry(value: unknown): DecisionLogEntry | null {

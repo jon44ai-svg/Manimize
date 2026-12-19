@@ -1,15 +1,38 @@
+import type { Scene } from "@manimize/ir";
 import type { DecisionLogEntry } from "@manimize/llm";
-import type { ChatMessageView, ChatRole, GenerationOutcomeView } from "./types";
+import { CONVERSATION_TITLE_MAX_CHARS, NEW_CONVERSATION_TITLE } from "./config";
+import type {
+  ChatMessageView,
+  ChatRole,
+  GenerationOutcomeView,
+  TurnStatusView,
+  UsageView,
+} from "./types";
 
 let messageCounter = 0;
 
-export function makeMessage(role: ChatRole, text: string): ChatMessageView {
+export interface MessageExtras {
+  readonly usage: UsageView | null;
+  readonly scene: Scene | null;
+  readonly turn: TurnStatusView | null;
+}
+
+const NO_EXTRAS: MessageExtras = { usage: null, scene: null, turn: null };
+
+export function makeMessage(
+  role: ChatRole,
+  text: string,
+  extras: MessageExtras = NO_EXTRAS,
+): ChatMessageView {
   messageCounter += 1;
   return {
     id: `msg-${Date.now()}-${messageCounter}`,
     role,
     text,
     at: new Date().toISOString(),
+    usage: extras.usage,
+    scene: extras.scene,
+    turn: extras.turn,
   };
 }
 
@@ -42,4 +65,29 @@ export function mergeDecisionLog(
   const known = new Set(existing.map((entry) => entry.id));
   const fresh = incoming.filter((entry) => !known.has(entry.id));
   return fresh.length === 0 ? existing : [...existing, ...fresh];
+}
+
+/**
+ * Conversation list title: first user prompt (truncated), else the scene
+ * title once a scene exists, else "New chat".
+ */
+export function conversationTitle(
+  messages: readonly ChatMessageView[],
+  scene: Scene | null,
+): string {
+  const firstPrompt = messages.find((message) => message.role === "user");
+  if (firstPrompt !== undefined) {
+    const flat = firstPrompt.text.replace(/\s+/g, " ").trim();
+    if (flat.length > CONVERSATION_TITLE_MAX_CHARS) {
+      return `${flat.slice(0, CONVERSATION_TITLE_MAX_CHARS - 1)}…`;
+    }
+    if (flat.length > 0) return flat;
+  }
+  if (scene !== null && scene.id !== "starter-scene") return scene.title;
+  return NEW_CONVERSATION_TITLE;
+}
+
+/** True when the conversation has no user prompt yet (safe to reuse). */
+export function isPristine(messages: readonly ChatMessageView[]): boolean {
+  return messages.every((message) => message.role !== "user");
 }

@@ -1,7 +1,13 @@
 import type { DecisionProviderConfig, ProviderConfig } from "@manimize/llm";
 import { defaultCustomProvider, defaultDecisionProvider } from "./config";
-import { asDecisionLog, asScene, asString, isRecord } from "./normalize";
-import type { ChatMessageView, ProjectSnapshot, SettingsView } from "./types";
+import { asDecisionLog, asNumber, asScene, asString, asUsage, isRecord } from "./normalize";
+import type {
+  ChatMessageView,
+  ProjectSnapshot,
+  SettingsView,
+  TurnOutcome,
+  TurnStatusView,
+} from "./types";
 
 /** Normalization for settings/project shapes coming back from storage. */
 
@@ -71,6 +77,36 @@ export function normalizeSettings(value: unknown): SettingsView | null {
   };
 }
 
+const TURN_OUTCOMES: readonly TurnOutcome[] = [
+  "scene",
+  "patch",
+  "explain",
+  "clarify",
+  "failed",
+  "cancelled",
+  "unknown",
+];
+
+function asTurn(value: unknown): TurnStatusView | null {
+  if (!isRecord(value)) return null;
+  const outcome = TURN_OUTCOMES.find((candidate) => candidate === value["outcome"]);
+  const providerLabel = asString(value["providerLabel"]);
+  if (outcome === undefined || providerLabel === null) return null;
+  const detail: string[] = [];
+  if (Array.isArray(value["detail"])) {
+    for (const line of value["detail"]) {
+      if (typeof line === "string") detail.push(line);
+    }
+  }
+  return {
+    outcome,
+    attempts: asNumber(value["attempts"]),
+    elapsedMs: asNumber(value["elapsedMs"]),
+    providerLabel,
+    detail,
+  };
+}
+
 function asMessages(value: unknown): readonly ChatMessageView[] {
   if (!Array.isArray(value)) return [];
   const messages: ChatMessageView[] = [];
@@ -84,6 +120,9 @@ function asMessages(value: unknown): readonly ChatMessageView[] {
       role,
       text,
       at: asString(item["at"]) ?? new Date().toISOString(),
+      usage: asUsage(item["usage"]),
+      scene: asScene(item["scene"]),
+      turn: asTurn(item["turn"]),
     });
   }
   return messages;
