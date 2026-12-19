@@ -1,0 +1,537 @@
+{
+  "generatedFrom": "packages/templates/src/concepts/{lora,mamba}.ts",
+  "papers": [
+    {
+      "paperId": "lora",
+      "arxiv": "2106.09685",
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models"
+    },
+    {
+      "paperId": "mamba",
+      "arxiv": "2312.00752",
+      "title": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "concept-lora-intrinsic-rank",
+      "paperId": "lora",
+      "arxiv": "2106.09685",
+      "title": "Intrinsic rank of adaptation",
+      "concept": "Low intrinsic rank",
+      "explanation": "Weight changes during adaptation may live in a far lower-dimensional subspace than the full weight space.",
+      "citation": "§1, p. 2; §4.1, p. 4",
+      "vizDesign": "Point cloud of updates collapses onto a green low-rank subspace line as t advances; orange residual-by-direction bars decay faster as rank r grows.",
+      "template": {
+        "id": "concept-lora-intrinsic-rank",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "rank",
+            "label": "Rank r",
+            "min": 1,
+            "max": 64,
+            "step": 1,
+            "default": 4,
+            "tex": "r"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-lora-low-rank-update",
+      "paperId": "lora",
+      "arxiv": "2106.09685",
+      "title": "Frozen W0 plus BA update",
+      "concept": "Low-rank update ΔW = BA",
+      "explanation": "Freeze pretrained W0 and train only B (d×r) and A (r×k), so the update ΔW=BA has rank at most r.",
+      "citation": "§4.1, p. 4, Eq. (3)",
+      "vizDesign": "Frozen grey W0 grid + thin blue B and green A grids = purple ΔW grid; footer counts 2dr vs d² as d slider moves.",
+      "template": {
+        "id": "concept-lora-low-rank-update",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "dim",
+            "label": "Matrix size d",
+            "min": 256,
+            "max": 4096,
+            "step": 256,
+            "default": 1024,
+            "tex": "d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-lora-alpha-scaling-init",
+      "paperId": "lora",
+      "arxiv": "2106.09685",
+      "title": "Zero-start init and α/r scaling",
+      "concept": "Initialization and α/r scaling",
+      "explanation": "A starts random Gaussian and B starts at zero so ΔW=0 initially; ΔW x is scaled by α/r to ease retuning across r.",
+      "citation": "§4.1, p. 4",
+      "vizDesign": "Random-looking A bars beside B bars that grow from zero over t; purple ‖ΔW‖ growth curve steepens with α (scale α/r).",
+      "template": {
+        "id": "concept-lora-alpha-scaling-init",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "alpha",
+            "label": "Alpha α",
+            "min": 1,
+            "max": 64,
+            "step": 1,
+            "default": 16,
+            "tex": "\\alpha"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-lora-merge-no-latency",
+      "paperId": "lora",
+      "arxiv": "2106.09685",
+      "title": "Merging removes inference latency",
+      "concept": "Merge into W, no added latency",
+      "explanation": "At deployment W=W0+BA is stored as one matrix, unlike adapter layers that add sequential compute and latency.",
+      "citation": "§3–§4.1, pp. 3–5, Table 1 p. 4",
+      "vizDesign": "Sequential adapter block stack vs one merged W0+BA block; latency bars use Table 1 AdapterH overhead for nearest batch size (1/16/32).",
+      "template": {
+        "id": "concept-lora-merge-no-latency",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "batch",
+            "label": "Batch size",
+            "min": 1,
+            "max": 32,
+            "step": 1,
+            "default": 1,
+            "tex": "b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-lora-task-switching",
+      "paperId": "lora",
+      "arxiv": "2106.09685",
+      "title": "One base, many swappable LoRAs",
+      "concept": "Shared base, task switching",
+      "explanation": "Share one frozen pretrained model and swap only small A/B modules per task, cutting storage and switching cost.",
+      "citation": "§1, p. 2; §4.2, p. 5",
+      "vizDesign": "One shared W0 block with a grid of small A/B chips, highlighted chip swaps over t; storage bars contrast full copies vs shared+chips (log) as task count grows.",
+      "template": {
+        "id": "concept-lora-task-switching",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "tasks",
+            "label": "Tasks",
+            "min": 1,
+            "max": 100,
+            "step": 1,
+            "default": 20,
+            "tex": "n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-lora-optimizer-vram",
+      "paperId": "lora",
+      "arxiv": "2106.09685",
+      "title": "No optimizer state for frozen weights",
+      "concept": "Training memory savings",
+      "explanation": "Frozen weights need no gradients or Adam states, cutting GPT-3 training VRAM from 1.2TB to 350GB in the paper.",
+      "citation": "§4.2, p. 5",
+      "vizDesign": "Stacked weights/grads/Adam bar for full fine-tuning (1.2TB) vs frozen weights + thin green A/B slice for LoRA (350GB); slice grows with r.",
+      "template": {
+        "id": "concept-lora-optimizer-vram",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "rank",
+            "label": "Rank r",
+            "min": 1,
+            "max": 64,
+            "step": 1,
+            "default": 4,
+            "tex": "r"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-lora-which-matrices",
+      "paperId": "lora",
+      "arxiv": "2106.09685",
+      "title": "Adapt Wq and Wv, not one matrix deeply",
+      "concept": "Which matrices to adapt",
+      "explanation": "At a fixed 18M-parameter budget, spreading LoRA over Wq and Wv beats putting all rank into a single matrix type.",
+      "citation": "§7.1, p. 10, Table 5",
+      "vizDesign": "Table 5 WikiSQL bars for Wq/Wk/Wv/Wo/WqWk/WqWv/all-four at fixed 18M budget; slider highlights best allocation for 1, 2, or 4 matrix types.",
+      "template": {
+        "id": "concept-lora-which-matrices",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "types",
+            "label": "Matrix types adapted",
+            "min": 1,
+            "max": 4,
+            "step": 1,
+            "default": 2,
+            "tex": "m"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-lora-rank-saturation",
+      "paperId": "lora",
+      "arxiv": "2106.09685",
+      "title": "Rank one can already suffice",
+      "concept": "Optimal rank saturates early",
+      "explanation": "For Wq+Wv on WikiSQL/MultiNLI, accuracy is nearly flat from r=1 to r=64 while trainable parameters keep growing.",
+      "citation": "§7.2, p. 10, Table 6",
+      "vizDesign": "Flat green Table 6 accuracy line (r=1..64, log axis) against orange parameter count ∝ r; marker follows log2 r slider.",
+      "template": {
+        "id": "concept-lora-rank-saturation",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "logr",
+            "label": "log2 rank",
+            "min": 0,
+            "max": 6,
+            "step": 1,
+            "default": 2,
+            "tex": "\\log_2 r"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-lora-subspace-overlap",
+      "paperId": "lora",
+      "arxiv": "2106.09685",
+      "title": "Top singular directions agree across r",
+      "concept": "Subspace similarity across ranks",
+      "explanation": "Normalized subspace similarity φ shows the top direction of r=8 and r=64 updates overlaps strongly; extra directions look like noise.",
+      "citation": "§7.2, p. 11, Fig. 3, Eq. (4)",
+      "vizDesign": "Purple φ(i,j) heatmap (schematic decay, top-left brightest) with yellow row highlight following top-directions slider i.",
+      "template": {
+        "id": "concept-lora-subspace-overlap",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "topi",
+            "label": "Top directions i",
+            "min": 1,
+            "max": 8,
+            "step": 1,
+            "default": 1,
+            "tex": "i"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-lora-amplification",
+      "paperId": "lora",
+      "arxiv": "2106.09685",
+      "title": "ΔW amplifies neglected directions",
+      "concept": "Amplification of non-top directions",
+      "explanation": "ΔW correlates with W more than random directions but amplifies directions W barely uses — about 21.5× at r=4 for ΔWq.",
+      "citation": "§7.3, p. 12, Table 7",
+      "vizDesign": "Log-scale Frobenius bars from Table 7 (ΔW directions vs random vs W top directions), interpolated between r=4 and r=64 columns.",
+      "template": {
+        "id": "concept-lora-amplification",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "rank",
+            "label": "Rank r",
+            "min": 4,
+            "max": 64,
+            "step": 4,
+            "default": 4,
+            "tex": "r"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-mamba-continuous-ssm",
+      "paperId": "mamba",
+      "arxiv": "2312.00752",
+      "title": "Continuous state space system",
+      "concept": "Continuous-time SSM",
+      "explanation": "An SSM maps input x(t) to output y(t) through a latent state h(t) obeying h'=Ah+Bx, y=Ch.",
+      "citation": "§2, p. 3, Eq. (1)",
+      "vizDesign": "Input waveform x(t) flows into animated green state bars h(t) (height scales with N) and out as smoothed y(t).",
+      "template": {
+        "id": "concept-mamba-continuous-ssm",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "state",
+            "label": "State dim N",
+            "min": 2,
+            "max": 32,
+            "step": 1,
+            "default": 16,
+            "tex": "N"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-mamba-discretization-zoh",
+      "paperId": "mamba",
+      "arxiv": "2312.00752",
+      "title": "Discretization: Δ sets the step",
+      "concept": "Zero-order-hold discretization",
+      "explanation": "A step size Δ turns continuous (A,B) into discrete (Ā,B̄) via Ā=exp(ΔA), controlling memory decay per token.",
+      "citation": "§2, p. 3, Eq. (4)",
+      "vizDesign": "Continuous decaying oscillation with sample dots whose spacing follows Δ; green Ā^k memory-decay bars flatten/sharpen with Δ.",
+      "template": {
+        "id": "concept-mamba-discretization-zoh",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "delta",
+            "label": "Step Δ",
+            "min": 0.01,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.2,
+            "tex": "\\Delta"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-mamba-recurrence-vs-convolution",
+      "paperId": "mamba",
+      "arxiv": "2312.00752",
+      "title": "One SSM, recurrence or convolution",
+      "concept": "Recurrence ⇔ convolution (LTI)",
+      "explanation": "Time-invariant SSMs compute either as a step-by-step recurrence or as one global convolution with kernel K.",
+      "citation": "§2, p. 3, Eqs. (2)–(3)",
+      "vizDesign": "Top: h_t recurrence chain with travelling highlight (length from L). Bottom: decaying convolution kernel K bars; both labelled same y.",
+      "template": {
+        "id": "concept-mamba-recurrence-vs-convolution",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "len",
+            "label": "Sequence length L",
+            "min": 4,
+            "max": 64,
+            "step": 1,
+            "default": 16,
+            "tex": "L"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-mamba-diagonal-state",
+      "paperId": "mamba",
+      "arxiv": "2312.00752",
+      "title": "Diagonal A, D×N expanded state",
+      "concept": "Structured (diagonal) A",
+      "explanation": "With diagonal A each channel keeps an N-dim state, so the full hidden state is D×N — the efficiency bottleneck.",
+      "citation": "§2, p. 4",
+      "vizDesign": "Blue A matrix grid with only the diagonal lit; five channel rows whose state bars widen with N, annotated O(BLDN) naive cost.",
+      "template": {
+        "id": "concept-mamba-diagonal-state",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "state",
+            "label": "State dim N",
+            "min": 2,
+            "max": 64,
+            "step": 1,
+            "default": 16,
+            "tex": "N"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-mamba-selection-mechanism",
+      "paperId": "mamba",
+      "arxiv": "2312.00752",
+      "title": "Selection: Δ, B, C depend on input",
+      "concept": "Input-dependent (selective) SSM, S6",
+      "explanation": "Making Δ, B, C functions of the current token turns the LTI SSM time-varying, so it can focus on or ignore inputs.",
+      "citation": "§3.2, pp. 5–6, Alg. 2",
+      "vizDesign": "Token row (relevant lit) with per-token orange Δ_t bars that flatten to the red LTI line as selectivity strength → 0; cursor sweeps tokens.",
+      "template": {
+        "id": "concept-mamba-selection-mechanism",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "strength",
+            "label": "Selectivity strength",
+            "min": 0,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.8,
+            "tex": "s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-mamba-selective-copying",
+      "paperId": "mamba",
+      "arxiv": "2312.00752",
+      "title": "Selective copying needs content awareness",
+      "concept": "Selective copying task",
+      "explanation": "Relevant tokens appear at random spacings among distractors; only a content-aware model can remember just those.",
+      "citation": "§3.1, p. 5; §4.1.1, p. 10",
+      "vizDesign": "●/○ token stream; relevant tokens fill green state slots over t, then reappear as purple output after the gap; distractor count slider.",
+      "template": {
+        "id": "concept-mamba-selective-copying",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "noise",
+            "label": "Distractor tokens",
+            "min": 2,
+            "max": 24,
+            "step": 1,
+            "default": 8,
+            "tex": "m"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-mamba-induction-heads",
+      "paperId": "mamba",
+      "arxiv": "2312.00752",
+      "title": "Induction heads: recall from context",
+      "concept": "Induction heads / associative recall",
+      "explanation": "Seeing A again should retrieve the B that followed A earlier; Mamba extrapolates this from 256 to 1M tokens.",
+      "citation": "§3.1, p. 5; §4.1.2, p. 10",
+      "vizDesign": "Harry Potter … Harry ? token row with recall arrow to the earlier bigram and green answer; extrapolation bars 256 → ×16 → 1M by context slider.",
+      "template": {
+        "id": "concept-mamba-induction-heads",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "loglen",
+            "label": "log2 context length",
+            "min": 6,
+            "max": 20,
+            "step": 1,
+            "default": 8,
+            "tex": "\\log_2 L"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-mamba-delta-gating",
+      "paperId": "mamba",
+      "arxiv": "2312.00752",
+      "title": "Δ is a gate: focus or persist",
+      "concept": "Δ as generalized RNN gating",
+      "explanation": "Large Δ resets state toward the current input; small Δ persists state and ignores it — Theorem 1's gated-RNN form.",
+      "citation": "§3.5.1–§3.5.2, pp. 8–9, Thm. 1",
+      "vizDesign": "Two mixing bars (1−g)h_{t−1} vs g·x_t feeding h_t; gate slider trades persistence against reset, with boundary-reset note.",
+      "template": {
+        "id": "concept-mamba-delta-gating",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "gate",
+            "label": "Gate g (from Δ)",
+            "min": 0,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.5,
+            "tex": "g"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-mamba-mamba-block",
+      "paperId": "mamba",
+      "arxiv": "2312.00752",
+      "title": "One homogeneous Mamba block",
+      "concept": "Simplified architecture (no attention/MLP)",
+      "explanation": "The block merges H3-style SSM gating with the MLP: expand by E, conv+SSM branch gated by a SiLU branch, repeat.",
+      "citation": "§3.4, pp. 7–8, Fig. 3",
+      "vizDesign": "Block diagram: linear projection splits into conv→selective-SSM branch and SiLU gate branch, multiplied and projected out; widths scale with expansion E.",
+      "template": {
+        "id": "concept-mamba-mamba-block",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "expand",
+            "label": "Expansion E",
+            "min": 1,
+            "max": 4,
+            "step": 0.5,
+            "default": 2,
+            "tex": "E"
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-mamba-selective-scan",
+      "paperId": "mamba",
+      "arxiv": "2312.00752",
+      "title": "Hardware-aware selective scan",
+      "concept": "Kernel fusion, parallel scan, recomputation",
+      "explanation": "Keep the expanded state in fast SRAM, fuse the scan kernel, parallelize with a scan, and recompute states in backward.",
+      "citation": "§3.3.2, p. 7; Fig. 1, p. 3",
+      "vizDesign": "Red HBM box exchanges only Δ,A,B,C and y with green SRAM box where discretize+scan+recompute happen; memory-traffic bars naive vs fused by sequence length.",
+      "template": {
+        "id": "concept-mamba-selective-scan",
+        "duration": 8,
+        "loop": true,
+        "params": [
+          {
+            "key": "loglen",
+            "label": "log2 sequence length",
+            "min": 6,
+            "max": 20,
+            "step": 1,
+            "default": 12,
+            "tex": "\\log_2 L"
+          }
+        ]
+      }
+    }
+  ]
+}
