@@ -18,7 +18,7 @@
     "@manimize/templates": "workspace:*",
     "@tanstack/react-router": "1.171.0",
     "gifenc": "1.0.3",
-    "katex": "0.16.47",
+    "katex": "0.19.1",
     "mediabunny": "1.66.8",
     "react": "19.3.1",
     "react-dom": "19.3.1"
