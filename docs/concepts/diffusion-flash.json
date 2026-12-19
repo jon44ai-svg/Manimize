@@ -1,0 +1,360 @@
+{
+  "papers": [
+    {
+      "paperId": "ddpm",
+      "arxiv": "2006.11239",
+      "title": "Denoising Diffusion Probabilistic Models",
+      "authors": "Ho, Jain, Abbeel",
+      "year": 2020
+    },
+    {
+      "paperId": "flashattention",
+      "arxiv": "2205.14135",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+      "authors": "Dao, Fu, Ermon, Rudra, Ré",
+      "year": 2022
+    }
+  ],
+  "concepts": [
+    {
+      "id": "concept-diffusion-forward-chain",
+      "paperId": "ddpm",
+      "arxiv": "2006.11239",
+      "title": "Forward Markov noising chain",
+      "concept": "Fixed Gaussian Markov chain",
+      "explanation": "Each step keeps sqrt(1-beta) of the signal and adds sqrt(beta) fresh Gaussian noise.",
+      "citation": "§2, p.2, Eq.(2)",
+      "slider": {
+        "key": "beta",
+        "label": "Noise beta",
+        "min": 0.001,
+        "max": 0.1,
+        "default": 0.02
+      },
+      "vizDesign": "Chain of five frames (scaled-down steps x0..x100); particle-cloud spread = sqrt(1-(1-beta)^(25i)), the exact accumulated noise std for constant beta. Slider sets per-step beta; time highlights the active frame."
+    },
+    {
+      "id": "concept-diffusion-closed-form-jump",
+      "paperId": "ddpm",
+      "arxiv": "2006.11239",
+      "title": "Closed-form jump to x_t",
+      "concept": "Sampling x_t directly from x_0",
+      "explanation": "Alpha-bar collapses all T noising steps into one Gaussian around a shrunk x_0.",
+      "citation": "§2, p.2, Eq.(4)",
+      "slider": {
+        "key": "betaMax",
+        "label": "Beta max",
+        "min": 0.005,
+        "max": 0.08,
+        "default": 0.02
+      },
+      "vizDesign": "Curve of alphaBar_t vs t=0..1000 under the linear beta schedule (log-product approximation in alphaBarAt). Slider sets beta_T; marker sweeps t."
+    },
+    {
+      "id": "concept-diffusion-beta-schedule-snr",
+      "paperId": "ddpm",
+      "arxiv": "2006.11239",
+      "title": "Linear beta schedule and SNR",
+      "concept": "Signal-to-noise ratio collapse",
+      "explanation": "Beta grows linearly 1e-4 to 0.02 over T=1000, driving SNR at x_T near zero.",
+      "citation": "§4, p.5",
+      "slider": {
+        "key": "betaMax",
+        "label": "Beta max",
+        "min": 0.005,
+        "max": 0.08,
+        "default": 0.02
+      },
+      "vizDesign": "Curve of log10(alphaBar_t/(1-alphaBar_t)) vs t; crosses 0 where signal and noise variance are equal. Slider sets beta_T."
+    },
+    {
+      "id": "concept-diffusion-variational-bound",
+      "paperId": "ddpm",
+      "arxiv": "2006.11239",
+      "title": "Variational bound decomposition",
+      "concept": "ELBO split into L_T, L_{t-1}, L_0",
+      "explanation": "Training minimizes L_T plus per-step KL terms L_{t-1} plus decoder term L_0.",
+      "citation": "§2-3, p.3, Eq.(5)",
+      "slider": {
+        "key": "steps",
+        "label": "Steps T",
+        "min": 100,
+        "max": 1000,
+        "default": 1000
+      },
+      "vizDesign": "Three bars for L_T (near zero: beta fixed, §3.1), sum of L_{t-1} KL terms (grows with slider T), and L_0. Bar heights are schematic, not measured codelengths."
+    },
+    {
+      "id": "concept-diffusion-tractable-posterior",
+      "paperId": "ddpm",
+      "arxiv": "2006.11239",
+      "title": "Tractable forward posterior",
+      "concept": "Gaussian posterior q(x_{t-1}|x_t,x_0)",
+      "explanation": "Conditioned on x_0 the reverse step is a known Gaussian, so KL terms are closed form.",
+      "citation": "§3.2, p.3, Eqs.(6)-(7)",
+      "slider": {
+        "key": "tFrac",
+        "label": "t / T",
+        "min": 0.05,
+        "max": 0.95,
+        "default": 0.5
+      },
+      "vizDesign": "Bars for posterior-mean weight on x_t, variance ratio betaTilde/beta, and retained signal sqrt(alphaBar_t), at scaled step 200*(t/T) with beta=0.01. Slider moves t/T."
+    },
+    {
+      "id": "concept-diffusion-epsilon-prediction",
+      "paperId": "ddpm",
+      "arxiv": "2006.11239",
+      "title": "Epsilon-prediction parameterization",
+      "concept": "Predicting noise instead of the mean",
+      "explanation": "The network predicts the added noise epsilon; the reverse mean is rebuilt from it.",
+      "citation": "§3.2, p.4, Eq.(11)",
+      "slider": {
+        "key": "tFrac",
+        "label": "t / T",
+        "min": 0.05,
+        "max": 0.95,
+        "default": 0.5
+      },
+      "vizDesign": "Two bars: signal coefficient sqrt(alphaBar_t) vs noise coefficient sqrt(1-alphaBar_t) in x_t. Slider moves t/T; the crossover is where epsilon prediction matters most."
+    },
+    {
+      "id": "concept-diffusion-simplified-objective",
+      "paperId": "ddpm",
+      "arxiv": "2006.11239",
+      "title": "Simplified training objective",
+      "concept": "Dropping the variational weight",
+      "explanation": "L_simple drops the Eq.(12) weight, emphasizing small-t denoising and sample quality.",
+      "citation": "§3.4, pp.4-5, Eq.(14)",
+      "slider": {
+        "key": "betaMax",
+        "label": "Beta max",
+        "min": 0.005,
+        "max": 0.08,
+        "default": 0.02
+      },
+      "vizDesign": "Curve of log10 of the Eq.(12) weight beta_t^2/(2 sigma_t^2 alpha_t (1-alphaBar_t)) with sigma_t^2=beta_t, alpha_t~1, vs log-spaced t. L_simple replaces this decaying weight with a flat 1. Slider sets beta_T."
+    },
+    {
+      "id": "concept-diffusion-ancestral-sampling",
+      "paperId": "ddpm",
+      "arxiv": "2006.11239",
+      "title": "Ancestral reverse sampling",
+      "concept": "Langevin-like learned denoising chain",
+      "explanation": "Sampling walks x_T to x_0, subtracting predicted noise and adding sigma_t z each step.",
+      "citation": "§3.2, p.4, Alg.2",
+      "slider": {
+        "key": "sigmaScale",
+        "label": "Noise scale sigma",
+        "min": 0,
+        "max": 1.5,
+        "default": 1
+      },
+      "vizDesign": "Chain of frames xT..x0 with shrinking particle spread (schematic denoising); slider scales injected noise sigma, showing stochastic vs near-deterministic sampling."
+    },
+    {
+      "id": "concept-diffusion-progressive-decompression",
+      "paperId": "ddpm",
+      "arxiv": "2006.11239",
+      "title": "Progressive lossy decompression",
+      "concept": "Rate-distortion over reverse time",
+      "explanation": "Coarse structure arrives at tiny rate; most bits polish imperceptible detail.",
+      "citation": "§4.3, pp.6-7, Figs.5-6",
+      "slider": {
+        "key": "stepsShown",
+        "label": "Reverse steps",
+        "min": 100,
+        "max": 1000,
+        "default": 1000
+      },
+      "vizDesign": "Bars of CIFAR10 distortion RMSE (paper Table 4) vs reverse steps; bars beyond the slider step count are dimmed to 12%. Full rate 1.78 bits/dim reaches RMSE 0.95; 0.12 bits/dim already reaches RMSE 12."
+    },
+    {
+      "id": "concept-diffusion-latent-interpolation",
+      "paperId": "ddpm",
+      "arxiv": "2006.11239",
+      "title": "Latent interpolation, coarse to fine",
+      "concept": "Mixing noised latents before denoising",
+      "explanation": "Mixing after more diffusion steps blends coarse semantics; at t=0 it mixes pixels.",
+      "citation": "§4.4, p.8, Fig.8",
+      "slider": {
+        "key": "mixSteps",
+        "label": "Diffusion steps",
+        "min": 0,
+        "max": 1000,
+        "default": 500
+      },
+      "vizDesign": "Chain of blend frames lambda=0..1; particle spread = sqrt(1-alphaBar_t) (noise level at mixing time, schematic mid-blend bump). Slider sets diffusion steps before mixing."
+    },
+    {
+      "id": "concept-flash-memory-hierarchy",
+      "paperId": "flashattention",
+      "arxiv": "2205.14135",
+      "title": "GPU memory hierarchy: SRAM vs HBM",
+      "concept": "Small fast SRAM, large slow HBM",
+      "explanation": "SRAM is tiny and about 10x faster than HBM; HBM is large and comparatively slow.",
+      "citation": "§2.1, p.3, Fig.1",
+      "slider": {
+        "key": "hbmBw",
+        "label": "HBM bandwidth (TB/s)",
+        "min": 1,
+        "max": 2,
+        "default": 1.5
+      },
+      "vizDesign": "Bars of log10 bandwidth in GB/s: DRAM 12.8, HBM (slider 1-2 TB/s), SRAM ~19 TB/s (A100 figures from §2.1/Fig.1)."
+    },
+    {
+      "id": "concept-flash-memory-bound-roofline",
+      "paperId": "flashattention",
+      "arxiv": "2205.14135",
+      "title": "Memory-bound vs compute-bound",
+      "concept": "Arithmetic intensity and the roofline",
+      "explanation": "Softmax-like ops are memory-bound: attainable FLOPs cap at intensity times bandwidth.",
+      "citation": "§2.1, p.3; §2.2, p.4",
+      "slider": {
+        "key": "bwScale",
+        "label": "Bandwidth scale",
+        "min": 0.5,
+        "max": 2,
+        "default": 1
+      },
+      "vizDesign": "Normalized roofline curve: attainable performance = min(1, intensity*bandwidthScale/16) vs arithmetic intensity (schematic peak=1). Slider scales bandwidth, moving the knee."
+    },
+    {
+      "id": "concept-flash-materialized-attention",
+      "paperId": "flashattention",
+      "arxiv": "2205.14135",
+      "title": "Standard attention materializes N x N",
+      "concept": "S and P written to HBM",
+      "explanation": "Standard attention writes the full N x N matrices S and P to HBM: O(N^2) memory.",
+      "citation": "§2.2, p.4, Alg.0",
+      "slider": {
+        "key": "seqLen",
+        "label": "Sequence length N",
+        "min": 128,
+        "max": 4096,
+        "default": 1024
+      },
+      "vizDesign": "Solid grid standing for the materialized S/P matrices; grid resolution grows with log2(N) as slider N goes 128..4096, visualizing quadratic footprint."
+    },
+    {
+      "id": "concept-flash-tiling-sram",
+      "paperId": "flashattention",
+      "arxiv": "2205.14135",
+      "title": "Tiling Q, K, V into SRAM blocks",
+      "concept": "Blockwise exact attention on-chip",
+      "explanation": "Q, K, V are split into blocks that fit SRAM; attention is computed block by block.",
+      "citation": "§3.1, p.5, Alg.1",
+      "slider": {
+        "key": "blockSize",
+        "label": "Block size B_c",
+        "min": 32,
+        "max": 256,
+        "default": 128
+      },
+      "vizDesign": "Attention-matrix grid split into blocks; cell opacity decays with |i-j| (schematic attention mass), active block highlighted over time. Slider sets block size B_c, changing block count."
+    },
+    {
+      "id": "concept-flash-online-softmax",
+      "paperId": "flashattention",
+      "arxiv": "2205.14135",
+      "title": "Online softmax rescaling",
+      "concept": "Running max m and sum l per block",
+      "explanation": "Running max m and sum l rescale each block, so softmax needs no full row at once.",
+      "citation": "§3.1, pp.4-5, Alg.1",
+      "slider": {
+        "key": "maxShift",
+        "label": "New max shift",
+        "min": 0,
+        "max": 3,
+        "default": 1
+      },
+      "vizDesign": "Bars: rescaled old sum e^{-Delta m} l, new block sum, and combined l'. Slider sets how much the new block raises the running max."
+    },
+    {
+      "id": "concept-flash-io-complexity",
+      "paperId": "flashattention",
+      "arxiv": "2205.14135",
+      "title": "IO complexity and lower bound",
+      "concept": "HBM accesses Theta(N^2 d^2 / M)",
+      "explanation": "FlashAttention HBM accesses scale as N^2 d^2 / M, and no exact algorithm beats it.",
+      "citation": "§3.2, p.6, Thm.2, Prop.3",
+      "slider": {
+        "key": "sramKb",
+        "label": "SRAM size M (KB)",
+        "min": 20,
+        "max": 200,
+        "default": 100
+      },
+      "vizDesign": "Curve of FlashAttention HBM accesses (millions, d=64) = N^2 d^2/M vs N. Slider sets SRAM size M; larger SRAM, fewer accesses, until the Prop.3 lower bound."
+    },
+    {
+      "id": "concept-flash-recomputation-backward",
+      "paperId": "flashattention",
+      "arxiv": "2205.14135",
+      "title": "Recomputation in the backward pass",
+      "concept": "Store O, m, l; recompute S, P",
+      "explanation": "Store only O and softmax stats (m, l); recompute S and P on-chip in the backward pass.",
+      "citation": "§3.1, p.5; App.B, p.20",
+      "slider": {
+        "key": "seqLen",
+        "label": "Sequence length N",
+        "min": 512,
+        "max": 8192,
+        "default": 2048
+      },
+      "vizDesign": "Bars of log10 stored entries: standard 2N^2 (S and P) vs FlashAttention 66N (O with d=64 plus m, l). Slider sets N; gap widens quadratically."
+    },
+    {
+      "id": "concept-flash-linear-memory-exact",
+      "paperId": "flashattention",
+      "arxiv": "2205.14135",
+      "title": "Exact attention, linear memory",
+      "concept": "O(N) extra memory, same output",
+      "explanation": "Exact attention with O(N) extra memory: same output, linear footprint in N.",
+      "citation": "§3.1, p.5, Thm.1; §4.3, p.10",
+      "slider": {
+        "key": "headDim",
+        "label": "Head dimension d",
+        "min": 32,
+        "max": 128,
+        "default": 64
+      },
+      "vizDesign": "Curve of stored entries (millions) = d*N vs N up to 64K, linear where standard attention is quadratic. Slider sets head dimension d."
+    },
+    {
+      "id": "concept-flash-block-sparse",
+      "paperId": "flashattention",
+      "arxiv": "2205.14135",
+      "title": "Block-sparse FlashAttention",
+      "concept": "Skipping zero blocks saves IO",
+      "explanation": "Block-sparse FlashAttention skips zero blocks; IO falls in proportion to sparsity.",
+      "citation": "§3.3, pp.6-7, Prop.4",
+      "slider": {
+        "key": "kept",
+        "label": "Kept blocks s",
+        "min": 0.05,
+        "max": 1,
+        "default": 0.25
+      },
+      "vizDesign": "10x10 block grid; kept blocks (deterministic hash rank < s) are bright, skipped blocks near-invisible. Slider sets kept fraction s."
+    },
+    {
+      "id": "concept-flash-measured-speedups",
+      "paperId": "flashattention",
+      "arxiv": "2205.14135",
+      "title": "Measured speedups, exact attention",
+      "concept": "BERT, GPT-2, LRA end-to-end gains",
+      "explanation": "Exact attention, faster everywhere: BERT 15%, GPT-2 up to 3x, LRA 2.4x end to end.",
+      "citation": "§4, pp.7-10, Figs.1-3",
+      "slider": {
+        "key": "seqLen",
+        "label": "Sequence length N",
+        "min": 128,
+        "max": 2048,
+        "default": 1024
+      },
+      "vizDesign": "Bars of reported speedups: BERT 1.15x, GPT-2 3x, LRA 2.4x (paper Tables 1-3). Attention bar interpolates schematically with slider N toward the Fig.1 7.6x GPT-2 attention speedup."
+    }
+  ]
+}
