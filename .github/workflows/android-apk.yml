@@ -1,0 +1,234 @@
+# Android debug APK (sideload spike, Jo approved 2026-12-19).
+#
+# Why CI and not the dev VM: the VM has no JDK, Android SDK/NDK or adb,
+# no Rust Android targets, and ~0.35 GiB RAM available while parallel
+# agents run — a local Gradle + rustc Android link would OOM (same
+# failure already seen building mc-mobile APKs on that VM). Evidence and
+# the full story: docs/ANDROID.md.
+#
+# What this builds: Tauri v2 Android, arm64 only (Jo's realme RMX3741),
+# --debug, so Gradle signs with a debug keystore and the APK sideloads
+# directly. It is a throwaway test build, NOT a release build: no
+# release keystore, no Play upload, identifier is still the placeholder
+# app.manimize.desktop from tauri.conf.json.
+#
+# Signing stability: a GitHub-hosted runner generates a fresh debug
+# keystore per run, so consecutive APKs have different signatures and
+# Android will refuse to install one over another (uninstall first, app
+# data is lost). To make test APKs upgrade-compatible, set the repo
+# secret ANDROID_DEBUG_KEYSTORE_B64 to the base64 of a throwaway debug
+# keystore (standard debug credentials: storepass/keypass "android",
+# alias "androiddebugkey"); the step below installs it before building.
+# Never commit a keystore, and never reuse a release key for this.
+#
+# Triggers: manual (Actions tab / `gh workflow run android-apk.yml`) or
+# pushing a tag `android-v*` / `v*`. Every run uploads the APK +
+# .sha256 as a workflow artifact; tag runs also attach them to the
+# GitHub Release for that tag (creating it if needed).
+#
+# Actions SHA-pinned like ci.yml (Dependabot keeps them fresh); only
+# pins already used in this repo are reused. JDK 17, the Android SDK and
+# rustup come preinstalled on the ubuntu-24.04 runner image, so no
+# setup-java / setup-android / rust-toolchain action is needed.
+name: Android APK (debug)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "android-v*"
+      - "v*"
+
+# contents: write is only for attaching the APK to a tag's Release;
+# artifact upload on manual runs does not need it.
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FORCE_COLOR: "1"
+  # Fallback NDK if the runner image ships none (r27 LTS is the Tauri
+  # v2 supported line). A preinstalled 27.x is preferred when present.
+  NDK_FALLBACK: "27.3.13750724"
+
+jobs:
+  android-debug-apk:
+    name: debug APK (arm64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+
+      - name: Java 17 + Android SDK env (preinstalled on the runner)
+        run: |
+          set -euo pipefail
+          # Tauri v2 Android wants JDK 17 (newer JDKs can break the
+          # Android Gradle Plugin). The runner image exposes it as
+          # JAVA_HOME_17_X64 and defaults to it.
+          echo "JAVA_HOME=${JAVA_HOME_17_X64:?JAVA_HOME_17_X64 not set on runner}" >> "$GITHUB_ENV"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          "$JAVA_HOME/bin/java" -version
+          ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [ ! -d "$ANDROID_HOME" ]; then
+            echo "::error::Android SDK not found at $ANDROID_HOME on this runner image"
+            ls /usr/local/lib/android 2>/dev/null || true
+            exit 1
+          fi
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          ls "$ANDROID_HOME"
+
+      - name: Android SDK licenses + NDK
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses > /dev/null || true
+          # Prefer a preinstalled NDK 27.x; install the pinned fallback
+          # only when the image ships none.
+          NDK_HOME="$(ls -d "$ANDROID_HOME"/ndk/27.* 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$NDK_HOME" ]; then
+            sdkmanager "ndk;$NDK_FALLBACK"
+            NDK_HOME="$ANDROID_HOME/ndk/$NDK_FALLBACK"
+          fi
+          echo "NDK_HOME=$NDK_HOME" >> "$GITHUB_ENV"
+          echo "Using NDK at $NDK_HOME"
+          sdkmanager --list_installed | head -n 40 || true
+
+      - name: Rust Android target (arm64)
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustc --version
+          cargo --version
+          rustup target add aarch64-linux-android
+          rustup target list --installed
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: cargo-android-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock') }}
+          restore-keys: cargo-android-${{ runner.os }}-
+
+      - name: Stable debug keystore (optional secret)
+        env:
+          ANDROID_DEBUG_KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ANDROID_DEBUG_KEYSTORE_B64:-}" ]; then
+            mkdir -p "$HOME/.android"
+            printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 --decode > "$HOME/.android/debug.keystore"
+            echo "Installed stable debug keystore from secret; APKs will upgrade in place."
+          else
+            echo "::warning::No ANDROID_DEBUG_KEYSTORE_B64 secret: Gradle will generate an ephemeral debug keystore, so this APK will not install over a previous CI APK (uninstall first). See docs/ANDROID.md."
+          fi
+
+      # gen/android is gitignored (see .gitignore), so it is generated
+      # fresh on every run from tauri.conf.json. If custom Android code
+      # ever lands, commit gen/android and this step becomes a no-op.
+      - name: Generate Android project (tauri android init)
+        run: |
+          set -euo pipefail
+          if [ -d apps/desktop/src-tauri/gen/android ]; then
+            echo "gen/android already present; skipping init"
+          else
+            bun run --cwd apps/desktop tauri android init --ci
+          fi
+          ls apps/desktop/src-tauri/gen/android
+
+      - name: SDK platform matching the generated compileSdk
+        run: |
+          set -euo pipefail
+          GRADLE_KTS=apps/desktop/src-tauri/gen/android/app/build.gradle.kts
+          COMPILE_SDK="$(grep -oE 'compileSdk[[:space:]]*=[[:space:]]*[0-9]+' "$GRADLE_KTS" | grep -oE '[0-9]+' | head -n 1 || true)"
+          echo "compileSdk=${COMPILE_SDK:-unknown}"
+          if [ -n "$COMPILE_SDK" ]; then
+            # Best effort: AGP can also auto-download missing SDK
+            # components during the build once licenses are accepted,
+            # so a miss here warns instead of failing the job.
+            sdkmanager "platforms;android-$COMPILE_SDK" "build-tools;$COMPILE_SDK.0.0" \
+              || echo "::warning::sdkmanager could not install platform/build-tools $COMPILE_SDK; letting Gradle fetch what it needs"
+          fi
+
+      # --debug: debug-signed, directly sideloadable. --apk: not an
+      # AAB. --target aarch64: Jo's phone only; drop the flag (and add
+      # the other rustup targets) for a universal build.
+      # beforeBuildCommand in tauri.conf.json builds the web frontend
+      # into repo-root dist/, which frontendDist points at.
+      - name: Build debug APK
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.cargo/bin:$PATH"
+          bun run --cwd apps/desktop tauri android build --debug --apk --target aarch64 --ci
+
+      - name: Package APK + sha256
+        id: package
+        run: |
+          set -euo pipefail
+          VERSION="$(jq -r .version apps/desktop/src-tauri/tauri.conf.json)"
+          APK_NAME="manimize-v${VERSION}-debug.apk"
+          SRC="$(find apps/desktop/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | sort | head -n 1)"
+          if [ -z "$SRC" ]; then
+            echo "::error::No APK found under gen/android/app/build/outputs/apk"
+            find apps/desktop/src-tauri/gen/android/app/build/outputs -type f || true
+            exit 1
+          fi
+          mkdir -p dist-android
+          cp "$SRC" "dist-android/$APK_NAME"
+          (cd dist-android && sha256sum "$APK_NAME" > "$APK_NAME.sha256")
+          ls -lh dist-android
+          cat "dist-android/$APK_NAME.sha256"
+          {
+            echo "## Manimize Android debug APK"
+            echo ""
+            echo "- File: \`$APK_NAME\` ($(stat -c%s "dist-android/$APK_NAME") bytes, arm64, debug-signed)"
+            echo "- SHA-256: \`$(cut -d' ' -f1 "dist-android/$APK_NAME.sha256")\`"
+            echo "- Package: \`$(jq -r .identifier apps/desktop/src-tauri/tauri.conf.json)\` (placeholder identifier)"
+            echo "- Install: copy to the phone, allow installs from that app, tap the APK. If Android reports a signature conflict with a previous CI build, uninstall the old app first (data is lost). See docs/ANDROID.md."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manimize-android-debug-apk
+          path: |
+            dist-android/*.apk
+            dist-android/*.apk.sha256
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Attach to GitHub Release (tag runs only)
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist-android/*.apk dist-android/*.apk.sha256 --clobber
+          else
+            gh release create "$TAG" dist-android/*.apk dist-android/*.apk.sha256 \
+              --title "Manimize Android debug APK $TAG" \
+              --notes "Sideloadable arm64 debug APK (throwaway debug signing, placeholder identifier app.manimize.desktop). Verify with the .sha256 file. Install notes: docs/ANDROID.md."
+          fi

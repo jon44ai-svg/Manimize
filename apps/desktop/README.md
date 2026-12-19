@@ -81,8 +81,12 @@ bun run --filter @manimize/desktop build
 
 Notes:
 
-- `tauri.conf.json` points `frontendDist` at `../../web/dist` and runs
-  the root `dev` / `build:web` scripts before dev/build.
+- `tauri.conf.json` points `frontendDist` at `../../../dist` (the
+  repo-root `dist/` that `apps/web`'s vite `outDir` emits; it
+  previously pointed at a never-built `apps/web/dist`) and runs the
+  root `dev` / `build:web` scripts before dev/build.
+- Android: sideloadable debug APKs are built in CI, not on the dev
+  VM — see `docs/ANDROID.md` and `.github/workflows/android-apk.yml`.
 - App identifier `app.manimize.desktop` is a placeholder — changing it
   later is possible before first release, painful after (signing/
   updater identity).
