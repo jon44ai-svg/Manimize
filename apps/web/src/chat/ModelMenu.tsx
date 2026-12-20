@@ -1,4 +1,12 @@
 import { useState } from "react";
+import { buildModelRows, sortModelRows, type ModelSort } from "../model-intel/catalog";
+import { FavoriteStar } from "../model-intel/FavoriteStar";
+import { isFavorite } from "../model-intel/favorites";
+import { ModelMenuControls } from "../model-intel/ModelMenuControls";
+import { ModelMenuSections } from "../model-intel/ModelMenuSections";
+import { isOpenRouterProvider } from "../model-intel/routing";
+import type { ModelRef } from "../model-intel/types";
+import { useModelIntel } from "../model-intel/useModelIntel";
 import type { SettingsController } from "./controllerTypes";
 import { chatProviderRows, filterModelNames, filterProviderRows } from "./providerVisibility";
 
@@ -11,21 +19,52 @@ export interface ModelMenuProps {
 }
 
 /**
- * Compact provider/model menu body (see ModelSelector for the button).
- * Only providers enabled in Settings appear; one search box filters both
- * providers and fetched models. Model ids wrap instead of truncating.
+ * Compact provider/model menu (see ModelSelector for the button). Only
+ * providers enabled in Settings appear; favorites pin to the top across
+ * providers; one search filters providers, favorites and models; model
+ * sort by favorites/price/speed (price needs the OpenRouter catalog,
+ * speed is locally measured — unknown sorts last). Ids wrap.
  */
 export function ModelMenu(props: ModelMenuProps) {
   const { controller } = props;
   const provider = controller.settings.provider;
+  const intel = useModelIntel();
   const [modelDraft, setModelDraft] = useState(provider.model);
   const [query, setQuery] = useState("");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [sort, setSort] = useState<ModelSort>("favorites");
   const enabledRows = chatProviderRows(controller.settings).filter((row) => row.enabled);
   const visibleRows = filterProviderRows(enabledRows, query);
-  const visibleModels = filterModelNames(controller.models, query);
-  const pickModel = (model: string): void => {
-    controller.setModel(model);
+  const needle = query.trim().toLowerCase();
+  const visibleFavorites = intel.favorites.filter(
+    (favorite) =>
+      needle.length === 0 ||
+      favorite.model.toLowerCase().includes(needle) ||
+      favorite.providerName.toLowerCase().includes(needle),
+  );
+  const modelRows = sortModelRows(
+    buildModelRows({
+      providerId: provider.id,
+      providerName: provider.name,
+      modelIds: filterModelNames(controller.models, query),
+      catalog: isOpenRouterProvider(provider) ? intel.catalog : [],
+      favorites: intel.favorites,
+      localStats: intel.localStats,
+    }).filter((row) => !favoritesOnly || row.favorite),
+    sort,
+    intel.favorites,
+  );
+  const pickRef = (ref: ModelRef): void => {
+    if (ref.providerId !== provider.id) controller.selectProvider(ref.providerId);
+    controller.setModel(ref.model);
     props.onClose();
+  };
+  const pickModel = (model: string): void =>
+    pickRef({ providerId: provider.id, providerName: provider.name, model });
+  const draftRef: ModelRef = {
+    providerId: provider.id,
+    providerName: provider.name,
+    model: modelDraft.trim(),
   };
 
   return (
@@ -36,55 +75,26 @@ export function ModelMenu(props: ModelMenuProps) {
           {props.reliabilityWarning}
         </p>
       )}
-      <input
-        type="search"
-        className="model-menu-search"
-        data-testid="model-menu-search"
-        aria-label="Search providers and models"
-        placeholder="Search providers and models"
-        value={query}
-        autoComplete="off"
-        spellCheck={false}
-        onChange={(event) => setQuery(event.target.value)}
+      <ModelMenuControls
+        query={query}
+        favoritesOnly={favoritesOnly}
+        sort={sort}
+        onQuery={setQuery}
+        onFavoritesOnly={setFavoritesOnly}
+        onSort={setSort}
       />
-      <p className="model-menu-heading">Provider</p>
-      <div className="model-menu-list">
-        {visibleRows.map((row) => (
-          <button
-            key={row.id}
-            type="button"
-            role="menuitemradio"
-            aria-checked={row.selected}
-            className={row.selected ? "model-menu-current" : undefined}
-            onClick={() => controller.selectProvider(row.id)}
-          >
-            <span className="model-menu-provider-name">{row.name}</span>
-            <span className="model-menu-provider-key">
-              {row.requiresKey ? "Needs key" : "No key needed"}
-            </span>
-          </button>
-        ))}
-        {visibleRows.length === 0 && <p className="model-menu-status">No providers match.</p>}
-      </div>
-      <p className="model-menu-status">Enable or disable providers in Settings.</p>
-      <p className="model-menu-heading">Model</p>
-      {controller.models.length > 0 && (
-        <div className="model-menu-list model-menu-models">
-          {visibleModels.map((model) => (
-            <button
-              key={model}
-              type="button"
-              role="menuitemradio"
-              aria-checked={provider.model === model}
-              className={provider.model === model ? "model-menu-current" : undefined}
-              onClick={() => pickModel(model)}
-            >
-              <span className="model-menu-model-id">{model}</span>
-            </button>
-          ))}
-          {visibleModels.length === 0 && <p className="model-menu-status">No models match.</p>}
-        </div>
-      )}
+      <ModelMenuSections
+        favorites={visibleFavorites}
+        favoritesOnly={favoritesOnly}
+        providerId={provider.id}
+        providerModel={provider.model}
+        providerRows={visibleRows}
+        modelRows={modelRows}
+        showModels={controller.models.length > 0}
+        intel={intel}
+        onPickRef={pickRef}
+        onSelectProvider={controller.selectProvider}
+      />
       <div className="model-menu-row">
         <input
           data-testid="model-selector-input"
@@ -105,6 +115,13 @@ export function ModelMenu(props: ModelMenuProps) {
         >
           Use
         </button>
+        {modelDraft.trim().length > 0 && (
+          <FavoriteStar
+            modelRef={draftRef}
+            favorite={isFavorite(intel.favorites, draftRef)}
+            onToggle={intel.toggleFavorite}
+          />
+        )}
       </div>
       <button
         type="button"

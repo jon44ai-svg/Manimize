@@ -1,4 +1,10 @@
 import { useState } from "react";
+import { ModelBrowser } from "../model-intel/ModelBrowser";
+import { OpenRouterRoutingPanel } from "../model-intel/OpenRouterRoutingPanel";
+import { isOpenRouterProvider } from "../model-intel/routing";
+import { TradeoffView } from "../model-intel/TradeoffView";
+import type { ModelRef } from "../model-intel/types";
+import { useModelIntel } from "../model-intel/useModelIntel";
 import { filterModelNames } from "./providerVisibility";
 import type { SettingsPanelControllerInput } from "./settings-ui/controllerExtension";
 
@@ -8,6 +14,12 @@ const MODEL_FILTER_THRESHOLD = 8;
 /** Model name input (manual always works) + searchable fetched-model chips. */
 export function ModelFields({ controller }: { readonly controller: SettingsPanelControllerInput }) {
   const provider = controller.settings.provider;
+  const intel = useModelIntel();
+  const openRouter = isOpenRouterProvider(provider);
+  const useRef = (ref: ModelRef): void => {
+    if (ref.providerId !== provider.id) controller.selectProvider(ref.providerId);
+    controller.setModel(ref.model);
+  };
   const [query, setQuery] = useState("");
   const visibleModels = filterModelNames(controller.models, query);
   return (
@@ -59,6 +71,24 @@ export function ModelFields({ controller }: { readonly controller: SettingsPanel
           onPick={controller.setModel}
         />
       )}
+      <ModelBrowser
+        providerId={provider.id}
+        providerName={provider.name}
+        modelIds={controller.models}
+        selectedModel={provider.model}
+        isOpenRouter={openRouter}
+        intel={intel}
+        resolveApiKey={controller.resolveApiKey}
+        onPickModel={controller.setModel}
+      />
+      {openRouter && (
+        <OpenRouterRoutingPanel
+          model={provider.model}
+          intel={intel}
+          resolveApiKey={controller.resolveApiKey}
+        />
+      )}
+      <TradeoffView intel={intel} onUseModel={useRef} />
     </>
   );
 }

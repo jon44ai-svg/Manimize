@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { isFavorite, loadFavorites } from "../model-intel/favorites";
 import type { SettingsController } from "./controllerTypes";
 import { ModelMenu } from "./ModelMenu";
 import { keyStateLabel } from "./providerVisibility";
@@ -42,6 +43,9 @@ export function ModelSelector({ controller, reliabilityWarning }: ModelSelectorP
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const provider = controller.settings.provider;
+  const favorite =
+    provider.model.length > 0 &&
+    isFavorite(loadFavorites(), { providerId: provider.id, model: provider.model });
   const state = connectionState(controller);
   const label = connectionLabel(controller, state);
 
@@ -76,7 +80,10 @@ export function ModelSelector({ controller, reliabilityWarning }: ModelSelectorP
       >
         <span className={`connection-dot connection-${state}`} aria-hidden="true" />
         <span className="model-selector-label">
-          <span className="model-selector-provider">{provider.name}</span>
+          <span className="model-selector-provider">
+            {favorite ? "★ " : ""}
+            {provider.name}
+          </span>
           <span className="model-selector-model">
             {provider.model.length > 0 ? provider.model : "no model"}
           </span>

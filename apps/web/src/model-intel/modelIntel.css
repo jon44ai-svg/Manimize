@@ -1,0 +1,154 @@
+/* Model intelligence (wave2 stream F): browser cards, routing, tradeoffs.
+   Compact mobile-first; model ids wrap, never truncate. */
+
+.model-intel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.model-intel-heading {
+  margin: 0;
+  font-weight: 600;
+}
+
+.model-intel-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.model-intel-controls input[type="search"],
+.model-intel-controls select,
+.model-intel-field input,
+.model-intel-field select {
+  min-height: 40px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--chat-border, #2a2f3a);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.model-intel-controls input[type="search"] {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.model-intel-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1 1 8rem;
+}
+
+.model-intel-check {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 40px;
+}
+
+.model-intel-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.model-intel-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.model-intel-card {
+  border: 1px solid var(--chat-border, #2a2f3a);
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.model-intel-card-selected {
+  border-color: var(--chat-accent, #7ab8ff);
+}
+
+.model-intel-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.model-intel-model-id {
+  overflow-wrap: anywhere;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+.model-intel-stats,
+.model-intel-note {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.model-intel-note {
+  color: var(--chat-muted, #9aa3b2);
+}
+
+.model-intel-warning {
+  margin: 0;
+  color: #ffb35c;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.model-intel-error {
+  color: #ff8a8a;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.model-intel-star {
+  flex: none;
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.model-menu-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.model-menu-check {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 40px;
+}
+
+.model-menu-model-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: stretch;
+}
+
+.model-menu-model-row > button:first-child {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
