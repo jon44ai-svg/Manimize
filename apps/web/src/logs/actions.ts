@@ -1,77 +1,58 @@
+import { canShareFile, copyText, saveFile, shareFile } from "../platform/index";
+import type { SaveFileRequest, SaveFileResult } from "../platform/index";
 import { LOG_EXPORT_FILENAME } from "./config";
 import { logStore } from "./store";
 import { exportLogsJsonText } from "./transfer";
 import type { LogEntryInput } from "./types";
 
 /**
- * Browser seams for handing the export to the user: download, Web Share
- * (file), and clipboard. All guard for missing platform APIs and report
- * an outcome instead of throwing, so error cards can offer one tap.
+ * Handing the log export to the user, via the platform save port:
+ * Rust `save_export_file` in Tauri (Android WebView ignores the old
+ * blob-anchor download — tapping Export logs did nothing), anchor
+ * download / Web Share on web, clipboard fallback for this text
+ * payload when saving fails. Outcomes are results, never silent.
  */
 
-export type LogExportOutcome = "shared" | "downloaded" | "copied" | "cancelled" | "unsupported";
+export type LogExportOutcome = SaveFileResult;
 
 /** Export JSON for the app-wide store (includes last-turn header). */
 export function exportLogsJson(): string {
   return exportLogsJsonText(logStore.entries());
 }
 
-function logsFile(json: string): File {
-  return new File([json], LOG_EXPORT_FILENAME, { type: "application/json" });
+function logsRequest(json: string): SaveFileRequest {
+  return { filename: LOG_EXPORT_FILENAME, mimeType: "application/json", data: json };
 }
 
-/** True when navigator.share can take the log export as a file. */
-export function canShareLogs(json: string = exportLogsJson()): boolean {
-  if (typeof navigator === "undefined" || typeof navigator.canShare !== "function") return false;
-  return navigator.canShare({ files: [logsFile(json)] });
+/** True when Web Share can take the log export as a file. */
+export function canShareLogs(): boolean {
+  return canShareFile(LOG_EXPORT_FILENAME, "application/json");
 }
 
-export function downloadLogs(json: string = exportLogsJson()): LogExportOutcome {
-  if (typeof document === "undefined") return "unsupported";
-  const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = LOG_EXPORT_FILENAME;
-  anchor.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
-  return "downloaded";
+export function downloadLogs(json: string = exportLogsJson()): Promise<LogExportOutcome> {
+  return saveFile(logsRequest(json));
 }
 
-export async function shareLogs(json: string = exportLogsJson()): Promise<LogExportOutcome> {
-  if (!canShareLogs(json)) return "unsupported";
-  try {
-    await navigator.share({ files: [logsFile(json)], title: LOG_EXPORT_FILENAME });
-    return "shared";
-  } catch (error) {
-    return error instanceof Error && error.name === "AbortError" ? "cancelled" : "unsupported";
-  }
+/** Share sheet when supported; otherwise saves (result says which). */
+export function shareLogs(json: string = exportLogsJson()): Promise<LogExportOutcome> {
+  return shareFile(logsRequest(json));
 }
 
 export async function copyLogs(json: string = exportLogsJson()): Promise<LogExportOutcome> {
-  if (typeof navigator === "undefined" || navigator.clipboard === undefined) {
-    return "unsupported";
-  }
-  try {
-    await navigator.clipboard.writeText(json);
-    return "copied";
-  } catch {
-    return "unsupported";
-  }
+  return (await copyText(json))
+    ? { kind: "copied", detail: "Logs copied to clipboard." }
+    : { kind: "failed", detail: "Clipboard is unavailable here." };
 }
 
 /**
- * One-tap export for error cards: optionally record the just-failed turn
- * first (so it is guaranteed present even before pipeline wiring lands),
- * then share when the platform supports file sharing, else download.
+ * One-tap export for error cards: optionally record the just-failed
+ * turn first (so it is guaranteed present), then share when the
+ * platform supports file sharing, else save via the port.
  */
 export async function exportLogsOneTap(
   pendingEntry: LogEntryInput | null,
 ): Promise<LogExportOutcome> {
   if (pendingEntry !== null) logStore.append(pendingEntry);
   const json = exportLogsJson();
-  if (canShareLogs(json)) {
-    const outcome = await shareLogs(json);
-    if (outcome !== "unsupported") return outcome;
-  }
-  return downloadLogs(json);
+  return canShareLogs() ? shareLogs(json) : downloadLogs(json);
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Scene } from "@manimize/ir";
+import { showToast } from "../platform/index";
 import { copyShareLink } from "../share/link";
 
 /**
@@ -16,13 +17,15 @@ type ShareLinkState =
 export function ShareLinkSection(props: { readonly scene: Scene }) {
   const [shareLink, setShareLink] = useState<ShareLinkState>({ phase: "idle" });
   const copyLink = () => {
-    void copyShareLink(props.scene).then((result) =>
+    void copyShareLink(props.scene).then((result) => {
+      if (result.ok && result.copied) showToast("success", "Share link copied.");
+      if (!result.ok) showToast("error", result.message);
       setShareLink(
         result.ok
           ? { phase: "ready", url: result.url, copied: result.copied }
           : { phase: "error", message: result.message },
-      ),
-    );
+      );
+    });
   };
   return (
     <div className="export-share-link">

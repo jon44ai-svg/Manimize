@@ -11,7 +11,7 @@ import type { ExportProgress, ExportResult, ExportSupport } from "./types";
 type ExportJobState =
   | { readonly phase: "idle" }
   | { readonly phase: "running"; readonly progress: ExportProgress | null }
-  | { readonly phase: "done"; readonly result: ExportResult; readonly downloadUrl: string }
+  | { readonly phase: "done"; readonly result: ExportResult }
   | { readonly phase: "error"; readonly message: string };
 
 export interface ExportJob {
@@ -36,7 +36,6 @@ export function useExportJob(panelOpen: boolean): ExportJob {
   const [supportProbed, setSupportProbed] = useState(false);
   const [state, setState] = useState<ExportJobState>({ phase: "idle" });
   const abortRef = useRef<AbortController | null>(null);
-  const downloadUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!panelOpen || supportProbed) return;
@@ -54,7 +53,6 @@ export function useExportJob(panelOpen: boolean): ExportJob {
   useEffect(
     () => () => {
       abortRef.current?.abort();
-      if (downloadUrlRef.current !== null) URL.revokeObjectURL(downloadUrlRef.current);
     },
     [],
   );
@@ -73,10 +71,7 @@ export function useExportJob(panelOpen: boolean): ExportJob {
           signal: controller.signal,
           onProgress: (progress) => setState({ phase: "running", progress }),
         });
-        if (downloadUrlRef.current !== null) URL.revokeObjectURL(downloadUrlRef.current);
-        const downloadUrl = URL.createObjectURL(result.blob);
-        downloadUrlRef.current = downloadUrl;
-        setState({ phase: "done", result, downloadUrl });
+        setState({ phase: "done", result });
       } catch (error) {
         if (isAbortError(error) || controller.signal.aborted) {
           setState({ phase: "idle" });

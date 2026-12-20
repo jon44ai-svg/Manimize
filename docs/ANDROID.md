@@ -163,3 +163,39 @@ bun run --cwd apps/desktop tauri android build --debug --apk --target aarch64
   without a frontend or fail outright.
 - Icons: the generated Android launcher icons derive from the
   existing `src-tauri/icons/` set; no Android-specific icon pass yet.
+
+## Export saving (wave 3, 2026-12-20)
+
+Bug: tapping "Export logs" in the APK did nothing. Android WebView
+ignores blob-anchor downloads (`<a download href="blob:…">`), which
+every export path used. All exports (logs, project JSON, GIF/MP4/
+PNG/WebM, manifest) now go through the platform save port
+(`apps/web/src/platform/saveFile.ts`): web keeps anchor download /
+Web Share; Tauri sends base64 bytes (64 MiB cap, mirrored in Rust
+config) to the Rust `save_export_file` command
+(`apps/desktop/src-tauri/src/save_export.rs`), and every outcome —
+saved path, shared, copied, cancelled, failed with reason — is
+shown as a toast. Text exports fall back to the clipboard if
+saving fails.
+
+Choice: a hand-rolled Rust command instead of
+tauri-plugin-dialog + tauri-plugin-fs. The dialog plugin's Android
+save flow goes through the Storage Access Framework (content URIs,
+plugin permissions/capabilities to configure per platform, JS
+plugin packages to pin); the command keeps the existing
+default-deny capability set (app commands need no plugin
+permission — `capabilities/default.json` unchanged in grants) and
+one code path for Android + desktop, at the cost of no save-as
+picker. Revisit if Jo wants to choose the destination.
+
+Where files land, in order: Tauri `download_dir()` (desktop:
+the real Downloads folder; Android: app-sandboxed per Tauri docs),
+then on Android the public `/storage/emulated/0/Download` —
+scoped storage (API 29+) may reject direct writes there — then
+`<app_data_dir>/Downloads`. The first writable dir wins, existing
+files are never overwritten (`name (1).ext` suffixes), and the
+returned path is toasted so the location is never a guess.
+Honest limit: which dir actually accepts the write on Jo's realme
+is unverified until the next APK is tested on-device; if it lands
+in app storage, the toast path says so and the SAF dialog plugin
+becomes the follow-up.

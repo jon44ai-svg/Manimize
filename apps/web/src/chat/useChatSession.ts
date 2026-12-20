@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import type { DecisionLogEntry } from "@manimize/llm";
+import { toastForSaveResult } from "../platform/index";
 import { downloadProjectExport, readProjectImport } from "./projectTransfer";
 import { greetingMessage, isPristine, mergeDecisionLog } from "./sessionMessages";
 import { starterScene } from "./starterScene";
@@ -126,8 +127,12 @@ export function useChatSession(): ChatSession {
       history.redo();
     },
     exportFile: async () => {
-      await downloadProjectExport(snapshot());
-      turn.setStatusText("Project exported (no API keys included)");
+      const outcome = toastForSaveResult(await downloadProjectExport(snapshot()));
+      turn.setStatusText(
+        outcome.kind === "failed"
+          ? `Project export failed: ${outcome.detail}`
+          : "Project exported (no API keys included)",
+      );
     },
     importFile,
   };

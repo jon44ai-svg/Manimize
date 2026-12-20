@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { isTauri } from "../platform/index";
+import { platformLabel } from "../platform/index";
 import { ChatBottomNav, ChatToolbar } from "./ChatChrome";
 import { ChatPanel } from "./ChatPanel";
 import { ConversationList } from "./ConversationList";
@@ -14,13 +14,6 @@ import "./chat.css";
 import "./chat-ui.css";
 
 const PHONE_MAX_WIDTH_PX = 760;
-
-function platformLabel(): string {
-  // Assumed: isTauri is a boolean (a () => boolean is also handled).
-  const candidate: unknown = isTauri;
-  const tauri = typeof candidate === "function" ? candidate() === true : candidate === true;
-  return tauri ? "Desktop app (Tauri) — keys in OS keychain" : "Web — keys stay in this browser";
-}
 
 /**
  * Chat page. Desktop: conversation sidebar, chat, stage center,
