@@ -68,3 +68,6 @@ an interactive visualization for each, launched as one parallel wave
 
 ## 2026-12-20 02:11 IST — bug/feature wave requirements
 Jo verbatim asks recorded in docs/DECISIONS.md (same timestamp): toggleable providers, logs import/export especially on error, Open WebUI chat concepts, dynamic movement times; 02:19 IST favorite models, OpenRouter provider choice, pricing/throughput/ETA per task, best model per 100-task tradeoff analysis. Screenshots evidenced DeepSeek-v4.1-flash repair non-convergence (~100s, 28-35k in tokens), meta/muse finish=length with usage "?", duplicated mobile chrome, giant provider list with truncated model id.
+
+## 2026-12-20 09:20 IST — wave 3 requirements
+Jo verbatim recorded in docs/DECISIONS.md (same timestamp): logs export must work on Android; mobile UI 100% optimized; export/import artifact file; artifact contains multiple diagrams + text explanations; artifact prompt injected after system prompt and custom user prompt/customization.
