@@ -18,6 +18,7 @@ serde_json = "1"
 # Linux Secret Service) behind the default `v1` Entry API. BYOK keys only;
 # never synced, never logged.
 keyring = "4"
+tauri-plugin-deep-link = "2"
 # Provider HTTP proxy. rustls only (no OpenSSL/native-tls): in reqwest 0.13
 # the feature is named `rustls` (renamed from `rustls-tls` in 0.12) and
 # verifies against the OS trust store. No `json`/`query`/`form`: callers

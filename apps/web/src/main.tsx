@@ -1,12 +1,15 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
+import { installDeepLinkHandler } from "./platform/deepLink";
 import { router } from "./router";
 import "katex/dist/katex.min.css";
 import "./styles.css";
 
 const rootElement = document.getElementById("root");
 if (rootElement === null) throw new Error("missing #root element");
+
+void installDeepLinkHandler();
 
 createRoot(rootElement).render(
   <StrictMode>

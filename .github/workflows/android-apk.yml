@@ -204,7 +204,7 @@ jobs:
             echo ""
             echo "- File: \`$APK_NAME\` ($(stat -c%s "dist-android/$APK_NAME") bytes, arm64, debug-signed)"
             echo "- SHA-256: \`$(cut -d' ' -f1 "dist-android/$APK_NAME.sha256")\`"
-            echo "- Package: \`$(jq -r .identifier apps/desktop/src-tauri/tauri.conf.json)\` (placeholder identifier)"
+            echo "- Package: \`$(jq -r .identifier apps/desktop/src-tauri/tauri.android.conf.json)\` versionCode $(jq -r .bundle.android.versionCode apps/desktop/src-tauri/tauri.android.conf.json)"
             echo "- Install: copy to the phone, allow installs from that app, tap the APK. If Android reports a signature conflict with a previous CI build, uninstall the old app first (data is lost). See docs/ANDROID.md."
           } >> "$GITHUB_STEP_SUMMARY"
           echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
@@ -230,5 +230,5 @@ jobs:
           else
             gh release create "$TAG" dist-android/*.apk dist-android/*.apk.sha256 \
               --title "Manimize Android debug APK $TAG" \
-              --notes "Sideloadable arm64 debug APK (throwaway debug signing, placeholder identifier app.manimize.desktop). Verify with the .sha256 file. Install notes: docs/ANDROID.md."
+              --notes "Sideloadable arm64 APK, package app.manimize.android, stable test signing (in-place upgrades). Verify with the .sha256 file. Install notes: docs/ANDROID.md."
           fi

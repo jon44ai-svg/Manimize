@@ -1,6 +1,7 @@
 import { AccountPanel } from "../account/AccountPanel";
 import { DecisionFields } from "./DecisionFields";
 import { ProviderFields } from "./ProviderFields";
+import { UpdateCheck } from "./UpdateCheck";
 import type { SettingsPanelControllerInput } from "./settings-ui/controllerExtension";
 import { decisionModeLabel } from "./settings-ui/decisionState";
 import "./settings.css";
@@ -35,6 +36,7 @@ export function SettingsPanel({ controller, platformLabel }: SettingsPanelProps)
       <ProviderFields controller={controller} />
       <DecisionFields controller={controller} />
       <AccountPanel />
+      <UpdateCheck />
     </section>
   );
 }

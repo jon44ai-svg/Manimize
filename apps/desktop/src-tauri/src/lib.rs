@@ -20,6 +20,7 @@ mod url_policy;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_deep_link::init())
         .invoke_handler(tauri::generate_handler![
             keychain::keychain_set,
             keychain::keychain_get,

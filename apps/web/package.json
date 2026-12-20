@@ -17,6 +17,7 @@
     "@manimize/sandbox": "workspace:*",
     "@manimize/templates": "workspace:*",
     "@tanstack/react-router": "1.171.0",
+    "@tauri-apps/plugin-deep-link": "^2",
     "gifenc": "1.0.3",
     "katex": "0.16.47",
     "mediabunny": "1.66.8",

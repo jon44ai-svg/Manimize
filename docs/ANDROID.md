@@ -1,7 +1,6 @@
 # Manimize on Android (debug APK spike)
 
-Status 2026-12-19: Jo approved a sideloadable debug APK in parallel
-with the web work. The APK is built by GitHub Actions
+Status 2026-12-20: Jo approved defaults (docs/DECISIONS.md 02:14 IST). Package app.manimize.android (tauri.android.conf.json), version 0.2.0, versionCode 2000, minSdk 26, arm64. Stable test signing: PAT cannot set Actions secrets (403), so the CI APK is re-signed locally with ~/workspace/manimize-signing/debug.keystore (outside repo; back it up — losing it breaks in-place upgrades). Cert SHA-256 C0:D1:DC:17:49:D8:51:AD:CA:57:4F:5D:7B:DD:4F:FE:15:04:3B:BC:40:B9:10:7B:65:04:B5:5A:C7:99:7B:D8. First delivered build upgrades over nothing (prior ephemeral CI APK never delivered). The APK is built by GitHub Actions
 (`.github/workflows/android-apk.yml`), **not** on the dev VM — the VM
 cannot build it (evidence below). No APK exists until the workflow's
 first run completes; this document is the trigger + install guide.
