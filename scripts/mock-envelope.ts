@@ -83,8 +83,12 @@ const PYTHON_ESCAPE_CODE = [
 ].join("\n");
 
 export function envelopeForPrompt(prompt: string, historyHasScene: boolean): Envelope {
-  const text = prompt.toLowerCase();
-  if (hasAny(text, REPAIR_MARKERS)) return topicSceneEnvelope(text);
+  // User turn = request paragraph, then context (scene JSON, artifact
+  // outline, hints). Keyword fixtures must match the request only, or
+  // context words ("artifact", scene titles) hijack every turn.
+  const request = prompt.split("\n\n")[0] ?? prompt;
+  const text = request.toLowerCase();
+  if (hasAny(prompt.toLowerCase(), REPAIR_MARKERS)) return topicSceneEnvelope(text);
   // M4 python escape hatch fixtures (e2e/python.spec.ts): a valid shim
   // scene, and an escape attempt the sandbox must deny (then repair).
   const artifactPatch = artifactPatchEnvelopeForPrompt(text);

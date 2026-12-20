@@ -61,7 +61,6 @@ export function useChatSession(): ChatSession {
     setTemplateHint(null);
     turn.reset();
   }, [history, settings.isMock, turn]);
-
   const conversations = useConversations({
     isMock: settings.isMock,
     snapshot,
@@ -69,7 +68,6 @@ export function useChatSession(): ChatSession {
     resetFresh,
     isPristineCurrent: () => isPristine(messages),
   });
-
   const send = useCallback(
     (prompt: string) =>
       turn.send(prompt, {
@@ -78,14 +76,17 @@ export function useChatSession(): ChatSession {
         scene: history.scene,
         artifact: artifactWithScene(artifact, history.scene, nowIso()),
         appendMessages: (added) => setMessages((prev) => [...prev, ...added]),
-        onScene: history.push,
+        onScene: (scene) => {
+          history.push(scene);
+          // Scene-kind turns: sync artifact first diagram with new scene.
+          setArtifact((prev) => artifactWithScene(prev, scene, nowIso()));
+        },
         onArtifact: setArtifact,
         onDecisionEntries: (entries) => setDecisionLog((prev) => mergeDecisionLog(prev, entries)),
         onTemplateHint: setTemplateHint,
       }),
     [turn, settings, messages, history, artifact],
   );
-
   const importFile = useCallback(
     async (file: File) => {
       const imported = await readProjectImport(file);
@@ -99,7 +100,6 @@ export function useChatSession(): ChatSession {
     },
     [turn, settings, applySnapshot],
   );
-
   return {
     settings,
     messages,
