@@ -1,7 +1,11 @@
 import { useState } from "react";
-import { DECISION_PRESETS, type DecisionProviderConfig } from "@manimize/llm";
 import { platformFetch } from "../platform/index";
-import { CUSTOM_PROVIDER_ID } from "./config";
+import {
+  decisionProviderRows,
+  keyStateLabel,
+  type ProviderToggleController,
+} from "./providerVisibility";
+import { ProviderToggleList } from "./ProviderToggleList";
 import { decisionTestSignal, testDecisionConnection } from "./settings-ui/connectionTests";
 import type { SettingsPanelControllerInput } from "./settings-ui/controllerExtension";
 import { canUseOpenRouterKey } from "./settings-ui/decisionState";
@@ -14,16 +18,14 @@ import { KeyField } from "./settings-ui/KeyField";
 import { TestAction } from "./settings-ui/TestAction";
 
 /**
- * Decision-model card. The current mode is stated in plain language at the
- * top (Jo's video: the shipped OpenRouter Jev preset was undiscoverable and
- * every log entry just said "heuristic fallback"). Presets: TypeSafe Jev
- * direct, OpenRouter System One (Jev), custom. When chat runs on
- * OpenRouter, one tap reuses that key for decisions.
+ * Decision-model card: mode in plain language at the top, toggleable
+ * preset rows (TypeSafe Jev, OpenRouter System One, custom), and one-tap
+ * OpenRouter key reuse when chat already runs on OpenRouter.
  */
 export function DecisionFields({
   controller,
 }: {
-  readonly controller: SettingsPanelControllerInput;
+  readonly controller: SettingsPanelControllerInput & Partial<ProviderToggleController>;
 }) {
   const { settings } = controller;
   const decision = settings.decisionProvider;
@@ -59,22 +61,21 @@ export function DecisionFields({
         />
         <span>Use a Jev-compatible decision model for routing &amp; quality checks</span>
       </label>
-      <label className="settings-field">
-        <span>Decision provider</span>
-        <select
-          data-testid="decision-preset-select"
-          value={decision.id}
-          disabled={disabled}
-          onChange={(event) => controller.selectDecisionPreset(event.target.value)}
-        >
-          {DECISION_PRESETS.map((preset: DecisionProviderConfig) => (
-            <option key={preset.id} value={preset.id}>
-              {preset.name}
-            </option>
-          ))}
-          <option value={CUSTOM_PROVIDER_ID}>Custom (edit fields below)…</option>
-        </select>
-      </label>
+      <ProviderToggleList
+        rows={decisionProviderRows(settings)}
+        testId="decision-preset-select"
+        searchLabel="Search decision providers"
+        selectedKeyState={keyStateLabel(
+          decision.requiresKey,
+          controller.hasSavedDecisionKey || controller.decisionKeyDraft.length > 0,
+        )}
+        selectionDisabled={disabled}
+        onSelect={controller.selectDecisionPreset}
+        onToggle={(id, enabled) =>
+          controller.setDecisionProviderEnabled?.(id, enabled) ??
+          "Provider toggles are unavailable."
+        }
+      />
       <label className="settings-field">
         <span>Base URL</span>
         <input
@@ -100,7 +101,10 @@ export function DecisionFields({
         />
       </label>
       <KeyField
-        label={`Decision API key${decision.requiresKey ? "" : " — not required"}`}
+        label={`Decision API key · ${keyStateLabel(
+          decision.requiresKey,
+          controller.hasSavedDecisionKey || controller.decisionKeyDraft.length > 0,
+        )}`}
         testId="decision-api-key-input"
         value={controller.decisionKeyDraft}
         hasSavedKey={controller.hasSavedDecisionKey}

@@ -1,3 +1,4 @@
+import { keyStateLabel } from "../providerVisibility";
 import type { SettingsPanelControllerInput } from "./controllerExtension";
 import { decisionModeExplanation, decisionModeLabel } from "./decisionState";
 
@@ -65,7 +66,14 @@ export function DecisionStateBanner({
       data-testid="decision-state"
     >
       <strong>{decisionModeLabel(controller.settings)}</strong>
-      <span> {decisionModeExplanation(controller.settings)}</span>
+      <span> {decisionModeExplanation(controller.settings)}</span>{" "}
+      <span className="settings-key-state">
+        {controller.settings.decisionProvider.name} ·{" "}
+        {keyStateLabel(
+          controller.settings.decisionProvider.requiresKey,
+          controller.hasSavedDecisionKey || controller.decisionKeyDraft.length > 0,
+        )}
+      </span>
     </p>
   );
 }

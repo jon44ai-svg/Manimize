@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ModelMenu } from "./ModelMenu";
-import { providerLabel } from "./turnStatus";
+import { isFavorite, loadFavorites } from "../model-intel/favorites";
 import type { SettingsController } from "./controllerTypes";
+import { ModelMenu } from "./ModelMenu";
+import { keyStateLabel } from "./providerVisibility";
+import "./modelSelector.css";
 
 type ConnectionState = "mock" | "ready" | "no-key";
 
@@ -12,23 +14,40 @@ function connectionState(controller: SettingsController): ConnectionState {
   return controller.hasSavedKey || controller.keyDraft.length > 0 ? "ready" : "no-key";
 }
 
-const CONNECTION_LABELS: Readonly<Record<ConnectionState, string>> = {
-  mock: "Mock provider (local)",
-  ready: "Key set / no key needed",
-  "no-key": "No API key — add one in Settings",
-};
+/** Exactly one unambiguous key state; never "Key set / no key needed". */
+function connectionLabel(controller: SettingsController, state: ConnectionState): string {
+  if (state === "mock") return "Mock provider (local) · No key needed";
+  const provider = controller.settings.provider;
+  const hasKey = controller.hasSavedKey || controller.keyDraft.length > 0;
+  const keyState = keyStateLabel(provider.requiresKey, hasKey);
+  return state === "no-key" ? `${keyState} — add one in Settings` : keyState;
+}
+
+export interface ModelSelectorProps {
+  readonly controller: SettingsController;
+  /**
+   * Reliability warning seam (stream A): when @manimize/llm exports a
+   * reliabilityWarning for the selected provider/model, the parent passes
+   * it here; undefined/null renders nothing. No import dependency.
+   */
+  readonly reliabilityWarning?: string | null | undefined;
+}
 
 /**
  * Provider+model picker in the chat header (Open WebUI model-selector
- * pattern): one button showing the current pair with a connection dot,
- * compact menu with presets, fetched models, and manual model entry.
- * Edits the same settings state as the Settings panel.
+ * pattern): one button showing provider and model (model wraps at a
+ * smaller size instead of truncating), compact searchable menu with only
+ * the providers enabled in Settings.
  */
-export function ModelSelector({ controller }: { readonly controller: SettingsController }) {
+export function ModelSelector({ controller, reliabilityWarning }: ModelSelectorProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const provider = controller.settings.provider;
+  const favorite =
+    provider.model.length > 0 &&
+    isFavorite(loadFavorites(), { providerId: provider.id, model: provider.model });
   const state = connectionState(controller);
+  const label = connectionLabel(controller, state);
 
   useEffect(() => {
     if (!open) return;
@@ -56,17 +75,26 @@ export function ModelSelector({ controller }: { readonly controller: SettingsCon
         data-testid="model-selector"
         aria-haspopup="menu"
         aria-expanded={open}
-        title={CONNECTION_LABELS[state]}
+        title={label}
         onClick={() => setOpen((prev) => !prev)}
       >
         <span className={`connection-dot connection-${state}`} aria-hidden="true" />
-        <span className="model-selector-label">{providerLabel(provider)}</span>
+        <span className="model-selector-label">
+          <span className="model-selector-provider">
+            {favorite ? "★ " : ""}
+            {provider.name}
+          </span>
+          <span className="model-selector-model">
+            {provider.model.length > 0 ? provider.model : "no model"}
+          </span>
+        </span>
         <span aria-hidden="true">▾</span>
       </button>
       {open && (
         <ModelMenu
           controller={controller}
-          connectionLabel={CONNECTION_LABELS[state]}
+          connectionLabel={label}
+          reliabilityWarning={reliabilityWarning}
           onClose={() => setOpen(false)}
         />
       )}

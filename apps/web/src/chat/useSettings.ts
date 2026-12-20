@@ -5,35 +5,42 @@ import {
   SETTINGS_SAVE_DEBOUNCE_MS,
   mockModeFromSearch,
 } from "./config";
+import type { ProviderToggleController } from "./providerVisibility";
 import {
+  initialSettings,
   withEditedDecisionProvider,
   withEditedProvider,
   withModel,
-  withSelectedDecisionPreset,
-  initialSettings,
   withOpenRouterDecision,
+  withSelectedDecisionPreset,
   withSelectedProvider,
 } from "./settingsTransitions";
+import { withImportedSettings } from "./providerToggleTransitions";
+import { useProviderToggles } from "./useProviderToggles";
 import { useKeyDrafts } from "./useKeyDrafts";
 import { useModelList } from "./useModelList";
-import { toAppSettings, toSettingsView } from "./settingsMapping";
+import {
+  disabledRecordOf,
+  loadDisabledProviders,
+  saveDisabledProviders,
+  toAppSettings,
+  toSettingsView,
+  withDisabledRecord,
+} from "./settingsMapping";
 import type { SettingsPanelController } from "./settings-ui/controllerExtension";
 import type { SettingsView } from "./types";
 
-/**
- * Provider/decision settings state. Assumed sibling shapes (coordinator
- * adapts if they drift): PROVIDER_PRESETS: readonly ProviderConfig[],
- * DECISION_PRESETS: readonly DecisionProviderConfig[];
- * loadSettings(): SettingsView | null (maybe wrapped in { settings }),
- * sync or Promise; saveSettings(settings): void | Promise<void>.
- * Mock settings are never persisted over the user's real settings.
- */
+/** Provider/decision settings state. Mock settings are never persisted. */
 
-export function useSettings(): SettingsPanelController {
+export function useSettings(): SettingsPanelController & ProviderToggleController {
   const [mock] = useState(() =>
     typeof window === "undefined" ? null : mockModeFromSearch(window.location.search),
   );
-  const [settings, setSettings] = useState<SettingsView>(() => initialSettings(mock));
+  const [settings, setSettings] = useState<SettingsView>(() =>
+    mock !== null
+      ? initialSettings(mock)
+      : withDisabledRecord(initialSettings(null), loadDisabledProviders()),
+  );
   const hydratedRef = useRef(mock !== null);
   const knownProvidersRef = useRef<readonly SettingsView["provider"][]>([]);
   const settingsRef = useRef(settings);
@@ -55,7 +62,7 @@ export function useSettings(): SettingsPanelController {
       try {
         const app = loadSettings();
         knownProvidersRef.current = app.providers;
-        const loaded = toSettingsView(app);
+        const loaded = toSettingsView(app, disabledRecordOf(settingsRef.current));
         if (!cancelled && loaded !== null) setSettings(loaded);
         if (!cancelled) await loadSavedKeys(loaded ?? settingsRef.current);
       } catch {
@@ -73,6 +80,7 @@ export function useSettings(): SettingsPanelController {
     if (mock !== null || !hydratedRef.current) return;
     const timer = window.setTimeout(() => {
       saveSettings(toAppSettings(settings, knownProvidersRef.current));
+      saveDisabledProviders(disabledRecordOf(settings));
     }, SETTINGS_SAVE_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
   }, [settings, mock]);
@@ -85,7 +93,6 @@ export function useSettings(): SettingsPanelController {
     },
     [keys, modelList],
   );
-
   const selectDecisionPreset = useCallback(
     (id: string) => {
       keys.onDecisionSelected(id);
@@ -93,7 +100,6 @@ export function useSettings(): SettingsPanelController {
     },
     [keys],
   );
-
   const setRememberKey = useCallback(
     (remember: boolean) => {
       setSettings((prev) => ({ ...prev, rememberKey: remember }));
@@ -102,8 +108,11 @@ export function useSettings(): SettingsPanelController {
     [keys],
   );
 
+  const toggles = useProviderToggles(settingsRef, setSettings);
+
   return {
     settings,
+    ...toggles,
     isMock: mock !== null,
     keyDraft: keys.keyDraft,
     decisionKeyDraft: keys.decisionKeyDraft,
@@ -122,20 +131,13 @@ export function useSettings(): SettingsPanelController {
     selectDecisionPreset,
     editDecisionProvider: (patch) => setSettings((prev) => withEditedDecisionProvider(prev, patch)),
     setDecisionModel: (model) =>
-      setSettings((prev) => ({
-        ...prev,
-        decisionProvider: { ...prev.decisionProvider, model },
-      })),
+      setSettings((prev) => ({ ...prev, decisionProvider: { ...prev.decisionProvider, model } })),
     setDecisionKeyDraft: keys.setDecisionKeyDraft,
     clearDecisionKey: keys.clearDecisionKey,
     fetchModels: modelList.fetchModels,
     applyImportedSettings: (provider, decisionProvider) => {
       keys.onProviderSelected(provider.id);
-      setSettings((prev) => ({
-        ...prev,
-        provider,
-        decisionProvider: decisionProvider ?? prev.decisionProvider,
-      }));
+      setSettings((prev) => withImportedSettings(prev, provider, decisionProvider));
     },
     useOpenRouterKey: () => {
       const copied = keys.copyChatKeyToDecision(OPENROUTER_DECISION_PRESET_ID);

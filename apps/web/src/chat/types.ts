@@ -76,6 +76,11 @@ export interface SettingsView {
   readonly decisionEnabled: boolean;
   readonly decisionProvider: DecisionProviderConfig;
   readonly rememberKey: boolean;
+  // Toggled-off provider ids (hidden from selector). Optional for backward
+  // compat: older records omit them = all enabled; transitions always set
+  // both. Read via providerVisibility.disabledChatIds/disabledDecisionIds.
+  readonly disabledProviderIds?: readonly string[];
+  readonly disabledDecisionProviderIds?: readonly string[];
 }
 
 /** Export/import + autosave snapshot. Keys are absent by construction. */

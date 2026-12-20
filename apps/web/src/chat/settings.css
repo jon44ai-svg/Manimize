@@ -108,3 +108,24 @@
 .settings-panel .settings-advanced .settings-field {
   margin-top: 0.6rem;
 }
+
+/* Toggleable providers (wave2 stream B): row/switch styles live in
+   providerToggle.css, header/menu overrides in modelSelector.css. */
+.settings-panel .settings-model-id {
+  overflow-wrap: anywhere;
+  font-size: 0.85em;
+}
+
+.settings-panel .settings-key-state {
+  color: var(--chat-muted);
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+.settings-panel .settings-reliability-warning {
+  margin: 0;
+  color: #ffb35c;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
