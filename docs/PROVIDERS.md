@@ -215,3 +215,5 @@ Wiring status: settings UI + pure `buildOpenRouterRouting()` payload
 builder are landed; merging the payload into the llm request body is
 the coordinator/stream-A step specified in
 docs/MODEL-INTELLIGENCE.md ("Coordinator wiring: routing payload").
+
+Fireworks direct preset (2026-12-20): OpenAI Chat Completions base https://api.fireworks.ai/inference/v1 (https://docs.fireworks.ai/nexus/apis-and-sdks). OpenRouter inference-provider routing fields order/only/ignore/quantizations/allow_fallbacks/sort/max_price per https://openrouter.ai/docs/features/provider-routing; served-by from response provider/provider_name metadata.

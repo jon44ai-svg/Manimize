@@ -3,7 +3,6 @@ import { AUTH_STYLES, LlmError, STRUCTURED_MODES, type FetchFn } from "../types.
 import { createLlmClient } from "./client.js";
 import { presetById, PROVIDER_PRESETS } from "./presets.js";
 import { jsonResponse, mockFetch, providerWith, requestWith, withMode } from "./test-support.js";
-
 const client = createLlmClient();
 const signal = new AbortController().signal;
 
@@ -18,6 +17,7 @@ describe("presets", () => {
       "google-gemini",
       "deepseek",
       "groq",
+      "fireworks",
       "together",
       "xai",
       "mistral",

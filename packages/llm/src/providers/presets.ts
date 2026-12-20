@@ -109,6 +109,9 @@ export const PROVIDER_PRESETS: readonly ProviderConfig[] = [
   // DeepSeek documents base_url without /v1 and json_object only on chat.
   chatPreset("deepseek", "DeepSeek", "https://api.deepseek.com", STRUCTURED_MODES.jsonObject),
   chatPreset("groq", "Groq", "https://api.groq.com/openai/v1"),
+  // Fireworks direct (docs.fireworks.ai/nexus/apis-and-sdks): OpenAI
+  // Chat Completions at /inference/v1, model ids accounts/fireworks/models/<slug>.
+  chatPreset("fireworks", "Fireworks AI", "https://api.fireworks.ai/inference/v1"),
   chatPreset("together", "Together AI", "https://api.together.ai/v1"),
   chatPreset("xai", "xAI", "https://api.x.ai/v1"),
   chatPreset("mistral", "Mistral AI", "https://api.mistral.ai/v1"),

@@ -26,7 +26,10 @@ export function recordTurnOutcome(input: {
     outcome: result.kind === "error" ? "failed" : result.kind,
     attempts: result.attempts,
     elapsedMs,
-    provider: input.providerName,
+    provider:
+      result.servedBy === null || result.servedBy === undefined
+        ? input.providerName
+        : `${input.providerName} via ${result.servedBy}`,
     model: input.model,
     validationErrors: result.issues.map((issue) => `${issue.path}: ${issue.message}`),
     autoFixes: result.autoFixes.map((fix) => fix.message),

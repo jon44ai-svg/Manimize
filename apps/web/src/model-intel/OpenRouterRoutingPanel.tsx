@@ -1,4 +1,4 @@
-import { EndpointCard } from "./EndpointCard";
+import { EndpointCard, RoutingFilters } from "./EndpointCard";
 import {
   buildOpenRouterRouting,
   ROUTING_STRATEGIES,
@@ -19,27 +19,28 @@ function priceInput(value: string): number | null {
   return value.trim().length > 0 && Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
-/**
- * OpenRouter upstream provider choice: per-model endpoint list with
- * provider-reported pricing/uptime/latency/throughput, pin order, sort
- * strategy, fallbacks, max-price cap. Settings persist locally; the
- * payload preview is exactly buildOpenRouterRouting(settings).
- */
 export function OpenRouterRoutingPanel(props: OpenRouterRoutingPanelProps) {
   const { intel } = props;
   const settings = intel.routing;
   const update = (patch: Partial<OpenRouterRoutingSettings>): void =>
     intel.setRouting({ ...settings, ...patch });
-  const togglePin = (slug: string): void =>
+  const toggleIn = (
+    key: "pinnedProviders" | "onlyProviders" | "ignoreProviders" | "quantizations",
+    slug: string,
+  ): void =>
     update({
-      pinnedProviders: settings.pinnedProviders.includes(slug)
-        ? settings.pinnedProviders.filter((pinned) => pinned !== slug)
-        : [...settings.pinnedProviders, slug],
+      [key]: settings[key].includes(slug)
+        ? settings[key].filter((entry) => entry !== slug)
+        : [...settings[key], slug],
     });
   const payload = buildOpenRouterRouting(settings);
   return (
     <div className="model-intel" data-testid="openrouter-routing">
-      <p className="model-intel-heading">OpenRouter provider routing</p>
+      <p className="model-intel-heading">OpenRouter inference providers</p>
+      <p className="model-intel-note">
+        Choose which inference provider (Fireworks, Groq, Together, DeepInfra, …) serves this model
+        behind OpenRouter: pin order, allow only, ignore, quantization, fallbacks.
+      </p>
       <label className="model-intel-field">
         <span>Strategy</span>
         <select
@@ -67,7 +68,7 @@ export function OpenRouterRoutingPanel(props: OpenRouterRoutingPanelProps) {
           checked={settings.allowFallbacks}
           onChange={(event) => update({ allowFallbacks: event.target.checked })}
         />
-        <span>Allow fallbacks to other providers</span>
+        <span>Allow fallbacks to other inference providers</span>
       </label>
       <div className="model-intel-controls">
         <label className="model-intel-field">
@@ -103,8 +104,8 @@ export function OpenRouterRoutingPanel(props: OpenRouterRoutingPanelProps) {
           onClick={() => void intel.fetchEndpoints(props.model.trim(), props.resolveApiKey())}
         >
           {intel.fetchingEndpoints
-            ? "Fetching providers…"
-            : "Fetch upstream providers for this model"}
+            ? "Fetching inference providers…"
+            : "Fetch inference providers for this model"}
         </button>
         {intel.endpointsError !== null && (
           <span className="model-intel-error">{intel.endpointsError}</span>
@@ -118,13 +119,18 @@ export function OpenRouterRoutingPanel(props: OpenRouterRoutingPanelProps) {
             : " (no fallbacks — request fails if down)"}
         </p>
       )}
+      <RoutingFilters settings={settings} onToggle={toggleIn} />
       <div className="model-intel-cards">
         {intel.endpoints.map((endpoint) => (
           <EndpointCard
             key={endpoint.slug}
             endpoint={endpoint}
             pinned={settings.pinnedProviders.includes(endpoint.slug)}
-            onTogglePin={() => togglePin(endpoint.slug)}
+            only={settings.onlyProviders.includes(endpoint.slug)}
+            ignored={settings.ignoreProviders.includes(endpoint.slug)}
+            onTogglePin={() => toggleIn("pinnedProviders", endpoint.slug)}
+            onToggleOnly={() => toggleIn("onlyProviders", endpoint.slug)}
+            onToggleIgnore={() => toggleIn("ignoreProviders", endpoint.slug)}
           />
         ))}
       </div>

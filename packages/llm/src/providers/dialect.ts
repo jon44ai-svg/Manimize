@@ -1,6 +1,6 @@
 import type { ChatRequest, ChatResult, StructuredMode, TokenUsage } from "../types.js";
 import { EmptyCompletionError } from "./empty-completion.js";
-import { isRecord, parseJson, type JsonRecord } from "./json.js";
+import { isRecord, parseJson, recordField, stringField, type JsonRecord } from "./json.js";
 import { readSseEvents } from "./sse.js";
 import { EMPTY_USAGE } from "./usage.js";
 
@@ -20,6 +20,7 @@ export interface StreamState {
   usage: TokenUsage;
   model: string;
   finishReason: string | null;
+  servedBy: string | null;
 }
 
 export function appendDelta(request: ChatRequest, state: StreamState, piece: string): void {
@@ -48,6 +49,7 @@ export async function collectStream(
     usage: EMPTY_USAGE,
     model: request.provider.model,
     finishReason: null,
+    servedBy: null,
   };
   for await (const sse of readSseEvents(response)) {
     if (sse.data === "[DONE]") break;
@@ -70,6 +72,7 @@ export async function collectStream(
     usage: state.usage,
     model: state.model,
     finishReason: state.finishReason,
+    servedBy: state.servedBy,
   };
 }
 
@@ -84,6 +87,7 @@ export function resultOrEmpty(
     readonly usage: TokenUsage;
     readonly model: string;
     readonly finishReason: string | null;
+    readonly servedBy?: string | null;
   },
 ): ChatResult {
   if (parts.text === "") {
@@ -98,4 +102,15 @@ export function resultOrEmpty(
   }
   emitWholeText(request, parts.text);
   return parts;
+}
+
+/** Inference provider that served a call, from OpenRouter response
+ * metadata: top-level `provider` / `provider_name`, or
+ * `metadata.provider_name` (error shape). Null when unreported. */
+export function servedByFrom(payload: JsonRecord): string | null {
+  const direct = stringField(payload, "provider") ?? stringField(payload, "provider_name");
+  if (direct !== null && direct.trim().length > 0) return direct;
+  const metadata = recordField(payload, "metadata");
+  const nested = metadata === null ? null : stringField(metadata, "provider_name");
+  return nested !== null && nested.trim().length > 0 ? nested : null;
 }

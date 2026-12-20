@@ -50,6 +50,9 @@ export interface ProviderConfig {
    * null/absent = provider defaults. Only sent to OpenRouter. */
   readonly openRouterRouting?: {
     readonly order?: readonly string[];
+    readonly only?: readonly string[];
+    readonly ignore?: readonly string[];
+    readonly quantizations?: readonly string[];
     readonly allow_fallbacks?: boolean;
     readonly sort?: string;
     readonly max_price?: { readonly prompt?: number; readonly completion?: number };
@@ -120,6 +123,10 @@ export interface ChatResult {
   readonly usage: TokenUsage;
   readonly model: string;
   readonly finishReason: string | null;
+  /** Inference provider that actually served the call (OpenRouter
+   * `provider` / metadata.provider_name, e.g. Fireworks, Groq); null
+   * when the endpoint does not report one. */
+  readonly servedBy?: string | null;
 }
 
 export type LlmErrorCode =

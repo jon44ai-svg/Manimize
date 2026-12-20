@@ -5,7 +5,13 @@ import {
   type ChatResult,
   type StructuredMode,
 } from "../types.js";
-import { appendReasoning, collectStream, resultOrEmpty, type StreamState } from "./dialect.js";
+import {
+  appendReasoning,
+  collectStream,
+  resultOrEmpty,
+  servedByFrom,
+  type StreamState,
+} from "./dialect.js";
 import { callProvider, readJsonBody } from "./http.js";
 import {
   arrayField,
@@ -19,10 +25,6 @@ import {
 import { reasoningFields } from "./reasoning.js";
 import { isEventStream } from "./sse.js";
 import { mergeUsage, openRouterUsageFields, usageFrom } from "./usage.js";
-
-/** OpenAI Chat Completions dialect — the compatible-API lingua franca
- * (OpenAI, OpenRouter, Gemini compat, DeepSeek, Groq, Together, xAI,
- * Mistral, Ollama, LM Studio, any custom base URL). */
 
 function structuredFields(request: ChatRequest, mode: StructuredMode): JsonRecord {
   const schema = request.jsonSchema;
@@ -76,9 +78,6 @@ function toolArguments(message: JsonRecord): string {
   return fn === null ? "" : (stringField(fn, "arguments") ?? "");
 }
 
-/** Reasoning text from a message/delta: `reasoning` (OpenRouter) or
- * `reasoning_content` (DeepSeek-style); reasoning_details is only a
- * fallback so a provider sending both does not double-count. */
 function reasoningFrom(message: JsonRecord): string {
   const direct =
     textFromContent(message["reasoning"]) || textFromContent(message["reasoning_content"]);
@@ -105,11 +104,13 @@ function resultFromJson(request: ChatRequest, payload: unknown): ChatResult {
     usage: usageFrom(recordField(payload, "usage")),
     model: stringField(payload, "model") ?? request.provider.model,
     finishReason: choice === null ? null : stringField(choice, "finish_reason"),
+    servedBy: servedByFrom(payload),
   });
 }
 
 function applyChunk(request: ChatRequest, state: StreamState, chunk: JsonRecord): void {
   state.model = stringField(chunk, "model") ?? state.model;
+  state.servedBy = servedByFrom(chunk) ?? state.servedBy;
   state.usage = mergeUsage(state.usage, usageFrom(recordField(chunk, "usage")));
   const choice = firstRecord(arrayField(chunk, "choices"));
   if (choice === null) return;

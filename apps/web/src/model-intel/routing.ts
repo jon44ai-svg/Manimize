@@ -8,13 +8,6 @@ import {
   type StorageLike,
 } from "./types";
 
-/**
- * OpenRouter provider routing (docs/PROVIDERS.md "OpenRouter routing"):
- * the request body's `provider` object. `balanced` sends no `sort`, so
- * OpenRouter's default routing (effective price + throughput + latency +
- * reliability) applies; the other strategies map to documented sorts.
- */
-
 export const ROUTING_STRATEGIES = [
   "balanced",
   "cheapest",
@@ -39,10 +32,11 @@ const STRATEGY_SORT: Readonly<Record<RoutingStrategy, string | null>> = {
 
 export interface OpenRouterRoutingSettings {
   readonly strategy: RoutingStrategy;
-  /** Pinned upstream provider slugs, tried in this order. */
   readonly pinnedProviders: readonly string[];
+  readonly onlyProviders: readonly string[];
+  readonly ignoreProviders: readonly string[];
+  readonly quantizations: readonly string[];
   readonly allowFallbacks: boolean;
-  /** USD per 1M tokens caps; null = no cap on that side. */
   readonly maxPromptPricePerMillion: number | null;
   readonly maxCompletionPricePerMillion: number | null;
 }
@@ -50,14 +44,19 @@ export interface OpenRouterRoutingSettings {
 export const DEFAULT_ROUTING_SETTINGS: OpenRouterRoutingSettings = {
   strategy: "balanced",
   pinnedProviders: [],
+  onlyProviders: [],
+  ignoreProviders: [],
+  quantizations: [],
   allowFallbacks: true,
   maxPromptPricePerMillion: null,
   maxCompletionPricePerMillion: null,
 };
 
-/** The wire shape merged into a chat-completions / responses body. */
 export interface OpenRouterProviderPayload {
   readonly order?: readonly string[];
+  readonly only?: readonly string[];
+  readonly ignore?: readonly string[];
+  readonly quantizations?: readonly string[];
   readonly allow_fallbacks?: boolean;
   readonly sort?: string;
   readonly max_price?: {
@@ -66,14 +65,6 @@ export interface OpenRouterProviderPayload {
   };
 }
 
-/**
- * Pure payload builder. Returns null when settings equal the defaults
- * (nothing to send — OpenRouter default routing). When pinned providers
- * exist, `order` outranks `sort` upstream, so sort is omitted to avoid
- * implying both apply. `allow_fallbacks` is sent only when false (the
- * documented default is true), except a pin with fallbacks off must
- * still say so explicitly.
- */
 export function buildOpenRouterRouting(
   settings: OpenRouterRoutingSettings,
 ): OpenRouterProviderPayload | null {
@@ -87,8 +78,17 @@ export function buildOpenRouterRouting(
       ? { completion: settings.maxCompletionPricePerMillion }
       : {}),
   };
+  const clean = (slugs: readonly string[]): string[] => [
+    ...new Set(slugs.filter((slug) => slug.trim().length > 0)),
+  ];
+  const only = clean(settings.onlyProviders);
+  const ignore = clean(settings.ignoreProviders);
+  const quantizations = clean(settings.quantizations);
   const payload: OpenRouterProviderPayload = {
     ...(pinned.length > 0 ? { order: pinned } : {}),
+    ...(only.length > 0 ? { only } : {}),
+    ...(ignore.length > 0 ? { ignore } : {}),
+    ...(quantizations.length > 0 ? { quantizations } : {}),
     ...(settings.allowFallbacks ? {} : { allow_fallbacks: false }),
     ...(sort !== null ? { sort } : {}),
     ...(Object.keys(maxPrice).length > 0 ? { max_price: maxPrice } : {}),
@@ -96,7 +96,6 @@ export function buildOpenRouterRouting(
   return Object.keys(payload).length === 0 ? null : payload;
 }
 
-/** True for the OpenRouter preset or any base URL on openrouter.ai. */
 export function isOpenRouterProvider(provider: {
   readonly id: string;
   readonly baseUrl: string;
@@ -116,12 +115,16 @@ function parseStrategy(value: unknown): RoutingStrategy {
 
 export function parseRoutingSettings(raw: unknown): OpenRouterRoutingSettings {
   if (!isRecord(raw)) return DEFAULT_ROUTING_SETTINGS;
-  const pinnedRaw = raw["pinnedProviders"];
+  const slugList = (value: unknown): string[] =>
+    Array.isArray(value)
+      ? [...new Set(value.filter((slug): slug is string => typeof slug === "string"))]
+      : [];
   return {
     strategy: parseStrategy(raw["strategy"]),
-    pinnedProviders: Array.isArray(pinnedRaw)
-      ? [...new Set(pinnedRaw.filter((slug): slug is string => typeof slug === "string"))]
-      : [],
+    pinnedProviders: slugList(raw["pinnedProviders"]),
+    onlyProviders: slugList(raw["onlyProviders"]),
+    ignoreProviders: slugList(raw["ignoreProviders"]),
+    quantizations: slugList(raw["quantizations"]),
     allowFallbacks: raw["allowFallbacks"] !== false,
     maxPromptPricePerMillion: numberOrNull(raw["maxPromptPricePerMillion"]),
     maxCompletionPricePerMillion: numberOrNull(raw["maxCompletionPricePerMillion"]),

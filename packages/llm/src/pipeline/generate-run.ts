@@ -23,6 +23,7 @@ export function createGenerationRun(input: GenerationInput, fsm: GenerationFsm):
     issues: [],
     autoFixes: [],
     budgetStop: null,
+    servedBy: null,
   };
   const send = (event: GenerationFsmEvent): void => {
     input.onEvent({ type: "status", state: fsm.send(event) });
@@ -36,6 +37,7 @@ export function createGenerationRun(input: GenerationInput, fsm: GenerationFsm):
       issues: run.issues,
       autoFixes: run.autoFixes,
       budgetStop: run.budgetStop,
+      servedBy: run.servedBy,
       state: fsm.state,
     };
     recordTurnOutcome(input, result, error);

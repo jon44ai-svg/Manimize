@@ -44,6 +44,7 @@ export interface GenerationRequest {
 export interface GenerationOutcome extends GenerationOutcomeView {
   readonly autoFixes: readonly AutoFix[];
   readonly budgetStop: BudgetStop | null;
+  readonly servedBy: string | null;
 }
 
 export async function runGeneration(request: GenerationRequest): Promise<GenerationOutcome> {
@@ -137,6 +138,7 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
     issues: result.issues.map((issue) => `${issue.path}: ${issue.message}`),
     autoFixes: result.autoFixes,
     budgetStop: result.budgetStop,
+    servedBy: result.servedBy ?? null,
     decisionLog,
     templateHint: templateHintFromLog(decisionLog),
   };

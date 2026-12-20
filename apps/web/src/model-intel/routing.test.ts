@@ -53,6 +53,22 @@ describe("buildOpenRouterRouting", () => {
     ).toEqual({ order: ["deepinfra/turbo", "novita"], allow_fallbacks: false });
   });
 
+  it("only/ignore/quantizations name inference providers explicitly", () => {
+    expect(
+      buildOpenRouterRouting(
+        settings({
+          onlyProviders: ["fireworks", "groq", "fireworks"],
+          ignoreProviders: ["deepinfra"],
+          quantizations: ["fp8", "bf16"],
+        }),
+      ),
+    ).toEqual({
+      only: ["fireworks", "groq"],
+      ignore: ["deepinfra"],
+      quantizations: ["fp8", "bf16"],
+    });
+  });
+
   it("max_price caps only the sides that are set", () => {
     expect(buildOpenRouterRouting(settings({ maxPromptPricePerMillion: 1 }))).toEqual({
       max_price: { prompt: 1 },

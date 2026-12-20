@@ -98,6 +98,7 @@ export async function executeTurn(
       ...outcome.issues,
       ...autoFixDetailLines(outcome.autoFixes),
       ...(budgetLine === null ? [] : [budgetLine]),
+      ...(outcome.servedBy === null ? [] : [`Served by inference provider: ${outcome.servedBy}`]),
     ];
     if (outcome.kind === "error") {
       failTurn(

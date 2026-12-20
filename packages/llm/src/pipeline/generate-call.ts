@@ -17,6 +17,7 @@ export interface RunState {
   issues: readonly ValidationIssue[];
   autoFixes: AutoFix[];
   budgetStop: BudgetStop | null;
+  servedBy: string | null;
 }
 
 /** Per-attempt call shaping: compact repairs send no schema, a
@@ -84,6 +85,7 @@ export async function callModel(
     );
     run.attempts += 1;
     run.rawLastOutput = result.text;
+    run.servedBy = result.servedBy ?? run.servedBy;
     run.usage = addUsage(run.usage, result.usage);
     input.onEvent({ type: "usage", usage: run.usage, attempt: options.attempt });
     return { text: result.text, finishReason: result.finishReason };

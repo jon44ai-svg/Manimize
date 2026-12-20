@@ -91,6 +91,8 @@ export interface GenerationResult {
   readonly autoFixes: readonly AutoFix[];
   /** Set when the turn stopped on budget/non-convergence, else null. */
   readonly budgetStop: BudgetStop | null;
+  /** Inference provider that served the last attempt (OpenRouter), else null. */
+  readonly servedBy?: string | null;
   readonly state: GenerationState;
 }
 
