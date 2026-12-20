@@ -24,13 +24,8 @@ export interface ModelMenuProps {
   onClose(): void;
 }
 
-/**
- * Compact provider/model menu (see ModelSelector for the button). Only
- * providers enabled in Settings appear; favorites pin to the top across
- * providers; one search filters providers, favorites and models; model
- * sort by favorites/price/speed (price needs the OpenRouter catalog,
- * speed is locally measured — unknown sorts last). Ids wrap.
- */
+/** Compact provider/model menu (see ModelSelector): enabled providers
+ * only, favorites pinned, one search, sort by favorites/price/speed. */
 export function ModelMenu(props: ModelMenuProps) {
   const { controller } = props;
   const provider = controller.settings.provider;
