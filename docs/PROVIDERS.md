@@ -168,3 +168,50 @@ Notes / honest limits:
   `mock-reasoning-only` (reasoning-only stream, answers non-streaming)
   and OpenRouter-style opt-in `usage.cost` for the usage/empty-stream
   paths above.
+
+## OpenRouter routing (researched 2026-12-20, wave2 stream F)
+
+Sources (official OpenRouter docs, read 2026-12-20):
+
+- Provider routing guide:
+  https://github.com/openrouterteam/docs/blob/HEAD/guides/routing/provider-selection.mdx
+  (canonical page https://openrouter.ai/docs/features/provider-routing)
+- Models API reference:
+  https://openrouter.ai/docs/api/api-reference/models/get-a-model-by-its-slug
+- Endpoints list request:
+  https://openrouter.ai/docs/client-sdks/typescript/models/operations/listendpointsrequest
+
+What the docs say, as implemented in `apps/web/src/model-intel/`:
+
+- Routing is customized with a `provider` object in the Chat
+  Completions / Responses / Messages request body. Fields used here:
+  `order` (provider slugs tried in order), `allow_fallbacks` (default
+  true; false = fail rather than use unlisted providers), `sort`
+  (`"price"` | `"throughput"` | `"latency"`; setting it bypasses
+  default routing), `max_price` (`{prompt, completion}` in USD per 1M
+  tokens; endpoints above either cap are excluded, and the request
+  fails if none remain). `order` outranks `sort`, so Manimize sends
+  only one of them. Balanced = send neither: default routing weighs
+  effective price, throughput, TTFT, rate limits, reliability.
+- Per-model upstream endpoints:
+  `GET https://openrouter.ai/api/v1/models/{author}/{slug}/endpoints`
+  returns `{data:{id,name,endpoints:[...]}}`. Each endpoint carries
+  `tag` (the exact slug `provider.order` accepts, including variants
+  like `deepinfra/turbo`), `provider_name`, `pricing` (USD per token
+  as strings; ×1,000,000 for $/1M), `context_length`,
+  `max_completion_tokens`, `supported_parameters`, `quantization`,
+  `status` (0 = operational, non-zero = degraded),
+  `uptime_last_30m`, and percentile objects `latency_last_30m`
+  (ms to first token) / `throughput_last_30m` (output tok/s) with
+  p50/p75/p90/p99 — any of which may be null, shown as "stats
+  unavailable" rather than estimated.
+- Catalog: `GET https://openrouter.ai/api/v1/models` returns
+  `{data:[{id,name,context_length,pricing,supported_parameters,
+  top_provider:{max_completion_tokens}}]}`; pricing keys include
+  `prompt`, `completion`, `input_cache_read`, `input_cache_write`,
+  `internal_reasoning` (per-token USD strings).
+
+Wiring status: settings UI + pure `buildOpenRouterRouting()` payload
+builder are landed; merging the payload into the llm request body is
+the coordinator/stream-A step specified in
+docs/MODEL-INTELLIGENCE.md ("Coordinator wiring: routing payload").
