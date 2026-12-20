@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { hashScene, type Scene } from "@manimize/ir";
 import type { DecisionLogEntry } from "@manimize/llm";
+import { LogsPanel } from "../logs";
 import { DecisionLogView } from "./settings-ui/DecisionLogView";
 import { decisionModeFromLog } from "./settings-ui/inspectorModel";
 import "./inspector.css";
@@ -125,6 +126,7 @@ export function InspectorPanel(props: InspectorPanelProps) {
       </dl>
       <h3>Decision log</h3>
       <DecisionLogView decisionLog={props.decisionLog} />
+      <LogsPanel />
       <details
         className="inspector-json-details"
         open={jsonOpen}

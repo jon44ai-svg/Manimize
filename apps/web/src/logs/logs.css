@@ -1,0 +1,106 @@
+/* Log export button + Inspector logs section. Uses chat theme variables
+   with fallbacks so the button also works outside the chat surface. */
+
+.log-export-button {
+  min-height: 44px;
+  margin-top: 0.6rem;
+  margin-right: 0.5rem;
+}
+
+.logs-panel-meta,
+.log-entry-meta,
+.log-entry-time {
+  color: var(--chat-muted, #888);
+  font-size: 0.85rem;
+}
+
+.logs-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.logs-panel-actions button,
+.logs-import button {
+  min-height: 44px;
+}
+
+.logs-import {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin-top: 0.8rem;
+}
+
+.logs-import textarea {
+  width: 100%;
+  min-height: 5rem;
+  box-sizing: border-box;
+}
+
+.logs-import-error {
+  color: var(--chat-danger, #c0392b);
+  overflow-wrap: anywhere;
+}
+
+.log-list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.log-list-controls input[type="search"] {
+  flex: 1;
+  min-width: 8rem;
+  min-height: 44px;
+}
+
+.log-list-controls select {
+  min-height: 44px;
+}
+
+.log-entry {
+  border: 1px solid var(--chat-border, #444);
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.log-entry header {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.log-kind-badge {
+  border: 1px solid var(--chat-border, #444);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.78rem;
+}
+
+.log-kind-error {
+  border-color: var(--chat-danger, #c0392b);
+  color: var(--chat-danger, #c0392b);
+}
+
+.log-entry-message {
+  margin: 0.4rem 0 0;
+  white-space: pre-wrap;
+}
+
+.log-entry-meta,
+.log-entry-issue {
+  margin: 0.3rem 0 0;
+}
+
+.log-entry-issue {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
