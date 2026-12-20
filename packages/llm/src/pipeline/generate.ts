@@ -2,7 +2,7 @@ import type { Scene } from "@manimize/ir";
 import { GENERATION_LIMITS } from "../config.js";
 import type { ValidateOptions, ValidationIssue } from "./envelope.js";
 import { callModel, requestTimeoutFor } from "./generate-call.js";
-import { finishFromError, resultFromEnvelope } from "./generate-result.js";
+import { errorResultCore, finishFromError, resultFromEnvelope } from "./generate-result.js";
 import { createGenerationRun } from "./generate-run.js";
 import { GenerationFsm } from "./fsm.js";
 import { runQuality, type HookContext } from "./generate-hooks.js";
@@ -37,13 +37,7 @@ export async function generateScene(input: GenerationInput): Promise<GenerationR
   try {
     const prepared = await prepareGeneration(input, hooks, send);
     if (!prepared.ok) {
-      return finish({
-        kind: "error",
-        scene: null,
-        python: null,
-        text: prepared.refusal,
-        ops: null,
-      });
+      return finish(errorResultCore(prepared.refusal, null));
     }
     let next: NextCall = initialCall(input.provider, prepared.baseMessages);
     let qualityChecked = false;
@@ -52,6 +46,7 @@ export async function generateScene(input: GenerationInput): Promise<GenerationR
       const attempt = run.attempts + 1;
       const validateOptions: ValidateOptions = {
         currentScene: input.currentScene,
+        currentArtifact: input.currentArtifact ?? null,
         expressionChecker: input.expressionChecker,
         repairBaseScene: next.repairBaseScene,
       };
@@ -139,7 +134,7 @@ export async function generateScene(input: GenerationInput): Promise<GenerationR
       stop === null
         ? `model output still invalid after ${run.attempts} attempts: ${detail}`
         : `${stop.message}. Last issues: ${detail}. Suggested: ${stop.suggestedActions.join("; ")}.`;
-    return finish({ kind: "error", scene: null, python: lastPython, text, ops: null });
+    return finish(errorResultCore(text, lastPython));
   } catch (error) {
     return finishFromError(error, input, fsm, send, (partial) => finish(partial, error));
   }

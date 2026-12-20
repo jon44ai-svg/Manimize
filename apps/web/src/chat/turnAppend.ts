@@ -1,4 +1,4 @@
-import type { Scene } from "@manimize/ir";
+import type { Artifact, Scene } from "@manimize/ir";
 import type { ProviderConfig } from "@manimize/llm";
 import { makeMessage } from "./sessionMessages";
 import { buildTurnStatus } from "./turnStatus";
@@ -28,6 +28,7 @@ export interface TurnAppender {
     python: PythonRunView | null,
     issues: readonly string[],
     rawText: string | null,
+    artifact?: Artifact | null,
   ): void;
   failTurn(
     message: string,
@@ -60,11 +61,13 @@ export function createTurnAppender(args: {
     python,
     issues,
     rawText,
+    artifact,
   ) => {
     context.appendMessages([
       makeMessage("assistant", text, {
         usage: turnUsage ?? EMPTY_USAGE,
         scene,
+        artifact: artifact ?? null,
         python,
         turn: buildTurnStatus({
           outcome,

@@ -15,6 +15,8 @@ export interface SettingsPanelController extends SettingsController, ProviderTog
    * never rendered or logged. Returns false when no chat key is available.
    */
   useOpenRouterKey(): boolean;
+  /** Edit the global custom user prompt/customization (prompt layer 2). */
+  setCustomUserPrompt(prompt: string): void;
 }
 
 export type SettingsPanelControllerInput = SettingsPanelController;

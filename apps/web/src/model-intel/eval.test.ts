@@ -6,10 +6,10 @@ import { EVAL_CATEGORIES, type EvalResultRecord } from "./evalTypes";
 import { paretoFrontier, recommendFromEval, seedGuidanceFor } from "./pareto";
 import { EMPTY_PRICING } from "./types";
 
-describe("100-task suite", () => {
-  it("has 10 categories x 10 tasks with unique ids", () => {
-    expect(EVAL_TASKS).toHaveLength(100);
-    expect(new Set(EVAL_TASKS.map((task) => task.id)).size).toBe(100);
+describe("eval suite (110 tasks)", () => {
+  it("has 11 categories x 10 tasks with unique ids", () => {
+    expect(EVAL_TASKS).toHaveLength(110);
+    expect(new Set(EVAL_TASKS.map((task) => task.id)).size).toBe(110);
     for (const category of EVAL_CATEGORIES) {
       expect(EVAL_TASKS.filter((task) => task.category === category)).toHaveLength(10);
     }

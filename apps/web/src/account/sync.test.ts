@@ -26,6 +26,7 @@ function project(id: string, updatedAt: string, title = id): ChatProject {
       },
     ],
     scene: null,
+    artifact: null,
     snapshots: [],
     decisionLog: [],
     sliderValues: {},

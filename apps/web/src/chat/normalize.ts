@@ -1,9 +1,9 @@
 import type { DecisionLogEntry } from "@manimize/llm";
-import { asNumber, asPythonRun, asScene, asString, isRecord } from "./normalizeBase";
+import { asArtifact, asNumber, asPythonRun, asScene, asString, isRecord } from "./normalizeBase";
 import { asIssues, asUsage, STATUS_LABELS } from "./normalizeUsage";
 import type { GenerationEventView, GenerationKind, GenerationOutcomeView } from "./types";
 
-export { asNumber, asPythonRun, asScene, asString, isRecord } from "./normalizeBase";
+export { asArtifact, asNumber, asPythonRun, asScene, asString, isRecord } from "./normalizeBase";
 export { asUsage } from "./normalizeUsage";
 
 /**
@@ -69,6 +69,8 @@ function asKind(value: unknown): GenerationKind {
   if (
     value === "scene" ||
     value === "patch" ||
+    value === "artifact" ||
+    value === "artifact-patch" ||
     value === "explain" ||
     value === "clarify" ||
     value === "python" ||
@@ -84,6 +86,7 @@ export function normalizeOutcome(value: unknown): GenerationOutcomeView {
   return {
     kind: asKind(record["kind"]),
     scene: asScene(record["scene"]),
+    artifact: asArtifact(record["artifact"]),
     python: asPythonRun(record["python"]),
     text: asString(record["text"]) ?? asString(record["message"]),
     note: asString(record["note"]),

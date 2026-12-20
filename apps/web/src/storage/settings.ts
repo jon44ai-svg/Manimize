@@ -1,4 +1,4 @@
-import { STORAGE_KEYS } from "@manimize/llm";
+import { CUSTOM_USER_PROMPT_LIMITS, STORAGE_KEYS } from "@manimize/llm";
 import { defaultLocalBackend } from "./backends.js";
 import { booleanField, isRecord, parseJson, stringField } from "./guards.js";
 import { parseDecisionProviderConfig, parseProviderConfig } from "./fields.js";
@@ -13,6 +13,7 @@ import type { AppSettings, StorageLike } from "./types.js";
  */
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  customUserPrompt: "",
   providers: [],
   selectedProviderId: null,
   decisionProvider: null,
@@ -49,7 +50,14 @@ export function loadSettings(backend: StorageLike = defaultLocalBackend()): AppS
     decisionEnabled = booleanField(decisionRecord, "decisionEnabled") ?? false;
   }
 
-  return { providers, selectedProviderId, decisionProvider, decisionEnabled };
+  const customRecord = parseJson(backend.getItem(STORAGE_KEYS.customUserPrompt));
+  const customUserPrompt = isRecord(customRecord)
+    ? (stringField(customRecord, "customUserPrompt") ?? "").slice(
+        0,
+        CUSTOM_USER_PROMPT_LIMITS.maxChars,
+      )
+    : "";
+  return { customUserPrompt, providers, selectedProviderId, decisionProvider, decisionEnabled };
 }
 
 export function saveSettings(
@@ -61,6 +69,12 @@ export function saveSettings(
     JSON.stringify({
       providers: settings.providers,
       selectedProviderId: settings.selectedProviderId,
+    }),
+  );
+  backend.setItem(
+    STORAGE_KEYS.customUserPrompt,
+    JSON.stringify({
+      customUserPrompt: settings.customUserPrompt.slice(0, CUSTOM_USER_PROMPT_LIMITS.maxChars),
     }),
   );
   backend.setItem(

@@ -1,4 +1,4 @@
-import { parseExpression, type Scene } from "@manimize/ir";
+import { parseExpression, type Artifact, type Scene } from "@manimize/ir";
 import {
   GENERATION_LIMITS,
   createDecisionClient,
@@ -24,8 +24,8 @@ import { createPythonSandboxPort } from "./pythonSandbox";
 import { asUsage, normalizeEvent } from "./normalize";
 import type { ChatMessageView, GenerationEventView, GenerationOutcomeView } from "./types";
 
+const NOTE_KINDS = new Set(["patch", "artifact", "artifact-patch"]);
 const sharedLlmClient = createLlmClient();
-
 const sharedPythonSandbox = createPythonSandboxPort();
 
 export interface GenerationRequest {
@@ -37,6 +37,10 @@ export interface GenerationRequest {
   readonly prompt: string;
   readonly messages: readonly ChatMessageView[];
   readonly currentScene: Scene;
+  /** Current artifact (prompt layer 3 + artifact-patch target). */
+  readonly currentArtifact?: Artifact | null;
+  /** Global custom user prompt (prompt layer 2). */
+  readonly customUserPrompt?: string | null;
   readonly signal: AbortSignal;
   readonly onEvent: (event: GenerationEventView) => void;
 }
@@ -51,18 +55,18 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
   const history = request.messages
     .filter((message) => message.role !== "system")
     .slice(-GENERATION_LIMITS.maxHistoryMessages)
-    .map((message) => ({ role: message.role, content: message.text }));
+    .map(({ role, text }) => ({ role, content: text }));
   const decisionLog: DecisionLogEntry[] = [];
   const startedAtMs = Date.now();
   const provider = isOpenRouterProvider(request.provider)
     ? { ...request.provider, openRouterRouting: buildOpenRouterRouting(loadRoutingSettings()) }
     : request.provider;
-  const catalog = templates.map((template) => ({
-    id: template.id,
-    title: template.title,
-    description: template.description,
-    params: template.params,
-    duration: template.duration,
+  const catalog = templates.map(({ id, title, description, params, duration }) => ({
+    id,
+    title,
+    description,
+    params,
+    duration,
   }));
   const result = await generateScene({
     llm: sharedLlmClient,
@@ -71,6 +75,8 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
     fetchFn: platformFetch,
     prompt: request.prompt.slice(0, GENERATION_LIMITS.maxPromptChars),
     currentScene: request.currentScene,
+    currentArtifact: request.currentArtifact ?? null,
+    customUserPrompt: request.customUserPrompt ?? null,
     sliderValues: null,
     templateHint: null,
     templateCatalog: catalog,
@@ -127,13 +133,12 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
   return {
     kind: result.kind,
     scene: result.scene,
+    artifact: result.artifact,
     python: result.python,
     text: result.text,
-    note: result.kind === "patch" ? result.text : null,
+    note: NOTE_KINDS.has(result.kind) ? result.text : null,
     rawText: result.rawLastOutput,
-    // Boundary adaptation: local llm TokenUsage may lack cost/reasoning
-    // until Stream H lands; asUsage fills them with explicit nulls.
-    usage,
+    usage, // asUsage fills unreported cost/reasoning with explicit nulls
     attempts: result.attempts,
     issues: result.issues.map((issue) => `${issue.path}: ${issue.message}`),
     autoFixes: result.autoFixes,

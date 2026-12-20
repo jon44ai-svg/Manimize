@@ -1,4 +1,4 @@
-import type { Scene } from "@manimize/ir";
+import type { Artifact, Scene } from "@manimize/ir";
 import type { PythonSandboxPort } from "@manimize/manim-shim";
 import type {
   ChatMessage,
@@ -9,6 +9,7 @@ import type {
   TokenUsage,
 } from "../types.js";
 import type {
+  ArtifactBlockOp,
   AutoFix,
   EnvelopeKind,
   ExpressionChecker,
@@ -44,6 +45,13 @@ export interface GenerationInput {
   readonly fetchFn: FetchFn;
   readonly prompt: string;
   readonly currentScene: Scene | null;
+  /**
+   * Current artifact (prompt layer 3 + artifact-patch target). Optional
+   * for backward compatibility; null/absent = no artifact context.
+   */
+  readonly currentArtifact?: Artifact | null;
+  /** Global custom user prompt (prompt layer 2); null/absent omits it. */
+  readonly customUserPrompt?: string | null;
   readonly sliderValues: Readonly<Record<string, number>> | null;
   readonly templateHint: string | null;
   readonly templateCatalog: readonly TemplateCatalogEntry[];
@@ -76,8 +84,15 @@ export interface PythonTurnInfo {
 
 export interface GenerationResult {
   readonly kind: EnvelopeKind | "error" | "cancelled";
-  /** New/patched/compiled scene for scene+patch+python; null otherwise. */
+  /**
+   * New/patched/compiled scene for scene+patch+python; first diagram
+   * scene for artifact+artifact-patch; null otherwise.
+   */
   readonly scene: Scene | null;
+  /** Created/patched artifact for artifact kinds; null otherwise. */
+  readonly artifact: Artifact | null;
+  /** Applied artifact-patch ops; null for other kinds. */
+  readonly artifactOps: readonly ArtifactBlockOp[] | null;
   readonly python: PythonTurnInfo | null;
   /** explain/clarify text, patch note, or error/cancel message. */
   readonly text: string | null;

@@ -19,6 +19,7 @@ import {
   setTemporaryMode,
   type ConversationStore,
 } from "./conversationStore";
+import { buildSnapshot } from "./sessionSnapshot";
 import type { ProjectSnapshot } from "./types";
 
 // Open WebUI concepts over the session surface (meta sidecar, search
@@ -26,16 +27,13 @@ import type { ProjectSnapshot } from "./types";
 // these ops, so they compose here. Temporary mode gates autosave.
 
 function currentSnapshot(session: ChatSession): ProjectSnapshot {
-  const view = session.settings.settings;
-  return {
-    version: 1,
-    exportedAt: new Date().toISOString(),
+  return buildSnapshot({
     messages: session.messages,
     scene: session.scene,
+    artifact: session.artifact,
     decisionLog: session.decisionLog,
-    provider: view.provider,
-    decisionProvider: view.decisionEnabled ? view.decisionProvider : null,
-  };
+    settings: session.settings.settings,
+  });
 }
 
 function useMessageTextIndex(

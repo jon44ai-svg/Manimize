@@ -1,5 +1,5 @@
 /**
- * 100-task eval suite shapes (data in evalTasksA/B.ts, scoring in
+ * Eval suite shapes (110 tasks; data in evalTasksA/B/C.ts, scoring in
  * evalScoring.ts, harness in scripts/eval100.ts). Expectations are
  * semantic descriptors, checked deterministically against the returned
  * envelope text — no LLM judge, no fabricated results.
@@ -16,10 +16,11 @@ export const EVAL_CATEGORIES = [
   "patch-edits",
   "explain",
   "python-shim",
+  "artifacts",
 ] as const;
 export type EvalCategory = (typeof EVAL_CATEGORIES)[number];
 
-type EvalExpectKind = "scene" | "patch" | "explain" | "python";
+type EvalExpectKind = "scene" | "patch" | "explain" | "python" | "artifact" | "artifact-patch";
 
 /** Deterministic semantic check over the envelope JSON text. */
 export type SemanticCheck =
@@ -27,7 +28,9 @@ export type SemanticCheck =
   | { readonly type: "keyword-all"; readonly values: readonly string[] }
   | { readonly type: "has-parameter" }
   | { readonly type: "has-track" }
-  | { readonly type: "python-code" };
+  | { readonly type: "python-code" }
+  /** Artifact envelope with >= 2 diagram blocks and >= 1 text block. */
+  | { readonly type: "multi-diagram" };
 
 export interface EvalTask {
   readonly id: string;
@@ -75,6 +78,7 @@ export function tasksFromRows(
       { type: "keyword-any", values: keywords },
       ...(expectKind === "scene" ? [{ type: "has-parameter" } as const] : []),
       ...(expectKind === "python" ? [{ type: "python-code" } as const] : []),
+      ...(expectKind === "artifact" ? [{ type: "multi-diagram" } as const] : []),
     ],
     withSceneHistory: category === "patch-edits",
   }));

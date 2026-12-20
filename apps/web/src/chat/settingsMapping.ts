@@ -113,6 +113,7 @@ export function toSettingsView(
   if (provider === undefined) return null;
   const decisionProvider = app.decisionProvider ?? initialSettings(null).decisionProvider;
   return {
+    customUserPrompt: app.customUserPrompt,
     provider,
     decisionEnabled: app.decisionEnabled,
     decisionProvider,
@@ -133,6 +134,7 @@ export function toAppSettings(
 ): AppSettings {
   const providers = known.filter((candidate) => candidate.id !== view.provider.id);
   return {
+    customUserPrompt: view.customUserPrompt,
     providers: [...providers, view.provider],
     selectedProviderId: view.provider.id,
     decisionProvider: view.decisionProvider,

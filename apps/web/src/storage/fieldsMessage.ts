@@ -1,4 +1,4 @@
-import { validateScene, type Scene } from "@manimize/ir";
+import { validateArtifact, validateScene, type Artifact, type Scene } from "@manimize/ir";
 import { isRecord, numberField, oneOf, stringField } from "./guards.js";
 import type {
   StoredMessage,
@@ -15,6 +15,8 @@ const MESSAGE_ROLES: readonly StoredMessage["role"][] = ["system", "user", "assi
 const TURN_OUTCOMES: readonly StoredTurnOutcome[] = [
   "scene",
   "patch",
+  "artifact",
+  "artifact-patch",
   "explain",
   "clarify",
   "python",
@@ -42,6 +44,12 @@ function parseStoredScene(value: unknown): Scene | null {
   if (!isRecord(value)) return null;
   const result = validateScene(value);
   return result.ok ? result.scene : null;
+}
+
+function parseStoredArtifact(value: unknown): Artifact | null {
+  if (!isRecord(value)) return null;
+  const result = validateArtifact(value);
+  return result.ok ? result.artifact : null;
 }
 
 function parseStoredTurn(value: unknown): StoredTurn | null {
@@ -93,6 +101,7 @@ export function parseStoredMessage(value: unknown): StoredMessage | null {
     at,
     usage: parseStoredUsage(value["usage"]),
     scene: parseStoredScene(value["scene"]),
+    artifact: parseStoredArtifact(value["artifact"]),
     python: parseStoredPython(value["python"]),
     turn: parseStoredTurn(value["turn"]),
   };

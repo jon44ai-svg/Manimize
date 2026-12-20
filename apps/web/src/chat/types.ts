@@ -1,4 +1,4 @@
-import type { Scene } from "@manimize/ir";
+import type { Artifact, Scene } from "@manimize/ir";
 import type { DecisionLogEntry, DecisionProviderConfig, ProviderConfig } from "@manimize/llm";
 
 /**
@@ -26,6 +26,8 @@ export interface UsageView {
 export type TurnOutcome =
   | "scene"
   | "patch"
+  | "artifact"
+  | "artifact-patch"
   | "explain"
   | "clarify"
   | "python"
@@ -62,6 +64,8 @@ export interface ChatMessageView {
   readonly usage: UsageView | null;
   /** Scene this reply built/patched (inline scene card); null otherwise. */
   readonly scene: Scene | null;
+  /** Artifact this reply created/patched; absent/null otherwise. */
+  readonly artifact?: Artifact | null;
   /** Python code this reply ran (code card); null otherwise. */
   readonly python: PythonRunView | null;
   /** Collapsed turn status for assistant replies; null otherwise. */
@@ -72,6 +76,8 @@ export type GenerationPhase = "idle" | "generating" | "error";
 export type PanelId = "chat" | "stage" | "settings" | "inspector";
 
 export interface SettingsView {
+  /** Global custom user prompt/customization (prompt layer 2); "" = none. */
+  readonly customUserPrompt: string;
   readonly provider: ProviderConfig;
   readonly decisionEnabled: boolean;
   readonly decisionProvider: DecisionProviderConfig;
@@ -89,6 +95,8 @@ export interface ProjectSnapshot {
   readonly exportedAt: string;
   readonly messages: readonly ChatMessageView[];
   readonly scene: Scene;
+  /** Conversation artifact (migrated from scene for older records). */
+  readonly artifact: Artifact;
   readonly decisionLog: readonly DecisionLogEntry[];
   readonly provider: ProviderConfig;
   readonly decisionProvider: DecisionProviderConfig | null;
@@ -101,47 +109,9 @@ export interface ConversationSummary {
   readonly updatedAt: string;
 }
 
-export type GenerationKind =
-  | "scene"
-  | "patch"
-  | "explain"
-  | "clarify"
-  | "python"
-  | "error"
-  | "unknown";
-
-/** Normalized result of one generateScene call, whatever shape it returns. */
-export interface GenerationOutcomeView {
-  readonly kind: GenerationKind;
-  readonly scene: Scene | null;
-  readonly python: PythonRunView | null;
-  readonly text: string | null;
-  readonly note: string | null;
-  readonly rawText: string | null;
-  readonly usage: UsageView | null;
-  /** LLM calls made (initial + repairs); null when unreported. */
-  readonly attempts: number | null;
-  /** Validation/repair issues from the final attempt, human-readable. */
-  readonly issues: readonly string[];
-  readonly decisionLog: readonly DecisionLogEntry[];
-  readonly templateHint: string | null;
-}
-
-/** Normalized streaming event from generateScene's onEvent callback. */
-export type GenerationEventView =
-  | { readonly type: "status"; readonly message: string }
-  | { readonly type: "text-delta"; readonly delta: string }
-  | { readonly type: "partial-scene"; readonly scene: Scene }
-  | { readonly type: "decision"; readonly entry: DecisionLogEntry }
-  | { readonly type: "usage"; readonly usage: UsageView; readonly attempt: number | null }
-  | {
-      readonly type: "python";
-      readonly status: "running" | "ok" | "error";
-      readonly message: string | null;
-    }
-  | { readonly type: "ignored" };
-
-export interface GenerationErrorView {
-  readonly message: string;
-  readonly rawText: string | null;
-}
+export type {
+  GenerationErrorView,
+  GenerationEventView,
+  GenerationKind,
+  GenerationOutcomeView,
+} from "./generationViewTypes";

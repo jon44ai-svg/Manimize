@@ -10,6 +10,8 @@ export const PIPELINE_CONFIG = {
   partialMinChars: 120,
   /** Upper bound on RFC 6902 ops in one patch envelope. */
   maxPatchOps: 200,
+  /** Upper bound on ops in one artifact-patch envelope. */
+  maxArtifactOps: 50,
   /** Upper bound on explain/clarify/note text length. */
   maxTextChars: 20_000,
   /** Upper bound on python envelope code length, chars. */

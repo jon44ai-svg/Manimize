@@ -16,6 +16,7 @@ describe("settings", () => {
   it("defaults when nothing is stored or data is corrupt", () => {
     const backend = new FakeStorage();
     expect(loadSettings(backend)).toEqual({
+      customUserPrompt: "",
       providers: [],
       selectedProviderId: null,
       decisionProvider: null,

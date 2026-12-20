@@ -14,7 +14,11 @@ export interface RunTaskConfig {
 const SYSTEM_PROMPT =
   "You generate Manimize scenes. Reply with ONE JSON object only, no prose: " +
   '{"kind":"scene","scene":{...}} or {"kind":"patch","ops":[RFC6902 ops],"note":"..."} ' +
+  'or {"kind":"artifact","artifact":{"title":"...","blocks":[{"kind":"text","id":"intro","markdown":"..."},{"kind":"diagram","id":"main","scene":{...}}]},"note":"..."} ' +
+  'or {"kind":"artifact-patch","ops":[{"op":"add-text","blockId":"note","markdown":"..."},{"op":"add-diagram","blockId":"extra","scene":{...}},{"op":"edit-text","blockId":"intro","markdown":"..."},{"op":"move-block","blockId":"main","index":0},{"op":"set-artifact-prompt","artifactPrompt":"..."}],"note":"..."} ' +
   'or {"kind":"explain","text":"..."} or {"kind":"python","code":"...","note":"..."}. ' +
+  "Multi-diagram requests (compare, stages, before/after) use artifact with text between diagrams; " +
+  "edits to a named current artifact use artifact-patch. " +
   "Scene: {version:1,id,title,size:{width,height},background,parameters:[{id,label," +
   'kind:"number",min,max,step,default}],timeline:{duration,tracks:[]},nodes:[{id,kind,...}]}. ' +
   "Node kinds: group, axes, plot (expression, domain), vector, circle, line, text, tex. " +

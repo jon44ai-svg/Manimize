@@ -1,6 +1,9 @@
-import type { DecisionProviderConfig, ProviderConfig } from "@manimize/llm";
+import { artifactFromScene } from "@manimize/ir";
 import { defaultCustomProvider, defaultDecisionProvider } from "./config";
+import { asDecisionProvider, asProvider } from "./normalizeProviders";
+
 import {
+  asArtifact,
   asDecisionLog,
   asNumber,
   asPythonRun,
@@ -19,60 +22,13 @@ import type {
 
 /** Normalization for settings/project shapes coming back from storage. */
 
-const asProtocol = (value: unknown): ProviderConfig["protocol"] =>
-  value === "openai-responses" || value === "anthropic-messages" ? value : "openai-chat";
-const asAuthStyle = (value: unknown): ProviderConfig["authStyle"] =>
-  value === "bearer" || value === "x-api-key" ? value : "none";
-type StructuredMode = ProviderConfig["capabilities"]["structuredOutput"];
-const asStructuredMode = (value: unknown): StructuredMode =>
-  value === "json-schema" || value === "tool-use" || value === "json-object"
-    ? value
-    : "prompt-only";
-
-export function asProvider(value: unknown): ProviderConfig | null {
-  if (!isRecord(value)) return null;
-  const baseUrl = asString(value["baseUrl"]);
-  if (baseUrl === null) return null;
-  const fallback = defaultCustomProvider();
-  const capabilities = isRecord(value["capabilities"]) ? value["capabilities"] : {};
-  return {
-    id: asString(value["id"]) ?? fallback.id,
-    name: asString(value["name"]) ?? fallback.name,
-    protocol: asProtocol(value["protocol"]),
-    baseUrl,
-    authStyle: asAuthStyle(value["authStyle"]),
-    requiresKey: value["requiresKey"] === true,
-    model: typeof value["model"] === "string" ? value["model"] : "",
-    capabilities: {
-      streaming: capabilities["streaming"] !== false,
-      structuredOutput: asStructuredMode(capabilities["structuredOutput"]),
-      modelList: capabilities["modelList"] !== false,
-      usage: capabilities["usage"] !== false,
-    },
-    extraHeaders: {},
-  };
-}
-
-export function asDecisionProvider(value: unknown): DecisionProviderConfig | null {
-  if (!isRecord(value)) return null;
-  const baseUrl = asString(value["baseUrl"]);
-  if (baseUrl === null) return null;
-  const fallback = defaultDecisionProvider();
-  return {
-    id: asString(value["id"]) ?? fallback.id,
-    name: asString(value["name"]) ?? fallback.name,
-    baseUrl,
-    path: asString(value["path"]) ?? fallback.path,
-    model: typeof value["model"] === "string" ? value["model"] : "",
-    requiresKey: value["requiresKey"] === true,
-  };
-}
-
 export function normalizeSettings(value: unknown): SettingsView | null {
   if (!isRecord(value)) return null;
   const provider = asProvider(value["provider"]);
   if (provider === null) return null;
   return {
+    customUserPrompt:
+      typeof value["customUserPrompt"] === "string" ? value["customUserPrompt"] : "",
     provider,
     decisionEnabled: value["decisionEnabled"] === true,
     decisionProvider: asDecisionProvider(value["decisionProvider"]) ?? defaultDecisionProvider(),
@@ -83,6 +39,8 @@ export function normalizeSettings(value: unknown): SettingsView | null {
 const TURN_OUTCOMES: readonly TurnOutcome[] = [
   "scene",
   "patch",
+  "artifact",
+  "artifact-patch",
   "explain",
   "clarify",
   "python",
@@ -126,6 +84,7 @@ function asMessages(value: unknown): readonly ChatMessageView[] {
       at: asString(item["at"]) ?? new Date().toISOString(),
       usage: asUsage(item["usage"]),
       scene: asScene(item["scene"]),
+      artifact: asArtifact(item["artifact"]),
       python: asPythonRun(item["python"]),
       turn: asTurn(item["turn"]),
     });
@@ -137,11 +96,14 @@ export function normalizeProject(value: unknown): ProjectSnapshot | null {
   if (!isRecord(value)) return null;
   const scene = asScene(value["scene"]);
   if (scene === null) return null;
+  const exportedAt = asString(value["exportedAt"]) ?? new Date().toISOString();
   return {
     version: 1,
-    exportedAt: asString(value["exportedAt"]) ?? new Date().toISOString(),
+    exportedAt,
     messages: asMessages(value["messages"]),
     scene,
+    // Older exports carry only a scene: migrate to a one-diagram artifact.
+    artifact: asArtifact(value["artifact"]) ?? artifactFromScene(scene, { at: exportedAt }),
     decisionLog: asDecisionLog(value["decisionLog"]),
     provider: asProvider(value["provider"]) ?? defaultCustomProvider(),
     decisionProvider: asDecisionProvider(value["decisionProvider"]),

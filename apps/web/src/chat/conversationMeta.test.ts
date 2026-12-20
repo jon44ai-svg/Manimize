@@ -1,3 +1,4 @@
+import { artifactFromScene } from "@manimize/ir";
 import { describe, expect, it } from "vitest";
 import { defaultCustomProvider } from "./config";
 import {
@@ -104,20 +105,19 @@ describe("meta persistence (backward compatible)", () => {
     const partial = parseConversationMeta({
       byId: { a: { pinned: "yes", customTitle: 3, ratings: { m1: "up", m2: "meh" } } },
     });
-    expect(metaFor(partial, "a")).toEqual({
-      pinned: false,
-      customTitle: null,
-      ratings: { m1: "up" },
-    });
+    const expected = { pinned: false, customTitle: null, ratings: { m1: "up" } };
+    expect(metaFor(partial, "a")).toEqual(expected);
   });
 });
 
 function snapshot(text: string): ProjectSnapshot {
+  const scene = starterScene();
   return {
     version: 1,
     exportedAt: "2026-12-19T00:00:00Z",
     messages: [makeMessage("user", text)],
-    scene: starterScene(),
+    scene,
+    artifact: artifactFromScene(scene, { at: "2026-12-19T00:00:00Z" }),
     decisionLog: [],
     provider: defaultCustomProvider(),
     decisionProvider: null,

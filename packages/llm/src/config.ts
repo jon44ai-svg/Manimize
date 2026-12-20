@@ -98,4 +98,10 @@ export const STORAGE_KEYS = {
   rememberedKeys: "manimize.rememberedKeys.v1",
   sessionKeys: "manimize.sessionKeys.v1",
   modelReliability: "manimize.modelReliability.v1",
+  customUserPrompt: "manimize.customUserPrompt.v1",
+} as const;
+
+/** Global custom user prompt/customization (prompt layer 2, docs/ARTIFACT.md). */
+export const CUSTOM_USER_PROMPT_LIMITS = {
+  maxChars: 4_000,
 } as const;

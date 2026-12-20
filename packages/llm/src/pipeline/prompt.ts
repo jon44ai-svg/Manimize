@@ -1,7 +1,9 @@
-import type { Scene } from "@manimize/ir";
+import type { Artifact, Scene } from "@manimize/ir";
 import { MANIM_SHIM_PROMPT_SUMMARY } from "@manimize/manim-shim";
 import { irSchemaSummary } from "./prompt-ir.js";
+import { ARTIFACT_ENVELOPE_LINES, ARTIFACT_GUIDANCE, artifactOutline } from "./prompt-artifact.js";
 import {
+  EXAMPLE_ARTIFACT_ENVELOPE,
   EXAMPLE_EXPLAIN_ENVELOPE,
   EXAMPLE_PATCH_ENVELOPE,
   EXAMPLE_PYTHON_ENVELOPE,
@@ -57,6 +59,7 @@ export function buildSystemPrompt(
     "Envelope, exactly one of:",
     '{"kind":"scene","scene":{...}} — a complete new Scene IR v1 scene.',
     '{"kind":"patch","ops":[RFC 6902 ops],"note":"what changed"} — edit the current scene. Prefer patch for small edits when a current scene is given; ops address the scene document (e.g. /nodes/1/style/stroke, /parameters/0/max, /nodes/- to append).',
+    ...ARTIFACT_ENVELOPE_LINES,
     '{"kind":"explain","text":"..."} — answer in words, scene unchanged.',
     '{"kind":"clarify","text":"..."} — ask one short question when the request is genuinely ambiguous.',
     ...(pythonEnabled
@@ -68,6 +71,8 @@ export function buildSystemPrompt(
     irSchemaSummary(),
     ...(pythonEnabled ? ["", MANIM_SHIM_PROMPT_SUMMARY] : []),
     "",
+    ARTIFACT_GUIDANCE,
+    "",
     "Design guidance: dark background, one accent colour per concept, label axes and key quantities with tex nodes, expose the interesting quantity as a slider parameter, animate with timeline tracks (fade/draw-in, sweeps) instead of static scenes. Reuse ids and structure from the current scene when patching.",
     "",
     "Template catalog — proven scene patterns to imitate (id: title, sliders). Compose scenes in their spirit; do not reference template ids inside the scene JSON:",
@@ -77,6 +82,8 @@ export function buildSystemPrompt(
     JSON.stringify(EXAMPLE_SCENE_ENVELOPE),
     "Example patch envelope:",
     JSON.stringify(EXAMPLE_PATCH_ENVELOPE),
+    "Example artifact envelope:",
+    JSON.stringify(EXAMPLE_ARTIFACT_ENVELOPE),
     "Example explain envelope:",
     JSON.stringify(EXAMPLE_EXPLAIN_ENVELOPE),
     ...(pythonEnabled ? ["Example python envelope:", JSON.stringify(EXAMPLE_PYTHON_ENVELOPE)] : []),
@@ -88,6 +95,8 @@ export type RouteIntent = "scene" | "patch" | "explain" | "clarify";
 export interface UserTurnInput {
   readonly prompt: string;
   readonly currentScene: Scene | null;
+  /** Current artifact outline for artifact-patch addressing; optional. */
+  readonly currentArtifact?: Artifact | null;
   readonly sliderValues: Readonly<Record<string, number>> | null;
   readonly templateHint: string | null;
   readonly intent: RouteIntent | null;
@@ -109,6 +118,10 @@ export function buildUserTurn(input: UserTurnInput): string {
   }
   if (input.currentScene !== null) {
     lines.push("", "Current scene JSON:", JSON.stringify(input.currentScene));
+  }
+  const artifact = input.currentArtifact ?? null;
+  if (artifact !== null) {
+    lines.push("", artifactOutline(artifact));
   }
   if (input.sliderValues !== null && Object.keys(input.sliderValues).length > 0) {
     lines.push("", `Current slider values: ${JSON.stringify(input.sliderValues)}`);

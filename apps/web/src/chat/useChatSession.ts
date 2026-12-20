@@ -1,8 +1,15 @@
 import { useCallback, useState } from "react";
+import {
+  artifactFromScene,
+  artifactWithScene,
+  firstDiagramScene,
+  type Artifact,
+} from "@manimize/ir";
 import type { DecisionLogEntry } from "@manimize/llm";
 import { toastForSaveResult } from "../platform/index";
 import { downloadProjectExport, readProjectImport } from "./projectTransfer";
 import { greetingMessage, isPristine, mergeDecisionLog } from "./sessionMessages";
+import { buildSnapshot } from "./sessionSnapshot";
 import { starterScene } from "./starterScene";
 import { useConversations } from "./useConversations";
 import { useGenerationTurn } from "./useGenerationTurn";
@@ -11,12 +18,9 @@ import { useSettings } from "./useSettings";
 import type { ChatSession } from "./controllerTypes";
 import type { ChatMessageView, ProjectSnapshot } from "./types";
 
-/**
- * Chat session composition: settings/keys (useSettings), generation
- * lifecycle (useGenerationTurn), scene history (useSceneHistory),
- * conversations + autosave (useConversations). This hook owns only
- * messages, the decision log, and the template hint.
- */
+const nowIso = (): string => new Date().toISOString();
+
+/** Chat session composition; owns messages, artifact, decision log. */
 export function useChatSession(): ChatSession {
   const settings = useSettings();
   const history = useSceneHistory();
@@ -26,24 +30,26 @@ export function useChatSession(): ChatSession {
   ]);
   const [decisionLog, setDecisionLog] = useState<readonly DecisionLogEntry[]>([]);
   const [templateHint, setTemplateHint] = useState<string | null>(null);
+  const starterArtifact = (): Artifact => artifactFromScene(starterScene(), { at: nowIso() });
+  const [artifact, setArtifact] = useState<Artifact>(starterArtifact);
 
-  const snapshot = useCallback((): ProjectSnapshot => {
-    const view = settings.settings;
-    return {
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      messages,
-      scene: history.scene,
-      decisionLog,
-      provider: view.provider,
-      decisionProvider: view.decisionEnabled ? view.decisionProvider : null,
-    };
-  }, [messages, history.scene, decisionLog, settings.settings]);
+  const snapshot = useCallback(
+    (): ProjectSnapshot =>
+      buildSnapshot({
+        messages,
+        scene: history.scene,
+        artifact,
+        decisionLog,
+        settings: settings.settings,
+      }),
+    [messages, history.scene, artifact, decisionLog, settings.settings],
+  );
 
   const applySnapshot = useCallback(
     (saved: ProjectSnapshot) => {
       setMessages(saved.messages.length > 0 ? saved.messages : [greetingMessage(settings.isMock)]);
       history.reset(saved.scene);
+      setArtifact(saved.artifact);
       setDecisionLog(saved.decisionLog);
       setTemplateHint(null);
       turn.reset();
@@ -52,8 +58,10 @@ export function useChatSession(): ChatSession {
   );
 
   const resetFresh = useCallback(() => {
+    const starter = starterScene();
     setMessages([greetingMessage(settings.isMock)]);
-    history.reset(starterScene());
+    history.reset(starter);
+    setArtifact(artifactFromScene(starter, { at: nowIso() }));
     setDecisionLog([]);
     setTemplateHint(null);
     turn.reset();
@@ -73,12 +81,14 @@ export function useChatSession(): ChatSession {
         settings,
         messages,
         scene: history.scene,
+        artifact: artifactWithScene(artifact, history.scene, nowIso()),
         appendMessages: (added) => setMessages((prev) => [...prev, ...added]),
         onScene: history.push,
+        onArtifact: setArtifact,
         onDecisionEntries: (entries) => setDecisionLog((prev) => mergeDecisionLog(prev, entries)),
         onTemplateHint: setTemplateHint,
       }),
-    [turn, settings, messages, history],
+    [turn, settings, messages, history, artifact],
   );
 
   const importFile = useCallback(
@@ -98,6 +108,9 @@ export function useChatSession(): ChatSession {
   return {
     settings,
     messages,
+    artifact,
+    decisionLog,
+    templateHint,
     phase: turn.phase,
     statusText: turn.statusText,
     streamingText: turn.streamingText,
@@ -106,8 +119,6 @@ export function useChatSession(): ChatSession {
     startedAt: turn.startedAt,
     scene: history.scene,
     previewScene: turn.previewScene,
-    decisionLog,
-    templateHint,
     canUndo: history.canUndo,
     canRedo: history.canRedo,
     conversations: conversations.conversations,
@@ -118,6 +129,11 @@ export function useChatSession(): ChatSession {
     send,
     cancel: turn.cancel,
     replaceScene: history.replace,
+    replaceArtifact: (next: Artifact) => {
+      setArtifact(next);
+      const first = firstDiagramScene(next);
+      if (first !== null) history.replace(first);
+    },
     undo: () => {
       turn.clearPreview();
       history.undo();

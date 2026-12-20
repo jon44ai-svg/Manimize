@@ -1,4 +1,10 @@
-import { validateScene, type Scene } from "@manimize/ir";
+import {
+  artifactFromScene,
+  validateArtifact,
+  validateScene,
+  type Artifact,
+  type Scene,
+} from "@manimize/ir";
 import { isRecord, numberRecord, parseArray, stringField, type JsonRecord } from "./guards.js";
 import { parseDecisionLogEntry, parseStoredMessage } from "./fields.js";
 import type { ChatProject, SceneSnapshot } from "./types.js";
@@ -23,6 +29,21 @@ function parseSnapshot(value: unknown): SceneSnapshot | null {
   return { hash, scene, at };
 }
 
+/** Stored artifact, migrated from the scene when absent; undefined = invalid. */
+function parseArtifactField(
+  record: JsonRecord,
+  scene: Scene | null,
+  updatedAt: string | null,
+): Artifact | null | undefined {
+  const value = record["artifact"];
+  if (value === undefined || value === null) {
+    if (scene === null) return null;
+    return artifactFromScene(scene, { at: updatedAt ?? new Date(0).toISOString() });
+  }
+  const result = validateArtifact(value);
+  return result.ok ? result.artifact : undefined;
+}
+
 function parseProjectFields(record: JsonRecord): ChatProject | null {
   const id = stringField(record, "id");
   const title = stringField(record, "title");
@@ -34,6 +55,7 @@ function parseProjectFields(record: JsonRecord): ChatProject | null {
   const sliderValues = numberRecord(record["sliderValues"]);
   const sceneValue = record["scene"];
   const scene = sceneValue === null ? null : parseSceneOrNull(sceneValue);
+  const artifact = parseArtifactField(record, scene, updatedAt);
   if (
     id === null ||
     title === null ||
@@ -43,6 +65,7 @@ function parseProjectFields(record: JsonRecord): ChatProject | null {
     snapshots === null ||
     decisionLog === null ||
     sliderValues === null ||
+    artifact === undefined ||
     (sceneValue !== null && scene === null)
   ) {
     return null;
@@ -54,6 +77,7 @@ function parseProjectFields(record: JsonRecord): ChatProject | null {
     updatedAt,
     messages,
     scene,
+    artifact,
     snapshots,
     decisionLog,
     sliderValues,

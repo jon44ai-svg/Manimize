@@ -8,6 +8,7 @@ import {
 import { usePreselectModel } from "./usePreselectModel";
 import type { ProviderToggleController } from "./providerVisibility";
 import {
+  withCustomUserPrompt,
   withEditedDecisionProvider,
   withEditedProvider,
   withModel,
@@ -26,7 +27,6 @@ import type { SettingsView } from "./types";
 
 /** Provider/decision settings; synchronous hydration (settingsHydration.ts),
  * mock never persisted, async key refresh generation-guarded in useKeySlot. */
-
 export function useSettings(): SettingsPanelController & ProviderToggleController {
   const [mock] = useState(() =>
     typeof window === "undefined" ? null : mockModeFromSearch(window.location.search),
@@ -123,6 +123,8 @@ export function useSettings(): SettingsPanelController & ProviderToggleControlle
     },
     editDecisionProvider: (patch) =>
       updateSettings((prev) => withEditedDecisionProvider(prev, patch)),
+    setCustomUserPrompt: (prompt) =>
+      updateSettings((prev) => withCustomUserPrompt(prev, prompt)),
     setDecisionModel: (model) =>
       updateSettings((prev) => ({
         ...prev,

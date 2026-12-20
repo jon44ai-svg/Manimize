@@ -42,9 +42,14 @@ export function stableStringify(value: unknown): string {
   return encode(value, "$");
 }
 
-/** SHA-256 hex digest of a scene's stable stringification (WebCrypto: browser + Node + Tauri). */
-export async function hashScene(scene: Scene): Promise<string> {
-  const bytes = new TextEncoder().encode(stableStringify(scene));
+/** SHA-256 hex digest of any value's stable stringification (WebCrypto). */
+export async function hashStableValue(value: unknown): Promise<string> {
+  const bytes = new TextEncoder().encode(stableStringify(value));
   const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** SHA-256 hex digest of a scene's stable stringification (WebCrypto: browser + Node + Tauri). */
+export async function hashScene(scene: Scene): Promise<string> {
+  return hashStableValue(scene);
 }

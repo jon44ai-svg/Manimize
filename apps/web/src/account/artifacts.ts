@@ -24,10 +24,12 @@ function artifactPayload(project: ChatProject): ChatProject {
       at: message.at,
       usage: message.usage ?? null,
       scene: message.scene ?? null,
+      artifact: message.artifact ?? null,
       python: message.python ?? null,
       turn: message.turn ?? null,
     })),
     scene: project.scene,
+    artifact: project.artifact,
     snapshots: project.snapshots.map((snapshot) => ({
       hash: snapshot.hash,
       scene: snapshot.scene,

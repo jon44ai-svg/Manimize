@@ -88,3 +88,42 @@ export const EXAMPLE_EXPLAIN_ENVELOPE = {
   kind: "explain",
   text: "The tangent line touches the curve at exactly one point; its slope there is the derivative f'(x0).",
 };
+
+const exampleDiagramScene = (id: string, title: string, expression: string) => ({
+  version: 1,
+  id,
+  title,
+  size: { width: 960, height: 540 },
+  background: "#0b1020",
+  parameters: [],
+  timeline: { duration: 6, tracks: [] },
+  nodes: [
+    { id: "axes", kind: "axes", xRange: [-6.28, 6.28], yRange: [-1.4, 1.4] },
+    { id: "curve", kind: "plot", expression, domain: [-6.28, 6.28], samples: 256 },
+  ],
+});
+
+export const EXAMPLE_ARTIFACT_ENVELOPE = {
+  kind: "artifact",
+  note: "Sine and cosine side by side, with explanation between them.",
+  artifact: {
+    title: "Sine vs cosine",
+    artifactPrompt: "Keep both diagrams on identical axes for comparison.",
+    blocks: [
+      { kind: "text", id: "intro", markdown: "Sine and cosine are the same wave, shifted." },
+      {
+        kind: "diagram",
+        id: "sine",
+        title: "Sine",
+        scene: exampleDiagramScene("sine", "Sine", "sin(x)"),
+      },
+      { kind: "text", id: "bridge", markdown: "Cosine starts at its peak instead of zero." },
+      {
+        kind: "diagram",
+        id: "cosine",
+        title: "Cosine",
+        scene: exampleDiagramScene("cosine", "Cosine", "cos(x)"),
+      },
+    ],
+  },
+};

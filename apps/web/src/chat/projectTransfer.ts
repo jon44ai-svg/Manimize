@@ -32,10 +32,12 @@ function toChatProject(id: string, createdAt: string, snapshot: ProjectSnapshot)
       at: message.at,
       usage: message.usage,
       scene: message.scene,
+      artifact: message.artifact ?? null,
       python: message.python,
       turn: message.turn,
     })),
     scene: snapshot.scene,
+    artifact: snapshot.artifact,
     snapshots: [],
     decisionLog: snapshot.decisionLog,
     sliderValues: {},
@@ -48,6 +50,7 @@ function fromChatProject(project: ChatProject): LoadedConversation | null {
     exportedAt: project.updatedAt,
     messages: project.messages,
     scene: project.scene,
+    artifact: project.artifact,
     decisionLog: project.decisionLog,
   });
   if (snapshot === null) return null;
