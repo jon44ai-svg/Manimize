@@ -150,3 +150,33 @@ Keystore custody: PAT lacks Actions-secrets permission (403 on secrets/public-ke
 
 ## 2026-12-20 03:04 IST — OpenRouter inference-provider clarification
 Jo verbatim: "By Openrouter i also meant inference provider eg fireworks and groq". Scope confirmed: upstream inference provider behind an OpenRouter model (Fireworks, Groq, Together, DeepInfra, …), named explicitly in UI with per-provider pricing/throughput/latency/quantization/uptime, pin/order + only/ignore + quantizations + fallback behavior; served-by inference provider (response `provider`/`provider_name` metadata) shown in turn status detail and logs ("OpenRouter via Fireworks"). Fireworks also added as direct preset (OpenAI-compatible https://api.fireworks.ai/inference/v1, docs.fireworks.ai/nexus/apis-and-sdks; model ids accounts/fireworks/models/<slug>), same toggle/favorite treatment. Groq direct already existed.
+
+## 2026-12-20 09:21 IST — wave3 stream B: fetch timeouts, hydration, mobile UI (Jo APK screenshots)
+
+Root causes (evidence in code): model-list/catalog JS deadlines were 30s
+while the Tauri Rust proxy would wait 120s and buffers the whole body
+over IPC — on a phone network the JS side aborted first with a bare
+"signal timed out", no cancel/retry/cache, and an empty picker. Settings
+hydrated asynchronously after first render, so the header/settings
+briefly showed the OpenAI preset with "no model / No key" before the
+configured OpenRouter config swapped in; provider toggles were an
+optional controller seam whose absence rendered a false "Provider
+toggles are unavailable." banner. Mobile left-edge clipping: fieldset
+min-inline-size:min-content stretched panels past the viewport; the
+model menu was absolutely positioned and could hang off-screen.
+Decisions: discovery deadlines 90s (endpoints 45s), Rust proxy default
+180s (always above the longest JS deadline so JS names the timeout);
+progress + cancel + retry on every discovery fetch; persistent cache
+of the last model list + catalog labeled stale with timestamp; built-in
+OpenRouter shortlist (labeled built-in, refreshable) seeds first run;
+when a key is set and no model is chosen, preselect once per provider
+(favorite first, else the cheap shortlist default
+deepseek/deepseek-chat) shown plainly in header/settings — Jo was
+blocked otherwise; clearing it manually sticks. Synchronous
+settings/key hydration (local/session storage) with a `hydrated` flag
+for loading states; toggles/useOpenRouterKey required in the
+controller type. Mobile: overflow-x clip guard + root-cause fixes,
+model menu as in-viewport fixed sheet, >=16px form text, drawer fills
+height, safe-area padding, visualViewport keyboard height, Android
+(not Desktop) platform label. E2E overflow assertions at 390/412px in
+e2e/mobile-overflow.spec.ts.

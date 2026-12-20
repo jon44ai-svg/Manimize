@@ -53,6 +53,7 @@ export function ModelFields({ controller }: { readonly controller: SettingsPanel
         </button>
         <span data-testid="model-list-error">
           <FetchStatus
+            testIdPrefix="model-list-fetch"
             fetchingSince={controller.fetchingModelsSince}
             what="model list"
             error={controller.modelListError}

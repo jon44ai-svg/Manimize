@@ -127,3 +127,9 @@
     text-align: right;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .conversation-list-panel {
+    transition: none;
+  }
+}

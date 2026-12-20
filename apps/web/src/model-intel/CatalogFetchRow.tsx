@@ -22,6 +22,7 @@ export function CatalogFetchRow(props: {
             : "Refresh OpenRouter catalog (pricing)"}
       </button>
       <FetchStatus
+        testIdPrefix="catalog-fetch"
         fetchingSince={intel.fetchingCatalogSince}
         what="OpenRouter catalog"
         error={intel.catalogError}

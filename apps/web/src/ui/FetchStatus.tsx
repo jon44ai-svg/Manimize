@@ -8,6 +8,8 @@ export interface FetchStatusProps {
   readonly error: string | null;
   /** Cache/built-in provenance label shown while not live. */
   readonly sourceLabel: string | null;
+  /** Prefix for cancel/retry testids (several mounts can coexist). */
+  readonly testIdPrefix: string;
   onCancel(): void;
   onRetry(): void;
 }
@@ -31,7 +33,7 @@ export function FetchStatus(props: FetchStatusProps) {
     return (
       <span className="fetch-status" role="status">
         Fetching {props.what}… {seconds}s{" "}
-        <button type="button" data-testid="fetch-cancel" onClick={props.onCancel}>
+        <button type="button" data-testid={`${props.testIdPrefix}-cancel`} onClick={props.onCancel}>
           Cancel
         </button>
       </span>
@@ -42,7 +44,7 @@ export function FetchStatus(props: FetchStatusProps) {
       {props.error !== null && (
         <span className="settings-error" role="alert">
           {props.error}{" "}
-          <button type="button" data-testid="fetch-retry" onClick={props.onRetry}>
+          <button type="button" data-testid={`${props.testIdPrefix}-retry`} onClick={props.onRetry}>
             Retry
           </button>
         </span>

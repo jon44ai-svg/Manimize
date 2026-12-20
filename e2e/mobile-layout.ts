@@ -32,3 +32,41 @@ export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 }
+
+/**
+ * Document/body scrollWidth plus any visible element sticking out of
+ * the viewport (closed drawer and intentional scroll strips excluded).
+ * Wave3 stream B: Jo's APK left-clipping / off-screen menu regressions.
+ */
+export async function expectNoViewportOverflow(page: Page, where: string): Promise<void> {
+  const report = await page.evaluate(() => {
+    const offenders: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>(".chat-page *")) {
+      if (el.closest(".conversation-list-panel:not(.conversation-open)") !== null) continue;
+      let clipped = false;
+      for (let a = el.parentElement; a !== null; a = a.parentElement) {
+        const overflowX = getComputedStyle(a).overflowX;
+        if (["auto", "scroll", "hidden", "clip"].includes(overflowX)) {
+          const aRect = a.getBoundingClientRect();
+          if (aRect.left >= -1 && aRect.right <= window.innerWidth + 1) clipped = true;
+          break;
+        }
+      }
+      if (clipped) continue;
+      const rect = el.getBoundingClientRect();
+      const visible = rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+      if (visible && (rect.left < -1 || rect.right > window.innerWidth + 1)) {
+        offenders.push(`${el.className} [${rect.left},${rect.right}]`);
+      }
+    }
+    return {
+      docScrollWidth: document.documentElement.scrollWidth,
+      bodyScrollWidth: document.body.scrollWidth,
+      innerWidth: window.innerWidth,
+      offenders: offenders.slice(0, 5),
+    };
+  });
+  expect(report.docScrollWidth, `${where}: document`).toBeLessThanOrEqual(report.innerWidth);
+  expect(report.bodyScrollWidth, `${where}: body`).toBeLessThanOrEqual(report.innerWidth);
+  expect(report.offenders, `${where}: elements outside viewport`).toEqual([]);
+}

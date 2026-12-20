@@ -16,6 +16,8 @@ export interface ModelMenuSectionsProps {
   readonly providerId: string;
   readonly providerModel: string;
   readonly providerRows: readonly ProviderMenuRow[];
+  /** Key state of the selected provider, e.g. "Key set ••••" (not "Needs key"). */
+  readonly selectedKeyState: string;
   readonly modelRows: readonly ModelRow[];
   readonly showModels: boolean;
   readonly intel: ModelIntel;
@@ -82,7 +84,11 @@ export function ModelMenuSections(props: ModelMenuSectionsProps) {
               >
                 <span className="model-menu-provider-name">{row.name}</span>
                 <span className="model-menu-provider-key">
-                  {row.requiresKey ? "Needs key" : "No key needed"}
+                  {row.selected
+                    ? props.selectedKeyState
+                    : row.requiresKey
+                      ? "Needs key"
+                      : "No key needed"}
                 </span>
               </button>
             ))}

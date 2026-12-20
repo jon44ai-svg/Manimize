@@ -9,7 +9,12 @@ import type { ModelRef } from "../model-intel/types";
 import { useModelIntel } from "../model-intel/useModelIntel";
 import type { SettingsController } from "./controllerTypes";
 import { FetchStatus } from "../ui/FetchStatus";
-import { chatProviderRows, filterModelNames, filterProviderRows } from "./providerVisibility";
+import {
+  chatProviderRows,
+  filterModelNames,
+  filterProviderRows,
+  keyStateLabel,
+} from "./providerVisibility";
 
 export interface ModelMenuProps {
   readonly controller: SettingsController;
@@ -90,6 +95,10 @@ export function ModelMenu(props: ModelMenuProps) {
         providerId={provider.id}
         providerModel={provider.model}
         providerRows={visibleRows}
+        selectedKeyState={keyStateLabel(
+          provider.requiresKey,
+          controller.hasSavedKey || controller.keyDraft.length > 0,
+        )}
         modelRows={modelRows}
         showModels={controller.models.length > 0}
         intel={intel}
@@ -132,6 +141,7 @@ export function ModelMenu(props: ModelMenuProps) {
         {controller.fetchingModels ? "Fetching models…" : "Fetch model list"}
       </button>
       <FetchStatus
+        testIdPrefix="model-menu-fetch"
         fetchingSince={controller.fetchingModelsSince}
         what="model list"
         error={controller.modelListError}
