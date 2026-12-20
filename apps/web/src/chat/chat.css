@@ -243,9 +243,30 @@
   gap: 0.5rem;
 }
 
-.chat-send {
+/* Send/Cancel: exactly one clear primary action at a time. Enabled
+   Send is accent-filled; disabled Send is a muted outline (not just
+   faded); Cancel only renders while generating, danger-outlined. */
+.chat-page .chat-send {
   flex: 1;
-  border-color: #33506e;
+  font-weight: 700;
+}
+
+.chat-page .chat-send:not(:disabled) {
+  background: var(--chat-accent);
+  border-color: var(--chat-accent);
+  color: #0b0e14;
+}
+
+.chat-page .chat-send:disabled {
+  opacity: 1;
+  background: transparent;
+  border-color: var(--chat-border);
+  color: var(--chat-muted);
+}
+
+.chat-page .chat-cancel {
+  border-color: #6e3333;
+  color: var(--chat-danger);
   font-weight: 600;
 }
 
@@ -575,17 +596,9 @@
     padding-bottom: calc(var(--chat-bottom-nav-height) + env(safe-area-inset-bottom));
   }
 
-  /* Settings/Inspector live in the bottom nav on phones; the toolbar
-     keeps only Export/Import as one slim row. */
+  /* No toolbar row on phones: Settings/Inspector are in the bottom
+     nav, Export/Import in the conversation drawer. */
   .chat-toolbar {
-    flex: none;
-    justify-content: flex-end;
-    flex-wrap: nowrap;
-  }
-
-  .chat-toolbar [data-testid="settings-open"],
-  .chat-toolbar [data-testid="inspector-open"],
-  .chat-toolbar-spacer {
     display: none;
   }
 
@@ -602,7 +615,7 @@
 
   .chat-slot {
     display: none;
-    padding: 0.85rem;
+    padding: 0.6rem;
     min-height: 0;
     overflow-y: auto;
   }

@@ -172,21 +172,19 @@ button {
     height: 44px;
   }
 
-  /* /chat fills the viewport: compact header, then the chat page flexes
-     into the rest (chat.css pads for the fixed bottom nav), so the
-     composer is reachable without scrolling past site chrome. */
+  /* /chat is app-like on phones: full viewport, NO site title/nav
+     above the chat (site links + export/import live in the chat
+     drawer). One compact chat bar + bottom nav is all the chrome. */
   main.app-shell-chat {
     height: 100vh;
     height: 100dvh;
     display: flex;
     flex-direction: column;
-    padding: 0.5rem 0.5rem 0;
+    padding: calc(0.5rem + env(safe-area-inset-top)) 0.5rem 0;
   }
 
   main.app-shell-chat .site-header {
-    flex: none;
-    margin-bottom: 0.4rem;
-    padding: 0 0.25rem;
+    display: none;
   }
 }
 

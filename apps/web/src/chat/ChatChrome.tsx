@@ -4,11 +4,14 @@ import type { PanelId } from "./types";
 export interface ChatToolbarProps {
   readonly activePanel: PanelId;
   onSelectPanel(panel: PanelId): void;
-  onExportProject(): void;
-  onImportProject(file: File): void;
 }
 
-/** Top toolbar: settings/inspector (desktop) + project export/import. */
+/**
+ * Desktop top toolbar: settings/inspector only. Project export/import
+ * lives in the conversation drawer/sidebar (ExportImportButtons) so
+ * phones get one compact bar instead of stacked chrome; the toolbar
+ * itself is hidden on phones (bottom nav covers these panels).
+ */
 export function ChatToolbar(props: ChatToolbarProps) {
   return (
     <div className="chat-toolbar">
@@ -28,12 +31,22 @@ export function ChatToolbar(props: ChatToolbarProps) {
       >
         Inspector
       </button>
-      <span className="chat-toolbar-spacer" />
+    </div>
+  );
+}
+
+/** Project export/import, rendered once inside the conversation list. */
+export function ExportImportButtons(props: {
+  onExportProject(): void;
+  onImportProject(file: File): void;
+}) {
+  return (
+    <div className="conversation-transfer">
       <button type="button" data-testid="export-project" onClick={props.onExportProject}>
-        Export
+        Export project
       </button>
       <label className="chat-import-label">
-        Import
+        Import project
         <input
           type="file"
           data-testid="import-project"

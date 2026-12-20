@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NEAR_BOTTOM_PX } from "./config";
 import { MessageItem } from "./MessageItem";
+import type { MessageRating } from "./conversationMeta";
 import type { ChatMessageView } from "./types";
 
 export interface MessageListProps {
@@ -10,7 +11,9 @@ export interface MessageListProps {
   /** Latest failed turn message id (generation-error testid), or null. */
   readonly currentFailureId: string | null;
   readonly generating: boolean;
+  readonly ratings: Readonly<Record<string, MessageRating>>;
   onSend(prompt: string): void;
+  onRate(messageId: string, rating: MessageRating): void;
   onOpenStage(): void;
   onExport(): void;
   onShare(): void;
@@ -66,6 +69,8 @@ export function MessageList(props: MessageListProps) {
   }
 
   const prompts = retryPrompts(props.messages);
+  const lastAssistantId =
+    [...props.messages].reverse().find((message) => message.role === "assistant")?.id ?? null;
   return (
     <div className="chat-messages-wrap">
       <div
@@ -84,7 +89,10 @@ export function MessageList(props: MessageListProps) {
             retryPrompt={prompts[index] ?? null}
             isCurrentFailure={message.id === props.currentFailureId}
             generating={props.generating}
+            isLastAssistant={message.id === lastAssistantId}
+            rating={props.ratings[message.id] ?? null}
             onSend={props.onSend}
+            onRate={props.onRate}
             onOpenStage={props.onOpenStage}
             onExport={props.onExport}
             onShare={props.onShare}

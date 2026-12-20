@@ -273,13 +273,24 @@
   min-height: 0;
 }
 
+/* Jump-to-latest: semi-transparent pill floating just above the
+   composer, only while scrolled up. The message list reserves bottom
+   padding so the pill never covers the last message/error text. */
+.chat-messages {
+  padding-bottom: 3.25rem;
+  scroll-padding-bottom: 3.25rem;
+}
+
 .chat-page .jump-to-latest {
   position: absolute;
   right: 0.5rem;
   bottom: 0.5rem;
   z-index: 5;
+  min-height: 44px;
   border-color: var(--chat-accent);
   color: var(--chat-accent);
+  background: rgb(18 22 31 / 82%);
+  backdrop-filter: blur(6px);
   box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
 }
 
@@ -477,4 +488,145 @@
   .chat-meta {
     font-size: 0.8rem;
   }
+}
+
+/* --- Open WebUI concepts: search, row menu, temporary, slash --- */
+
+.conversation-search {
+  min-height: 44px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--chat-border);
+  border-radius: 8px;
+  background: #0b0e14;
+  color: inherit;
+  font: inherit;
+}
+
+.conversation-row {
+  position: relative;
+  flex-wrap: wrap;
+}
+
+.chat-page .conversation-menu-button {
+  flex: none;
+  border-color: transparent;
+  background: transparent;
+  color: var(--chat-muted);
+  padding: 0.25rem 0.5rem;
+}
+
+.conversation-menu {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.35rem 0.25rem 0.5rem;
+}
+
+.chat-page .conversation-menu button {
+  flex: 1 1 auto;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.88rem;
+}
+
+.chat-page .conversation-menu .conversation-delete {
+  color: var(--chat-danger);
+}
+
+.conversation-renaming {
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.conversation-renaming input {
+  flex: 1 1 120px;
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--chat-accent);
+  border-radius: 8px;
+  background: #0b0e14;
+  color: inherit;
+  font: inherit;
+}
+
+.conversation-empty {
+  color: var(--chat-muted);
+  margin: 0.25rem;
+}
+
+.conversation-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--chat-border);
+}
+
+.conversation-transfer {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.conversation-transfer > * {
+  flex: 1;
+}
+
+.conversation-site-nav {
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.temporary-badge {
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border: 1px dashed var(--chat-accent);
+  border-radius: 8px;
+  color: var(--chat-accent);
+  font-size: 0.85rem;
+}
+
+.chat-page .temporary-toggle {
+  flex: none;
+  padding: 0.4rem 0.6rem;
+}
+
+.chat-page .temporary-toggle[aria-pressed="true"] {
+  border-color: var(--chat-accent);
+  color: var(--chat-accent);
+  background: rgb(124 196 255 / 14%);
+}
+
+.chat-page .message-actions .message-rated {
+  border-color: var(--chat-accent);
+  color: var(--chat-accent);
+  background: rgb(124 196 255 / 14%);
+}
+
+.slash-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chat-page .slash-hints button {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.88rem;
+  color: var(--chat-accent);
+}
+
+.slash-help {
+  border: 1px solid var(--chat-border);
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+  background: var(--chat-surface-raised);
+  font-size: 0.9rem;
+}
+
+.slash-help p {
+  margin: 0.25rem 0;
 }

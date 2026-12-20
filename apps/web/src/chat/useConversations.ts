@@ -3,7 +3,9 @@ import { PROJECT_SAVE_DEBOUNCE_MS } from "./config";
 import {
   createConversationStore,
   freshSummary,
+  markConversationDiscarded,
   newConversationId,
+  shouldPersistConversation,
   type ConversationHost,
   type Conversations,
 } from "./conversationStore";
@@ -11,10 +13,7 @@ import type { LoadedConversation } from "./projectTransfer";
 import { conversationTitle } from "./sessionMessages";
 import type { ConversationSummary } from "./types";
 
-/**
- * Conversation list + autosave over conversationStore (IndexedDB real,
- * in-memory mock). Legacy "current" project = most recent conversation.
- */
+// Conversation list + autosave (IndexedDB real, in-memory mock).
 
 export function useConversations(host: ConversationHost): Conversations {
   const [currentId, setCurrentId] = useState(() => newConversationId(host.isMock));
@@ -42,6 +41,7 @@ export function useConversations(host: ConversationHost): Conversations {
 
   const saveCurrent = useCallback(async (): Promise<void> => {
     const id = currentIdRef.current;
+    if (!shouldPersistConversation(id)) return;
     if (hostRef.current.isPristineCurrent() && !persistedRef.current.has(id)) return;
     const createdAt = createdAtRef.current.get(id) ?? new Date().toISOString();
     createdAtRef.current.set(id, createdAt);
@@ -52,7 +52,6 @@ export function useConversations(host: ConversationHost): Conversations {
     }
   }, [upsertSummary]);
 
-  // Initial load: most recent stored conversation, else the fresh one.
   useEffect(() => {
     let cancelled = false;
     void storeRef.current.loadAll().then((stored) => {
@@ -73,14 +72,14 @@ export function useConversations(host: ConversationHost): Conversations {
     return () => {
       cancelled = true;
     };
-    // Mount-only: host.isMock is fixed for the page lifetime.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only
   }, []);
 
   // Debounced autosave; snapshot identity is the change signal.
   const snapshot = host.snapshot;
   useEffect(() => {
-    if (!readyRef.current) return;
+    // Temporary chat: no autosave, title never enters the list.
+    if (!readyRef.current || !shouldPersistConversation(currentIdRef.current)) return;
     // Title tracks the first prompt immediately, not after autosave.
     const current = snapshot();
     const title = conversationTitle(current.messages, current.scene);
@@ -128,6 +127,7 @@ export function useConversations(host: ConversationHost): Conversations {
 
   const deleteConversation = useCallback(
     async (id: string) => {
+      markConversationDiscarded(id);
       persistedRef.current.delete(id);
       createdAtRef.current.delete(id);
       await storeRef.current.remove(id);

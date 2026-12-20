@@ -7,6 +7,7 @@ import { InspectorPanel } from "./InspectorPanel";
 import { SceneStage } from "./SceneStage";
 import { SettingsPanel } from "./SettingsPanel";
 import { decisionModeLabel } from "./settings-ui/decisionState";
+import { useChatExtras } from "./useChatExtras";
 import { useChatSession } from "./useChatSession";
 import type { PanelId } from "./types";
 import "./chat.css";
@@ -32,6 +33,7 @@ export function ChatPage() {
   const session = useChatSession();
   const [activePanel, setActivePanel] = useState<PanelId>("chat");
   const [conversationsOpen, setConversationsOpen] = useState(false);
+  const extras = useChatExtras(session, conversationsOpen);
 
   // Phone: jump to the stage when a generation lands a new scene —
   // not on conversation switch/new chat/import scene resets.
@@ -70,22 +72,25 @@ export function ChatPage() {
 
   return (
     <div className="chat-page" data-testid="chat-page" data-active-panel={activePanel}>
-      <ChatToolbar
-        activePanel={activePanel}
-        onSelectPanel={setActivePanel}
-        onExportProject={() => void session.exportFile()}
-        onImportProject={(file) => void session.importFile(file)}
-      />
+      <ChatToolbar activePanel={activePanel} onSelectPanel={setActivePanel} />
       <div className="chat-layout">
         <ConversationList
           conversations={session.conversations}
           currentId={session.currentConversationId}
+          meta={extras.meta}
+          messageTextById={extras.messageTextById}
+          temporary={extras.temporary}
           generating={session.phase === "generating"}
           open={conversationsOpen}
           onClose={() => setConversationsOpen(false)}
-          onNew={() => void session.newConversation()}
-          onSelect={(id) => void session.selectConversation(id)}
-          onDelete={(id) => void session.deleteConversation(id)}
+          onNew={extras.newConversation}
+          onSelect={extras.selectConversation}
+          onDelete={extras.deleteConversation}
+          onTogglePin={extras.togglePin}
+          onRename={extras.rename}
+          onDuplicate={extras.duplicateConversation}
+          onExportProject={() => void session.exportFile()}
+          onImportProject={(file) => void session.importFile(file)}
         />
         <div className="chat-slot chat-slot-chat">
           <ChatPanel
@@ -98,7 +103,12 @@ export function ChatPage() {
             startedAt={session.startedAt}
             settings={session.settings}
             conversationId={session.currentConversationId}
+            temporary={extras.temporary}
+            ratings={extras.ratings}
             onSend={(prompt) => void session.send(prompt)}
+            onRate={extras.rate}
+            onToggleTemporary={extras.toggleTemporary}
+            onNewConversation={extras.newConversation}
             onCancel={session.cancel}
             onOpenConversations={() => setConversationsOpen(true)}
             onOpenStage={openStage}

@@ -26,6 +26,13 @@ export interface ConversationStore {
   remove(id: string): Promise<void>;
 }
 
+/**
+ * Mock conversations live in one page-lifetime map shared by every
+ * store instance, so duplicate/search (index.tsx) see the same mock
+ * data as autosave (useConversations). Real mode uses IndexedDB.
+ */
+const mockMemory = new Map<string, LoadedConversation>();
+
 export function createConversationStore(isMock: boolean): ConversationStore {
   if (!isMock) {
     return {
@@ -39,7 +46,7 @@ export function createConversationStore(isMock: boolean): ConversationStore {
       },
     };
   }
-  const memory = new Map<string, LoadedConversation>();
+  const memory = mockMemory;
   return {
     loadAll: async () => [...memory.values()],
     load: async (id) => memory.get(id) ?? null,
@@ -83,4 +90,40 @@ export function newConversationId(isMock: boolean): string {
 
 export function freshSummary(id: string): ConversationSummary {
   return { id, title: NEW_CONVERSATION_TITLE, updatedAt: new Date().toISOString() };
+}
+
+/**
+ * Temporary (incognito) chat + discarded ids. The session glue
+ * (useChatSession, another stream) does not forward conversation ops,
+ * so the toggle (index/ChatPanel) and autosave (useConversations)
+ * coordinate through this module seam. Temporary mode is memory +
+ * sessionStorage only: a reload ends it and nothing was persisted.
+ * Discarded ids stop a pending debounced autosave from resurrecting
+ * a deleted or temporary conversation after the flag clears.
+ */
+const TEMPORARY_STORAGE_KEY = "manimize.temporary-chat";
+let temporaryMode = false;
+const discardedIds = new Set<string>();
+
+export function isTemporaryMode(): boolean {
+  return temporaryMode;
+}
+
+export function setTemporaryMode(enabled: boolean): void {
+  temporaryMode = enabled;
+  try {
+    if (enabled) window.sessionStorage.setItem(TEMPORARY_STORAGE_KEY, "1");
+    else window.sessionStorage.removeItem(TEMPORARY_STORAGE_KEY);
+  } catch {
+    // Memory flag above is the source of truth either way.
+  }
+}
+
+export function markConversationDiscarded(id: string): void {
+  discardedIds.add(id);
+}
+
+/** Autosave gate: never persist temporary or discarded conversations. */
+export function shouldPersistConversation(id: string): boolean {
+  return !temporaryMode && !discardedIds.has(id);
 }

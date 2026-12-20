@@ -5,6 +5,7 @@ import { PythonCodeCard } from "./PythonCodeCard";
 import { SceneCard } from "./SceneCard";
 import { TurnStatusCard } from "./TurnStatusCard";
 import { formatUsage, USAGE_OMITTED_TITLE } from "./usage";
+import type { MessageRating } from "./conversationMeta";
 import type { ChatMessageView } from "./types";
 
 export interface MessageItemProps {
@@ -14,7 +15,10 @@ export interface MessageItemProps {
   /** Latest failed turn: carries generation-error/chat-retry testids. */
   readonly isCurrentFailure: boolean;
   readonly generating: boolean;
+  readonly isLastAssistant: boolean;
+  readonly rating: MessageRating | null;
   onSend(prompt: string): void;
+  onRate(messageId: string, rating: MessageRating): void;
   onOpenStage(): void;
   onExport(): void;
   onShare(): void;
@@ -98,7 +102,10 @@ export function MessageItem(props: MessageItemProps) {
           retryPrompt={props.retryPrompt}
           isCurrentFailure={props.isCurrentFailure}
           generating={props.generating}
+          isLastAssistant={props.isLastAssistant}
+          rating={props.rating}
           onSend={props.onSend}
+          onRate={props.onRate}
           onEdit={() => {
             setEditDraft(message.text);
             setEditing(true);
