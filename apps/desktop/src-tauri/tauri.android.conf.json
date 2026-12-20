@@ -10,11 +10,20 @@
   "plugins": {
     "deep-link": {
       "mobile": [
-        { "scheme": ["manimize"], "appLink": false },
         {
-          "scheme": ["https"],
-          "host": ["jon44ai-svg.github.io"],
-          "pathPrefix": ["/Manimize"],
+          "scheme": [
+            "manimize"
+          ],
+          "appLink": false
+        },
+        {
+          "scheme": [
+            "https"
+          ],
+          "host": "jon44ai-svg.github.io",
+          "pathPrefix": [
+            "/Manimize"
+          ],
           "appLink": false
         }
       ]
