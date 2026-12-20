@@ -124,6 +124,7 @@ export function ChatPage() {
             canRedo={session.canRedo}
             onUndo={session.undo}
             onRedo={session.redo}
+            onSceneChange={session.replaceScene}
           />
         </div>
         <div className="chat-slot chat-slot-side">

@@ -137,3 +137,9 @@ Jo approved the proposed M0 defaults as-is ("y"). Recorded decisions:
 - Eval: mock harness 28/28 (20 generation + 8 decision cases against
   the mock provider; docs/EVAL.md). Live-key eval still needs Jo's key
   and has not been run.
+
+## 2026-12-20 02:11 IST — bug/feature wave (Jo screenshots)
+
+Jo verbatim: "Some bugs. Providers should be toggleable, add logs import export. Use openwebui as reference for chat concepts and features. Add logs export especially on error. Add dynamic movement times"
+Jo verbatim 02:19 IST: "Also add following features: Favorite models, choosing openrouter provider, viewing model pricing, throughout and estimated time per task, finding best model for tasks given your analysis of tradeoffs per the 100 tasks" (throughput).
+Decisions: deterministic pre-repair (salvage JSON, alias/drop unknown-target tracks) before LLM repairs; compact repair prompts; turn budget 150s/60k tokens/$0.50 + non-convergence stop; reasoning default low+excluded, length-retry never identical, usage counted on failures; learned per-model reliability warning. Toggleable providers + favorites + model browser (pricing/throughput/ETA) + OpenRouter upstream routing (pin/sort/fallbacks/max-price) + 100-task eval harness with Pareto tradeoffs, seed guidance labeled UNVERIFIED. Structured local logs with redaction, export/import, one-tap export on error cards. Open WebUI concepts adopted: search, pin/rename/duplicate, regenerate, temporary chat, slash commands, ratings; rejected folders/tags/multi-model/RAG/voice/branching (single-user BYOK scene app). Dynamic movement times: timeline.tempo (optional, absent=1, hash-stable) + per-track delay/duration/easing editing, export respects tempo. Phone /chat: site chrome hidden, Export/Import in drawer.

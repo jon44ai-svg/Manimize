@@ -68,6 +68,7 @@ export interface ChatSession {
   send(prompt: string): Promise<void>;
   cancel(): void;
   undo(): void;
+  replaceScene(scene: Scene): void;
   redo(): void;
   exportFile(): Promise<void>;
   importFile(file: File): Promise<void>;

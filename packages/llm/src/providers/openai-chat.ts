@@ -63,6 +63,7 @@ function buildBody(request: ChatRequest, mode: StructuredMode, stream: boolean):
     // compatible endpoints may reject an unknown `usage` field, so it is
     // sent only where it is understood, streaming or not.
     ...openRouterUsageFields(request.provider),
+    ...(request.provider.openRouterRouting ? { provider: request.provider.openRouterRouting } : {}),
     ...reasoningFields(request),
     ...structuredFields(request, mode),
   };

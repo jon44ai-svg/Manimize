@@ -46,6 +46,7 @@ function buildBody(request: ChatRequest, mode: StructuredMode, stream: boolean):
     input: request.messages.map((message) => ({ role: message.role, content: message.content })),
     max_output_tokens: request.maxOutputTokens,
     stream,
+    ...(request.provider.openRouterRouting ? { provider: request.provider.openRouterRouting } : {}),
     ...reasoningFields(request),
     ...structuredFields(request, mode),
   };

@@ -116,6 +116,7 @@ export function useChatSession(): ChatSession {
     deleteConversation: conversations.deleteConversation,
     send,
     cancel: turn.cancel,
+    replaceScene: history.replace,
     undo: () => {
       turn.clearPreview();
       history.undo();

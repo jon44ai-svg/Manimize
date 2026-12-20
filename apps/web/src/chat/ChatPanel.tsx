@@ -1,3 +1,4 @@
+import { reliabilityWarning } from "@manimize/llm";
 import { ChatError } from "./ChatError";
 import { Composer } from "./Composer";
 import { ExamplePrompts } from "./ExamplePrompts";
@@ -55,7 +56,15 @@ export function ChatPanel(props: ChatPanelProps) {
           ☰
         </button>
         <h2>Chat</h2>
-        <ModelSelector controller={props.settings} />
+        <ModelSelector
+          controller={props.settings}
+          reliabilityWarning={
+            reliabilityWarning(
+              props.settings.settings.provider,
+              props.settings.settings.provider.model,
+            )?.message ?? null
+          }
+        />
         <button
           type="button"
           data-testid="temporary-toggle"

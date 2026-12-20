@@ -54,3 +54,6 @@ and a first-class decision-model card (TypeSafe Jev / OpenRouter System
 One (Jev) / custom, one-tap "use my OpenRouter key", test-decision).
 Inspector = summary first, decision log grouped per turn with top choice
 + probability, distributions and raw JSON collapsed.
+
+## 2026-12-20 wave2 adopted/rejected
+Adopted from Open WebUI: conversation search, pin/rename/duplicate/delete row menu, regenerate, temporary/incognito chat, slash commands, message ratings, model selector search/favorites/sort, provider enable/disable. Rejected: folders/tags/archive, multi-model side-by-side, RAG/file workspace, prompt library, chat sharing links, voice input, branching/fork, auto-title regeneration, admin search — breadth/chrome that does not fit a single-user BYOK scene app on phone.

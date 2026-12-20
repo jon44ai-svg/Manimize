@@ -11,7 +11,7 @@ export function irSchemaSummary(): string {
     "Ids: [A-Za-z0-9][A-Za-z0-9._-]*, unique across parameters, nodes and tracks.",
     'parameters: [{id, label, kind:"number", min, max, step?, default, unit?}] — rendered as sliders.',
     'A numeric slot is a number or {param:"<parameter id>"} referencing a declared parameter.',
-    "timeline: {duration (seconds), tracks:[{id, targetId (node id), property, keyframes:[{time, value, easing?}]}]}.",
+    "timeline: {duration (seconds), tempo? (0.25-2 playback speed, default 1), tracks:[{id, targetId (node id), property, keyframes:[{time, value, easing?}]}]}. Dynamic movement times: vary each track duration by importance (hero motion 1.5-3s, accents 0.3-0.8s), stagger delays 0.1-0.4s between elements, easing per motion (easeOut entrances, easeInOut sweeps, linear rotation); never give every track the same length.",
     'property is e.g. "opacity" or "transform.position.x"; easing: linear|easeIn|easeOut|easeInOut|smoothstep|step.',
     "Every node: {id, kind, name?, transform?:{position:[x,y,z], rotation, scale}, style?:{stroke, fill, opacity, lineWidth}, visible?}.",
     "Node kinds and their extra fields:",

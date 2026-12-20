@@ -7,6 +7,8 @@ export interface SceneHistory {
   readonly canUndo: boolean;
   readonly canRedo: boolean;
   push(scene: Scene): void;
+  /** Replace current entry in place (timeline edits; no undo step). */
+  replace(scene: Scene): void;
   reset(scene: Scene): void;
   undo(): void;
   redo(): void;
@@ -22,6 +24,13 @@ export function useSceneHistory(): SceneHistory {
     (next: Scene) => {
       setHistory((prev) => [...prev.slice(0, index + 1), next]);
       setIndex(index + 1);
+    },
+    [index],
+  );
+
+  const replace = useCallback(
+    (next: Scene) => {
+      setHistory((prev) => prev.map((entry, i) => (i === index ? next : entry)));
     },
     [index],
   );
@@ -44,6 +53,7 @@ export function useSceneHistory(): SceneHistory {
     canUndo: index > 0,
     canRedo: index < history.length - 1,
     push,
+    replace,
     reset,
     undo,
     redo,

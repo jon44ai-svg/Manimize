@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { sceneToFrame, type Scene } from "@manimize/ir";
+import { effectiveDurationSeconds, sceneToFrame, type Scene } from "@manimize/ir";
 import { Canvas2dRenderer } from "@manimize/renderer";
 import { SCENE_CARD_THUMB_HEIGHT, SCENE_CARD_THUMB_WIDTH } from "./config";
 
@@ -38,7 +38,7 @@ export function SceneCard(props: SceneCardProps) {
         Math.min(window.devicePixelRatio || 1, 2),
       );
       const params = defaultParams(scene);
-      const atSeconds = Math.max(0.1, scene.timeline.duration) / 2;
+      const atSeconds = Math.max(0.1, effectiveDurationSeconds(scene)) / 2;
       renderer.setScene(sceneToFrame(scene, params, atSeconds));
       renderer.render(atSeconds, params);
     } catch {

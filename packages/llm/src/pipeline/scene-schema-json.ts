@@ -83,6 +83,7 @@ export const sceneJsonSchema: JsonSchema = schemaObject(
           exclusiveMinimum: 0,
           maximum: GENERATION_LIMITS.maxDurationSeconds,
         },
+        tempo: { type: "number", minimum: 0.25, maximum: 2 },
         tracks: { type: "array", items: track, maxItems: GENERATION_LIMITS.maxTracks },
       },
       ["duration"],

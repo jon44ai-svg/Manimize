@@ -51,6 +51,7 @@ function buildBody(request: ChatRequest, mode: StructuredMode, stream: boolean):
     ...(system === "" ? {} : { system }),
     messages: turns,
     stream,
+    ...(request.provider.openRouterRouting ? { provider: request.provider.openRouterRouting } : {}),
     ...reasoningFields(request),
     ...structuredFields(request, mode),
   };

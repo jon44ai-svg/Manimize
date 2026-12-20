@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Scene } from "@manimize/ir";
+import { effectiveDurationSeconds, type Scene } from "@manimize/ir";
 import type { ViewTransform } from "../chat/viewTransform";
 import { DEFAULT_ASPECT, DEFAULT_FORMAT, DEFAULT_FPS, DEFAULT_PRESET } from "./config";
 import { ExportFields } from "./ExportFields";
@@ -36,7 +36,7 @@ function defaultChoices(durationSeconds: number): ExportChoices {
 }
 
 export function ExportPanel(props: ExportPanelProps) {
-  const duration = props.scene.timeline.duration;
+  const duration = effectiveDurationSeconds(props.scene);
   const [choices, setChoices] = useState<ExportChoices>(() => defaultChoices(duration));
   const job = useExportJob(true);
   const panelRef = useRef<HTMLElement>(null);

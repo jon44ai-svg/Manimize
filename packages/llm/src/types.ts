@@ -46,6 +46,14 @@ export interface ProviderConfig {
   readonly model: string;
   readonly capabilities: ProviderCapabilities;
   readonly extraHeaders: Readonly<Record<string, string>>;
+  /** OpenRouter upstream-provider routing payload (`provider` object);
+   * null/absent = provider defaults. Only sent to OpenRouter. */
+  readonly openRouterRouting?: {
+    readonly order?: readonly string[];
+    readonly allow_fallbacks?: boolean;
+    readonly sort?: string;
+    readonly max_price?: { readonly prompt?: number; readonly completion?: number };
+  } | null;
 }
 
 export interface ChatMessage {

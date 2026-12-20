@@ -65,3 +65,6 @@ an interactive visualization for each, launched as one parallel wave
   section/page citations), 100 original interactive scenes in a
   searchable, mobile-first, lazy-rendered gallery (no copied figures).
 - Eval: mock 20-prompt eval harness; live-key eval still needs Jo's key.
+
+## 2026-12-20 02:11 IST — bug/feature wave requirements
+Jo verbatim asks recorded in docs/DECISIONS.md (same timestamp): toggleable providers, logs import/export especially on error, Open WebUI chat concepts, dynamic movement times; 02:19 IST favorite models, OpenRouter provider choice, pricing/throughput/ETA per task, best model per 100-task tradeoff analysis. Screenshots evidenced DeepSeek-v4.1-flash repair non-convergence (~100s, 28-35k in tokens), meta/muse finish=length with usage "?", duplicated mobile chrome, giant provider list with truncated model id.

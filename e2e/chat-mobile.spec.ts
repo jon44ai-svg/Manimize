@@ -17,7 +17,7 @@ import {
   startMock,
   type MockHandle,
 } from "./mock-chat";
-import { boxOf, expectClearOfBottomNav, expectNoHorizontalOverflow } from "./mobile-layout";
+import { expectClearOfBottomNav, expectNoHorizontalOverflow } from "./mobile-layout";
 
 test.use({
   viewport: { width: 390, height: 844 },
@@ -68,18 +68,14 @@ test("phone: chat is app-like — compact header, no duplicated toolbar, nav ove
 }) => {
   await openChat(page, mock.port);
 
-  // Compact single-bar header: title + links (way back to Gallery), no
-  // tagline block eating the fold.
-  const header = page.getByTestId("site-header");
-  await expect(header).toBeVisible();
-  expect((await boxOf(header)).height).toBeLessThanOrEqual(64);
-  await expect(header.getByRole("link", { name: "Gallery" })).toBeVisible();
-  await expect(page.locator(".site-tagline")).toBeHidden();
-
-  // Toolbar no longer duplicates the bottom nav's Settings/Inspector.
+  // Wave2: no site header/nav/Export-Import chrome above phone chat.
+  await expect(page.getByTestId("site-header")).toBeHidden();
   await expect(page.getByTestId("settings-open")).toBeHidden();
   await expect(page.getByTestId("inspector-open")).toBeHidden();
+  // Export/Import live in the conversation drawer.
+  await page.getByTestId("conversation-open").tap();
   await expect(page.getByTestId("export-project")).toBeVisible();
+  await expect(page.getByTestId("conversation-search")).toBeVisible();
 
   // Composer + last message are inside the viewport, above the nav,
   // with no scrolling past chrome and no horizontal overflow.
