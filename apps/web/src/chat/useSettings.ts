@@ -31,8 +31,6 @@ import {
 import type { SettingsPanelController } from "./settings-ui/controllerExtension";
 import type { SettingsView } from "./types";
 
-/** Provider/decision settings state. Mock settings are never persisted. */
-
 export function useSettings(): SettingsPanelController & ProviderToggleController {
   const [mock] = useState(() =>
     typeof window === "undefined" ? null : mockModeFromSearch(window.location.search),

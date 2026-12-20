@@ -1,9 +1,7 @@
 import { artifactFromScene } from "@manimize/ir";
-import type { DecisionProviderConfig, ProviderConfig } from "@manimize/llm";
 import { defaultCustomProvider, defaultDecisionProvider } from "./config";
 import { asDecisionProvider, asProvider } from "./normalizeProviders";
 
-export { asDecisionProvider, asProvider } from "./normalizeProviders";
 import {
   asArtifact,
   asDecisionLog,

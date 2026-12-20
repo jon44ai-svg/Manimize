@@ -50,8 +50,45 @@ type NormalizedArtifact =
   | { readonly artifact: Artifact; readonly autoFixes: readonly AutoFix[] }
   | { readonly issues: readonly ValidationIssue[]; readonly autoFixes: readonly AutoFix[] };
 
+/** Fill one block's id and check its diagram scene / text markdown. */
+function fillBlock(
+  block: unknown,
+  index: number,
+  options: ValidateOptions,
+  autoFixes: AutoFix[],
+  issues: ValidationIssue[],
+): unknown {
+  if (!isObject(block)) return block;
+  const filled: JsonObject = { ...block };
+  if (filled["id"] === undefined) {
+    filled["id"] = `block-${index + 1}`;
+    autoFixes.push(filledFix(`artifact.blocks[${index}].id`, "filled block id"));
+  }
+  if (filled["kind"] === "diagram") {
+    const checked = checkedScene(filled["scene"], options);
+    if ("issues" in checked) {
+      issues.push(
+        ...checked.issues.map((entry) =>
+          issue(entry.code, `artifact.blocks[${index}].${entry.path}`, entry.message),
+        ),
+      );
+    } else {
+      filled["scene"] = checked.scene;
+      autoFixes.push(...checked.autoFixes);
+    }
+  }
+  if (filled["kind"] === "text" && typeof filled["markdown"] === "string") {
+    if (filled["markdown"].trim().length === 0) {
+      issues.push(
+        issue("artifact", `artifact.blocks[${index}].markdown`, "text block markdown is empty"),
+      );
+    }
+  }
+  return filled;
+}
+
 /** Fill omitted bookkeeping, check every diagram, then validate whole. */
-export function normalizeArtifactDoc(
+function normalizeArtifactDoc(
   raw: JsonObject,
   options: ValidateOptions,
   at: string,
@@ -70,35 +107,9 @@ export function normalizeArtifactDoc(
     autoFixes.push(filledFix("artifact.metadata", "filled artifact timestamps"));
   }
   if (Array.isArray(doc["blocks"])) {
-    doc["blocks"] = doc["blocks"].map((block: unknown, index: number) => {
-      if (!isObject(block)) return block;
-      const filled: JsonObject = { ...block };
-      if (filled["id"] === undefined) {
-        filled["id"] = `block-${index + 1}`;
-        autoFixes.push(filledFix(`artifact.blocks[${index}].id`, "filled block id"));
-      }
-      if (filled["kind"] === "diagram") {
-        const checked = checkedScene(filled["scene"], options);
-        if ("issues" in checked) {
-          issues.push(
-            ...checked.issues.map((entry) =>
-              issue(entry.code, `artifact.blocks[${index}].${entry.path}`, entry.message),
-            ),
-          );
-        } else {
-          filled["scene"] = checked.scene;
-          autoFixes.push(...checked.autoFixes);
-        }
-      }
-      if (filled["kind"] === "text" && typeof filled["markdown"] === "string") {
-        if (filled["markdown"].trim().length === 0) {
-          issues.push(
-            issue("artifact", `artifact.blocks[${index}].markdown`, "text block markdown is empty"),
-          );
-        }
-      }
-      return filled;
-    });
+    doc["blocks"] = doc["blocks"].map((entry: unknown, index: number) =>
+      fillBlock(entry, index, options, autoFixes, issues),
+    );
   }
   if (issues.length > 0) return { issues, autoFixes };
   const validated = validateArtifact(doc);

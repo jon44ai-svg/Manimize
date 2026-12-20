@@ -24,8 +24,8 @@ import { createPythonSandboxPort } from "./pythonSandbox";
 import { asUsage, normalizeEvent } from "./normalize";
 import type { ChatMessageView, GenerationEventView, GenerationOutcomeView } from "./types";
 
+const NOTE_KINDS = new Set(["patch", "artifact", "artifact-patch"]);
 const sharedLlmClient = createLlmClient();
-
 const sharedPythonSandbox = createPythonSandboxPort();
 
 export interface GenerationRequest {
@@ -55,18 +55,18 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
   const history = request.messages
     .filter((message) => message.role !== "system")
     .slice(-GENERATION_LIMITS.maxHistoryMessages)
-    .map((message) => ({ role: message.role, content: message.text }));
+    .map(({ role, text }) => ({ role, content: text }));
   const decisionLog: DecisionLogEntry[] = [];
   const startedAtMs = Date.now();
   const provider = isOpenRouterProvider(request.provider)
     ? { ...request.provider, openRouterRouting: buildOpenRouterRouting(loadRoutingSettings()) }
     : request.provider;
-  const catalog = templates.map((template) => ({
-    id: template.id,
-    title: template.title,
-    description: template.description,
-    params: template.params,
-    duration: template.duration,
+  const catalog = templates.map(({ id, title, description, params, duration }) => ({
+    id,
+    title,
+    description,
+    params,
+    duration,
   }));
   const result = await generateScene({
     llm: sharedLlmClient,
@@ -136,14 +136,9 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
     artifact: result.artifact,
     python: result.python,
     text: result.text,
-    note:
-      result.kind === "patch" || result.kind === "artifact" || result.kind === "artifact-patch"
-        ? result.text
-        : null,
+    note: NOTE_KINDS.has(result.kind) ? result.text : null,
     rawText: result.rawLastOutput,
-    // Boundary adaptation: local llm TokenUsage may lack cost/reasoning
-    // until Stream H lands; asUsage fills them with explicit nulls.
-    usage,
+    usage, // asUsage fills unreported cost/reasoning with explicit nulls
     attempts: result.attempts,
     issues: result.issues.map((issue) => `${issue.path}: ${issue.message}`),
     autoFixes: result.autoFixes,

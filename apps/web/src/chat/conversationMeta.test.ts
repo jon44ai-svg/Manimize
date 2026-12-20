@@ -105,11 +105,8 @@ describe("meta persistence (backward compatible)", () => {
     const partial = parseConversationMeta({
       byId: { a: { pinned: "yes", customTitle: 3, ratings: { m1: "up", m2: "meh" } } },
     });
-    expect(metaFor(partial, "a")).toEqual({
-      pinned: false,
-      customTitle: null,
-      ratings: { m1: "up" },
-    });
+    const expected = { pinned: false, customTitle: null, ratings: { m1: "up" } };
+    expect(metaFor(partial, "a")).toEqual(expected);
   });
 });
 

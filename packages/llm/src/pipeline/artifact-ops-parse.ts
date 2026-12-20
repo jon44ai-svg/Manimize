@@ -59,6 +59,31 @@ function titleOf(raw: JsonObject, path: string, issues: ValidationIssue[]): stri
   return valid ? value : bad(issues, `${path}.title`, "title must be a short string");
 }
 
+/** Parse an add-diagram / edit-diagram op (scene checked like a scene envelope). */
+function sceneOp(
+  raw: JsonObject,
+  op: unknown,
+  path: string,
+  options: ValidateOptions,
+  autoFixes: AutoFix[],
+  issues: ValidationIssue[],
+): ArtifactBlockOp | null {
+  const checked = checkedScene(raw["scene"], options);
+  if ("issues" in checked) {
+    issues.push(
+      ...checked.issues.map((entry) => issue(entry.code, `${path}.${entry.path}`, entry.message)),
+    );
+    return null;
+  }
+  autoFixes.push(...checked.autoFixes);
+  const blockId = blockIdOf(raw, path, issues);
+  if (blockId === null) return null;
+  const title = titleOf(raw, path, issues);
+  return op === "add-diagram"
+    ? { op, blockId, title, scene: checked.scene, index: indexOf(raw, path, issues, false) }
+    : { op: "edit-diagram", blockId, title, scene: checked.scene };
+}
+
 export function parseArtifactOp(
   raw: unknown,
   index: number,
@@ -69,26 +94,10 @@ export function parseArtifactOp(
   if (!isObject(raw)) return [issue("artifact", path, "op must be an object")];
   const issues: ValidationIssue[] = [];
   const op = raw["op"];
-  const sceneOf = (): ArtifactBlockOp | null => {
-    const checked = checkedScene(raw["scene"], options);
-    if ("issues" in checked) {
-      issues.push(
-        ...checked.issues.map((entry) => issue(entry.code, `${path}.${entry.path}`, entry.message)),
-      );
-      return null;
-    }
-    autoFixes.push(...checked.autoFixes);
-    const blockId = blockIdOf(raw, path, issues);
-    if (blockId === null) return null;
-    const title = titleOf(raw, path, issues);
-    return op === "add-diagram"
-      ? { op, blockId, title, scene: checked.scene, index: indexOf(raw, path, issues, false) }
-      : { op: "edit-diagram", blockId, title, scene: checked.scene };
-  };
   switch (op) {
     case "add-diagram":
     case "edit-diagram":
-      return sceneOf() ?? issues;
+      return sceneOp(raw, op, path, options, autoFixes, issues) ?? issues;
     case "add-text": {
       const blockId = blockIdOf(raw, path, issues);
       const markdown = markdownOf(raw, path, issues);

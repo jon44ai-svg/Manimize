@@ -3,7 +3,7 @@ import { errorMessage, rawTextOf, scrubSecrets } from "./errors";
 import { runGeneration } from "./runGeneration";
 import { assistantTextForOutcome, makeMessage } from "./sessionMessages";
 import { createLiveTurn, createTurnAppender } from "./turnAppend";
-import { autoFixDetailLines, budgetStopDetailLine, outcomeForKind } from "./turnStatus";
+import { detailIssuesFor, outcomeForKind } from "./turnStatus";
 import type { SettingsController, TurnContext } from "./controllerTypes";
 import type { GenerationPhase, UsageView } from "./types";
 
@@ -92,16 +92,7 @@ export async function executeTurn(
     if (outcome.usage !== null) sink.setUsage(outcome.usage);
     if (outcome.templateHint !== null) context.onTemplateHint(outcome.templateHint);
     const turnUsage = outcome.usage ?? live.usage;
-    // Auto-fix/budget facts ride the issues detail until turnAppend
-    // carries them as structured TurnFacts (turnStatus already renders
-    // facts.autoFixes/budgetStop when provided).
-    const budgetLine = budgetStopDetailLine(outcome.budgetStop);
-    const detailIssues = [
-      ...outcome.issues,
-      ...autoFixDetailLines(outcome.autoFixes),
-      ...(budgetLine === null ? [] : [budgetLine]),
-      ...(outcome.servedBy === null ? [] : [`Served by inference provider: ${outcome.servedBy}`]),
-    ];
+    const detailIssues = detailIssuesFor(outcome);
     if (outcome.kind === "error") {
       failTurn(
         outcome.text ?? "Generation failed for an unknown reason.",

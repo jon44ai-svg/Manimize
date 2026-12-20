@@ -7,23 +7,15 @@ import { validateEnvelope } from "./validate-output.js";
 const AT = "2026-12-20T09:00:00.000Z";
 
 function scene(id: string, title: string): Scene {
-  return parseScene({
-    version: 1,
-    id,
-    title,
-    size: { width: 960, height: 540 },
-    timeline: { duration: 6, tracks: [] },
-    nodes: [{ kind: "axes", id: "axes", xRange: [-5, 5], yRange: [-3, 3] }],
-  });
+  const size = { width: 960, height: 540 };
+  const timeline = { duration: 6, tracks: [] };
+  const nodes = [{ kind: "axes", id: "axes", xRange: [-5, 5], yRange: [-3, 3] }];
+  return parseScene({ version: 1, id, title, size, timeline, nodes });
 }
 
 function options(currentArtifact: Artifact | null): ValidateOptions {
-  return {
-    currentScene: scene("sine", "Sine"),
-    currentArtifact,
-    expressionChecker: null,
-    repairBaseScene: null,
-  };
+  const currentScene = scene("sine", "Sine");
+  return { currentScene, currentArtifact, expressionChecker: null, repairBaseScene: null };
 }
 
 describe("artifact envelope", () => {
@@ -107,12 +99,8 @@ describe("artifact-patch envelope", () => {
     );
     expect(result.ok).toBe(true);
     if (!result.ok || result.envelope.kind !== "artifact-patch") return;
-    expect(result.envelope.artifact.blocks.map((block) => block.id)).toEqual([
-      "intro",
-      "diagram-1",
-      "bridge",
-      "cosine",
-    ]);
+    const blockIds = result.envelope.artifact.blocks.map((block) => block.id);
+    expect(blockIds).toEqual(["intro", "diagram-1", "bridge", "cosine"]);
     expect(result.envelope.artifact.artifactPrompt).toBe("Identical axes.");
     expect(result.envelope.ops).toHaveLength(6);
   });
@@ -154,12 +142,8 @@ describe("backward compatibility", () => {
       repairBaseScene: null,
     };
     expect(validateEnvelope({ kind: "scene", scene: scene("a", "A") }, legacy).ok).toBe(true);
-    expect(
-      validateEnvelope(
-        { kind: "patch", ops: [{ op: "replace", path: "/title", value: "B" }] },
-        legacy,
-      ).ok,
-    ).toBe(true);
+    const patch = { kind: "patch", ops: [{ op: "replace", path: "/title", value: "B" }] };
+    expect(validateEnvelope(patch, legacy).ok).toBe(true);
     expect(validateEnvelope({ kind: "explain", text: "words" }, legacy).ok).toBe(true);
     expect(validateEnvelope({ kind: "clarify", text: "which?" }, legacy).ok).toBe(true);
   });

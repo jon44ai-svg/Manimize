@@ -11,9 +11,11 @@ import {
 const AT = "2026-12-20T09:00:00.000Z";
 
 type JsonRecord = Record<string, unknown>;
+function isRecord(value: unknown): value is JsonRecord {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 function recordOf(value: unknown): JsonRecord {
-  if (typeof value !== "object" || value === null || Array.isArray(value))
-    throw new Error("fixture");
+  if (!isRecord(value)) throw new Error("fixture");
   return value;
 }
 function blocksOf(file: JsonRecord): JsonRecord[] {
@@ -125,30 +127,24 @@ describe("hostile import", () => {
   });
 
   it("rejects oversize, non-JSON, wrong format and future versions", async () => {
-    expect(await parseArtifactFile("x".repeat(4_000_001))).toEqual(
-      expect.objectContaining({ ok: false, reason: "too-large" }),
-    );
-    expect(await parseArtifactFile("not json")).toEqual(
-      expect.objectContaining({ ok: false, reason: "invalid-json" }),
-    );
-    expect(await parseArtifactFile(JSON.stringify({ format: "other", artifact: {} }))).toEqual(
-      expect.objectContaining({ ok: false, reason: "bad-format" }),
-    );
+    const reasonOf = async (text: string): Promise<unknown> => {
+      const result = await parseArtifactFile(text);
+      return result.ok ? "ok" : result.reason;
+    };
+    expect(await reasonOf("x".repeat(4_000_001))).toBe("too-large");
+    expect(await reasonOf("not json")).toBe("invalid-json");
+    expect(await reasonOf(JSON.stringify({ format: "other", artifact: {} }))).toBe("bad-format");
     const future = JSON.stringify({
       format: "manimize-artifact",
       schemaVersion: 99,
       artifact: artifact(),
     });
-    expect(await parseArtifactFile(future)).toEqual(
-      expect.objectContaining({ ok: false, reason: "unsupported-version" }),
-    );
+    expect(await reasonOf(future)).toBe("unsupported-version");
     const invalid = JSON.stringify({
       format: "manimize-artifact",
       schemaVersion: 1,
       artifact: { ...artifact(), blocks: [] },
     });
-    expect(await parseArtifactFile(invalid)).toEqual(
-      expect.objectContaining({ ok: false, reason: "invalid-artifact" }),
-    );
+    expect(await reasonOf(invalid)).toBe("invalid-artifact");
   });
 });
