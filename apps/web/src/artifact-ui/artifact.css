@@ -1,0 +1,311 @@
+/* Artifact UI (wave3 stream D). Mobile-first: every flex/grid child
+   gets min-width: 0 and long text wraps anywhere, so nothing forces
+   horizontal overflow at 390/412px. Colors reuse the chat vars. */
+
+.artifact-view,
+.artifact-import-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.artifact-view-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.artifact-view-kicker {
+  color: var(--chat-muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.artifact-title-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: inherit;
+  background: var(--chat-surface-raised);
+  border: 1px solid var(--chat-border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+}
+
+.artifact-actions,
+.artifact-add-row,
+.artifact-block-actions,
+.artifact-import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.artifact-status {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.artifact-status-ok {
+  color: #9fe8b1;
+}
+
+.artifact-status-error {
+  color: var(--chat-danger);
+}
+
+.artifact-status-info {
+  color: var(--chat-muted);
+}
+
+.artifact-jump-nav {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  scrollbar-width: thin;
+}
+
+.artifact-jump-nav button {
+  flex: none;
+  max-width: 70vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.artifact-block {
+  border: 1px solid var(--chat-border);
+  border-radius: 10px;
+  padding: 0.7rem;
+  background: var(--chat-surface);
+  min-width: 0;
+  max-width: 100%;
+  scroll-margin-top: 0.5rem;
+}
+
+.artifact-block-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin-bottom: 0.5rem;
+}
+
+.artifact-block-label {
+  flex: 1;
+  min-width: 0;
+  color: var(--chat-muted);
+  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.artifact-block-actions {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
+.artifact-block-actions button {
+  padding: 0.5rem 0.7rem;
+}
+
+.artifact-text-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+.artifact-text-body .chat-tex-display,
+.artifact-text-body pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.artifact-text-editor,
+.artifact-prompt-editor textarea,
+.settings-panel .custom-prompt-textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: var(--chat-surface-raised);
+  border: 1px solid var(--chat-border);
+  border-radius: 8px;
+  padding: 0.6rem 0.7rem;
+  resize: vertical;
+}
+
+.artifact-diagram-title {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: var(--chat-surface-raised);
+  border: 1px solid var(--chat-border);
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
+  margin-bottom: 0.5rem;
+}
+
+.artifact-prompt-editor {
+  border: 1px solid var(--chat-border);
+  border-radius: 10px;
+  padding: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.artifact-prompt-editor h3,
+.settings-panel .custom-prompt h3,
+.inspector-panel .prompt-layers h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.artifact-layering-note,
+.settings-panel .custom-prompt-note,
+.inspector-panel .prompt-layers-note {
+  margin: 0;
+  color: var(--chat-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.artifact-prompt-meta,
+.settings-panel .custom-prompt-meta {
+  margin: 0;
+  color: var(--chat-muted);
+  font-size: 0.82rem;
+}
+
+.artifact-dropzone {
+  border: 1px dashed var(--chat-border);
+  border-radius: 10px;
+  padding: 0.7rem;
+  color: var(--chat-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.artifact-dropzone-active {
+  border-color: var(--chat-accent);
+  color: var(--chat-accent);
+}
+
+.artifact-import-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.artifact-import-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 55%);
+  box-sizing: border-box;
+}
+
+.artifact-import-modal {
+  width: min(92vw, 420px);
+  max-height: 86dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  border: 1px solid var(--chat-border);
+  border-radius: 12px;
+  background: var(--chat-surface);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.artifact-import-modal h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.artifact-import-modal p {
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.settings-panel .custom-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.inspector-panel .prompt-layers {
+  margin-top: 1rem;
+  min-width: 0;
+}
+
+.inspector-panel .prompt-layers-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.inspector-panel .prompt-layer-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.inspector-panel .prompt-layer-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.inspector-panel .prompt-layer-chars {
+  color: var(--chat-muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.inspector-panel .prompt-layer-preview {
+  margin: 0.15rem 0 0;
+  color: var(--chat-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

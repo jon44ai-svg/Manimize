@@ -59,7 +59,9 @@ describe("artifact adapter (local implementation)", () => {
     expect(parsed.ok).toBe(true);
     if (parsed.ok) expect(parsed.preview.textBlockCount).toBe(1);
   });
+});
 
+describe("artifact adapter prompt layers + gating", () => {
   it("lists prompt layers system -> custom -> artifact -> context with sizes", () => {
     const layers = artifactAdapter.promptLayers({
       customUserPrompt: "Be terse.",

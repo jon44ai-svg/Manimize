@@ -1,16 +1,13 @@
 import { useEffect, useState } from "react";
 import { hashScene, type Scene } from "@manimize/ir";
 import type { DecisionLogEntry } from "@manimize/llm";
+import { PromptLayersView } from "../artifact-ui/PromptLayersView";
 import { LogsPanel } from "../logs";
 import { DecisionLogView } from "./settings-ui/DecisionLogView";
 import { decisionModeFromLog } from "./settings-ui/inspectorModel";
 import "./inspector.css";
 
-/**
- * Session usage for the summary. costUsd/reasoningTokens are additive
- * optional fields mirroring stream H's TokenUsage extension; absent values
- * render as "—" rather than a fabricated zero.
- */
+/** Session usage; absent costUsd/reasoningTokens render as "—", not zero. */
 export interface InspectorUsageView {
   readonly inputTokens: number | null;
   readonly outputTokens: number | null;
@@ -28,6 +25,10 @@ export interface InspectorPanelProps {
   readonly usage?: InspectorUsageView | null;
   /** Additive (stream J): plain-language decision mode from settings. */
   readonly decisionModeLabel?: string;
+  /** Additive (wave3 stream D): current artifact prompt, null if none. */
+  readonly artifactPrompt?: string | null;
+  /** Additive (wave3 stream D): latest conversation context text. */
+  readonly contextPreview?: string;
 }
 
 const PHONE_MAX_WIDTH_PX = 760;
@@ -124,6 +125,10 @@ export function InspectorPanel(props: InspectorPanelProps) {
           <dd data-testid="template-hint">{props.templateHint ?? "—"}</dd>
         </div>
       </dl>
+      <PromptLayersView
+        artifactPrompt={props.artifactPrompt ?? null}
+        contextPreview={props.contextPreview ?? ""}
+      />
       <h3>Decision log</h3>
       <DecisionLogView decisionLog={props.decisionLog} />
       <LogsPanel />
