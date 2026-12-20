@@ -136,9 +136,7 @@ export function ExportPanel(props: ExportPanelProps) {
             Cancel export
           </button>
         )}
-        {job.state.phase === "done" && (
-          <ExportResultActions result={job.state.result} downloadUrl={job.state.downloadUrl} />
-        )}
+        {job.state.phase === "done" && <ExportResultActions result={job.state.result} />}
       </div>
       <ShareLinkSection scene={props.scene} />
     </section>

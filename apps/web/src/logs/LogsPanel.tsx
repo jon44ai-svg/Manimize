@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { copyLogs, downloadLogs, shareLogs, type LogExportOutcome } from "./actions";
+import { toastForSaveResult } from "../platform/index";
+import { copyLogs, downloadLogs, shareLogs } from "./actions";
+import type { LogExportOutcome } from "./actions";
 import { LOG_FEEDBACK_MS } from "./config";
 import { LogEntryList } from "./LogEntryList";
 import { LogsImportControls } from "./LogsImportControls";
@@ -11,10 +13,12 @@ import "./logs.css";
 
 type ImportedView = Extract<ImportLogsResult, { readonly ok: true }>;
 
-const FEEDBACK: Readonly<Partial<Record<LogExportOutcome, string>>> = {
-  downloaded: "Downloaded",
+const FEEDBACK: Readonly<Record<LogExportOutcome["kind"], string>> = {
+  saved: "Saved",
   shared: "Shared",
   copied: "Copied",
+  cancelled: "Cancelled",
+  failed: "Failed",
 };
 
 /**
@@ -30,7 +34,8 @@ export function LogsPanel() {
   const [importError, setImportError] = useState<string | null>(null);
 
   const showOutcome = (outcome: LogExportOutcome) => {
-    setFeedback(FEEDBACK[outcome] ?? "Unavailable");
+    toastForSaveResult(outcome);
+    setFeedback(`${FEEDBACK[outcome.kind]}: ${outcome.detail}`);
     window.setTimeout(() => setFeedback(""), LOG_FEEDBACK_MS);
   };
 
@@ -102,7 +107,7 @@ function LogsExportActions(props: {
       <button
         type="button"
         data-testid="logs-download"
-        onClick={() => props.onOutcome(downloadLogs())}
+        onClick={() => void downloadLogs().then(props.onOutcome)}
       >
         Download
       </button>

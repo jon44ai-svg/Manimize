@@ -1,15 +1,17 @@
 import { useRef, useState } from "react";
-import { exportLogsOneTap, type LogExportOutcome } from "./actions";
+import { toastForSaveResult } from "../platform/index";
+import { exportLogsOneTap } from "./actions";
+import type { LogExportOutcome } from "./actions";
 import { LOG_FEEDBACK_MS } from "./config";
 import type { LogEntryInput } from "./types";
 import "./logs.css";
 
-const OUTCOME_LABELS: Readonly<Record<LogExportOutcome, string>> = {
+const OUTCOME_LABELS: Readonly<Record<LogExportOutcome["kind"], string>> = {
   shared: "Shared",
-  downloaded: "Downloaded",
+  saved: "Saved",
   copied: "Copied",
   cancelled: "Export logs",
-  unsupported: "Export failed",
+  failed: "Export failed",
 };
 
 export interface LogExportButtonProps {
@@ -31,7 +33,8 @@ export function LogExportButton(props: LogExportButtonProps) {
     const pending = recordedRef.current ? null : props.pendingEntry;
     recordedRef.current = true;
     void exportLogsOneTap(pending).then((outcome) => {
-      setLabel(OUTCOME_LABELS[outcome]);
+      toastForSaveResult(outcome);
+      setLabel(OUTCOME_LABELS[outcome.kind]);
       window.setTimeout(() => setLabel("Export logs"), LOG_FEEDBACK_MS);
     });
   };

@@ -1,3 +1,5 @@
+import { saveFile } from "../platform/index";
+import type { SaveFileResult } from "../platform/index";
 import { projectStore, type ChatProject } from "../storage/index";
 import { EXPORT_FILENAME } from "./config";
 import { normalizeProject } from "./normalizeStorage";
@@ -103,17 +105,14 @@ export async function deleteStoredConversation(id: string): Promise<void> {
   }
 }
 
-function downloadBlob(blob: Blob): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = EXPORT_FILENAME;
-  anchor.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
-}
-
-export async function downloadProjectExport(snapshot: ProjectSnapshot): Promise<void> {
-  downloadBlob(new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" }));
+/** Save the project JSON via the platform port (never a blob anchor:
+ * Android WebView ignores those). Caller toasts the result. */
+export function downloadProjectExport(snapshot: ProjectSnapshot): Promise<SaveFileResult> {
+  return saveFile({
+    filename: EXPORT_FILENAME,
+    mimeType: "application/json",
+    data: JSON.stringify(snapshot, null, 2),
+  });
 }
 
 export async function readProjectImport(file: File): Promise<ProjectSnapshot | null> {

@@ -1,3 +1,4 @@
+import { copyText, showToast } from "../platform/index";
 import { useEffect, useState } from "react";
 import { hashScene, type Scene } from "@manimize/ir";
 import type { DecisionLogEntry } from "@manimize/llm";
@@ -70,13 +71,14 @@ export function InspectorPanel(props: InspectorPanelProps) {
   }, [props.scene]);
 
   const copyJson = () => {
-    void navigator.clipboard
-      .writeText(sceneJson)
-      .then(() => {
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1_500);
-      })
-      .catch(() => setCopied(false));
+    void copyText(sceneJson).then((copiedOk) => {
+      setCopied(copiedOk);
+      showToast(
+        copiedOk ? "success" : "error",
+        copiedOk ? "Scene JSON copied." : "Copy failed: clipboard unavailable here.",
+      );
+      if (copiedOk) window.setTimeout(() => setCopied(false), 1_500);
+    });
   };
 
   return (
