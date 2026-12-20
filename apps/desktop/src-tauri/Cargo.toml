@@ -32,3 +32,6 @@ reqwest = { version = "0.13", default-features = false, features = [
 # async runtime already runs on tokio; this is the same runtime, not a
 # second one.
 tokio = { version = "1", features = ["rt"] }
+# Base64 for export bytes crossing IPC into `save_export_file`
+# (already in Cargo.lock transitively; pinned to the locked major).
+base64 = "0.23"

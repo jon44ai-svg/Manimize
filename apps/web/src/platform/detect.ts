@@ -45,3 +45,33 @@ export function detectTauri(root: unknown): TauriInternals | null {
 export function browserRoot(): unknown {
   return typeof window === "undefined" ? null : window;
 }
+
+/** Where the app runs; Android is Tauri too, but not "desktop". */
+export type PlatformKind = "web" | "android" | "desktop";
+
+/**
+ * Classify from the injected root + user agent. A plain Android
+ * browser is still "web" (anchor downloads work there); only the
+ * Tauri Android shell — where they silently don't — is "android".
+ */
+export function platformKindOf(root: unknown, userAgent: string): PlatformKind {
+  if (detectTauri(root) === null) return "web";
+  return /android/i.test(userAgent) ? "android" : "desktop";
+}
+
+/** Settings label naming where BYOK keys live on this platform. */
+export function platformLabelFor(kind: PlatformKind): string {
+  switch (kind) {
+    case "android":
+      return "Android app — keys in Android Keystore";
+    case "desktop":
+      return "Desktop app (Tauri) — keys in OS keychain";
+    case "web":
+      return "Web — keys stay in this browser";
+  }
+}
+
+/** The real user agent, or "" outside a browser. */
+export function browserUserAgent(): string {
+  return typeof navigator === "undefined" ? "" : navigator.userAgent;
+}

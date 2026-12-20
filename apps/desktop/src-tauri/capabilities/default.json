@@ -1,6 +1,6 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
-  "description": "Default capability (default-deny): only core:default. The app's own commands (keychain_set/get/delete, http_request, registered in src/lib.rs) are not plugin commands and need no permission entry; no fs/shell/dialog/http plugin is granted.",
+  "description": "Default capability (default-deny): only core:default. The app's own commands (keychain_set/get/delete, http_request, save_export_file, registered in src/lib.rs) are not plugin commands and need no permission entry; no fs/shell/dialog/http plugin is granted.",
   "identifier": "default",
   "permissions": [
     "core:default",
