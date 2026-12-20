@@ -1,8 +1,8 @@
 import { artifactAdapter } from "./artifactAdapter";
-import { useCustomUserPrompt } from "./useCustomUserPrompt";
 import "./artifact.css";
 
 export interface PromptLayersViewProps {
+  readonly customUserPrompt: string;
   /** Current artifact's prompt; null when the conversation has none. */
   readonly artifactPrompt: string | null;
   /** Latest conversation context text (e.g. last user message). */
@@ -15,7 +15,7 @@ export interface PromptLayersViewProps {
  * with each layer's size and a preview, from the adapter.
  */
 export function PromptLayersView(props: PromptLayersViewProps) {
-  const { prompt: customUserPrompt } = useCustomUserPrompt();
+  const { customUserPrompt } = props;
   const layers = artifactAdapter.promptLayers({
     customUserPrompt,
     artifactPrompt: props.artifactPrompt,
@@ -25,8 +25,8 @@ export function PromptLayersView(props: PromptLayersViewProps) {
     <section className="prompt-layers" data-testid="prompt-layers" aria-label="Prompt layers">
       <h3>Prompt layers</h3>
       <p className="prompt-layers-note">
-        In the order sent to the model. The system layer is a placeholder in this build; artifact
-        core supplies the real text.
+        In the order sent to the model: system, your custom prompt, artifact prompt, then
+        conversation context. Empty layers are omitted when sent.
       </p>
       <ol className="prompt-layers-list">
         {layers.map((layer) => (

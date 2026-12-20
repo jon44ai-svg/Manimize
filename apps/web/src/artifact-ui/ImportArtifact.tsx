@@ -84,7 +84,7 @@ async function readArtifactFile(
     onStatus({ kind: "error", message: `Could not read “${file.name}”.` });
     return;
   }
-  const parsed = artifactAdapter.parseArtifactFile(text);
+  const parsed = await artifactAdapter.parseArtifactFile(text);
   if (!parsed.ok) {
     onStatus({ kind: "error", message: `Import failed: ${parsed.error}` });
     return;

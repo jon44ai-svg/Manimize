@@ -63,8 +63,8 @@ export type SaveArtifactFileResult =
 /** The exact surface the artifact UI consumes; see artifactAdapter.ts. */
 export interface ArtifactAdapter {
   artifactForConversation(conversationId: string | null): Artifact | null;
-  serializeArtifactFile(artifact: Artifact): { filename: string; contents: string };
-  parseArtifactFile(text: string): ArtifactFileParseResult;
+  serializeArtifactFile(artifact: Artifact): Promise<{ filename: string; contents: string }>;
+  parseArtifactFile(text: string): Promise<ArtifactFileParseResult>;
   previewArtifact(artifact: Artifact): ArtifactPreview;
   saveArtifactFile(artifact: Artifact): Promise<SaveArtifactFileResult>;
   promptLayers(input: PromptLayersInput): readonly PromptLayerView[];

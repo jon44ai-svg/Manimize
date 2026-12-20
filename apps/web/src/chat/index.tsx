@@ -4,7 +4,12 @@ import { ChatBottomNav, ChatToolbar } from "./ChatChrome";
 import { ChatPanel } from "./ChatPanel";
 import { ConversationList } from "./ConversationList";
 import { StageSlot } from "../artifact-ui/StageSlot";
-import { useArtifactSlot } from "../artifact-ui/useArtifactSlot";
+import {
+  fromUiArtifact,
+  sampleArtifact,
+  sampleArtifactRequested,
+  toUiArtifact,
+} from "../artifact-ui/artifactAdapter";
 import { InspectorPanel } from "./InspectorPanel";
 import { SettingsPanel } from "./SettingsPanel";
 import { decisionModeLabel } from "./settings-ui/decisionState";
@@ -15,9 +20,7 @@ import type { PanelId } from "./types";
 import "./chat.css";
 import "./chat-ui.css";
 import "./mobile.css";
-
 const PHONE_MAX_WIDTH_PX = 760;
-
 /**
  * Chat page (/chat): sidebar/chat/stage/inspector on desktop; phone shows
  * one panel at a time with a bottom nav, auto-switching to a new scene.
@@ -28,10 +31,13 @@ export function ChatPage() {
   const [activePanel, setActivePanel] = useState<PanelId>("chat");
   const [conversationsOpen, setConversationsOpen] = useState(false);
   const extras = useChatExtras(session, conversationsOpen);
-  const artifactSlot = useArtifactSlot(session.currentConversationId);
+  const [sampleSeeded, setSampleSeeded] = useState(false);
+  if (!sampleSeeded && sampleArtifactRequested()) {
+    setSampleSeeded(true);
+    session.replaceArtifact(fromUiArtifact(sampleArtifact()));
+  }
+  const uiArtifact = toUiArtifact(session.artifact);
   const lastUserMessage = [...session.messages].reverse().find((m) => m.role === "user");
-
-  // Phone: jump to the stage when a generation lands a new scene.
   const [previousScene, setPreviousScene] = useState(session.scene);
   const [previousPhase, setPreviousPhase] = useState(session.phase);
   if (session.phase !== previousPhase) setPreviousPhase(session.phase);
@@ -46,24 +52,20 @@ export function ChatPage() {
       setActivePanel("stage");
     }
   }
-
   const openStage = (): void => {
     setActivePanel("stage");
-    // Desktop: stage is already visible; bring it into view.
     window.requestAnimationFrame(() => {
       document
         .querySelector('[data-testid="scene-stage"]')
         ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     });
   };
-  // Scene-card Export/Share reuse the stage's ExportShareControls.
   const openStageControl = (testId: string): void => {
     openStage();
     window.setTimeout(() => {
       document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)?.click();
     }, 50);
   };
-
   return (
     <div className="chat-page" data-testid="chat-page" data-active-panel={activePanel}>
       <ChatToolbar activePanel={activePanel} onSelectPanel={setActivePanel} />
@@ -119,8 +121,8 @@ export function ChatPage() {
             onUndo={session.undo}
             onRedo={session.redo}
             onSceneChange={session.replaceScene}
-            artifact={artifactSlot.artifact}
-            onArtifactChange={artifactSlot.setArtifact}
+            artifact={uiArtifact}
+            onArtifactChange={(next) => session.replaceArtifact(fromUiArtifact(next))}
           />
         </div>
         <div className="chat-slot chat-slot-side">
@@ -135,7 +137,8 @@ export function ChatPage() {
               providerLabel={`${session.settings.settings.provider.name} · ${session.settings.settings.provider.model}`}
               usage={session.usage}
               decisionModeLabel={decisionModeLabel(session.settings.settings)}
-              artifactPrompt={artifactSlot.artifact?.prompt ?? null}
+              artifactPrompt={session.artifact.artifactPrompt}
+              customUserPrompt={session.settings.settings.customUserPrompt}
               contextPreview={lastUserMessage?.text ?? ""}
             />
           </div>

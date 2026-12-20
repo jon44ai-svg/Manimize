@@ -7,7 +7,6 @@ import { LogsPanel } from "../logs";
 import { DecisionLogView } from "./settings-ui/DecisionLogView";
 import { decisionModeFromLog } from "./settings-ui/inspectorModel";
 import "./inspector.css";
-
 /** Session usage; absent costUsd/reasoningTokens render as "—", not zero. */
 export interface InspectorUsageView {
   readonly inputTokens: number | null;
@@ -28,6 +27,7 @@ export interface InspectorPanelProps {
   readonly decisionModeLabel?: string;
   /** Additive (wave3 stream D): current artifact prompt, null if none. */
   readonly artifactPrompt?: string | null;
+  readonly customUserPrompt?: string;
   /** Additive (wave3 stream D): latest conversation context text. */
   readonly contextPreview?: string;
 }
@@ -128,6 +128,7 @@ export function InspectorPanel(props: InspectorPanelProps) {
         </div>
       </dl>
       <PromptLayersView
+        customUserPrompt={props.customUserPrompt ?? ""}
         artifactPrompt={props.artifactPrompt ?? null}
         contextPreview={props.contextPreview ?? ""}
       />

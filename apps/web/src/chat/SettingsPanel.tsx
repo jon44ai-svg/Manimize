@@ -37,7 +37,10 @@ export function SettingsPanel({ controller, platformLabel }: SettingsPanelProps)
       </div>
       <ProviderFields controller={controller} />
       <DecisionFields controller={controller} />
-      <CustomPromptSettings />
+      <CustomPromptSettings
+        prompt={controller.settings.customUserPrompt}
+        onPromptChange={controller.setCustomUserPrompt}
+      />
       <AccountPanel />
       <UpdateCheck />
     </section>

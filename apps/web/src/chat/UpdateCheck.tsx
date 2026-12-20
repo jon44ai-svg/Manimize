@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 /** In-app update check against GitHub Releases; prompt only, never installs. */
-export const APP_VERSION = "0.2.0";
+export const APP_VERSION = "0.2.1";
 const RELEASES_URL = "https://api.github.com/repos/jon44ai-svg/Manimize/releases/latest";
 
 type State =

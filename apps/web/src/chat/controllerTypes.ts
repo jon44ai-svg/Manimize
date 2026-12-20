@@ -56,6 +56,7 @@ export interface ChatSession {
     setProviderEnabled(id: string, enabled: boolean): string | null;
     setDecisionProviderEnabled(id: string, enabled: boolean): string | null;
     useOpenRouterKey(): boolean;
+    setCustomUserPrompt(prompt: string): void;
   };
   readonly messages: readonly ChatMessageView[];
   readonly phase: GenerationPhase;

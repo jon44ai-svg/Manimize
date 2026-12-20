@@ -1,14 +1,20 @@
-import { useCustomUserPrompt } from "./useCustomUserPrompt";
 import "./artifact.css";
 
 /**
  * Settings: the user's standing custom prompt/customization, persisted
- * on this device (customPromptStore). Copy spells out where it sits in
+ * in app settings on this device. Copy spells out where it sits in
  * the layering: system -> this custom prompt -> artifact prompt ->
  * conversation context.
  */
-export function CustomPromptSettings() {
-  const { prompt, setPrompt } = useCustomUserPrompt();
+export interface CustomPromptSettingsProps {
+  readonly prompt: string;
+  onPromptChange(prompt: string): void;
+}
+
+export function CustomPromptSettings({
+  prompt,
+  onPromptChange: setPrompt,
+}: CustomPromptSettingsProps) {
   return (
     <fieldset className="settings-group settings-card" data-testid="custom-prompt-settings">
       <legend>Your custom prompt</legend>

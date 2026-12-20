@@ -17,9 +17,7 @@ import { useSceneHistory } from "./useSceneHistory";
 import { useSettings } from "./useSettings";
 import type { ChatSession } from "./controllerTypes";
 import type { ChatMessageView, ProjectSnapshot } from "./types";
-
 const nowIso = (): string => new Date().toISOString();
-
 /** Chat session composition; owns messages, artifact, decision log. */
 export function useChatSession(): ChatSession {
   const settings = useSettings();
@@ -32,7 +30,6 @@ export function useChatSession(): ChatSession {
   const [templateHint, setTemplateHint] = useState<string | null>(null);
   const starterArtifact = (): Artifact => artifactFromScene(starterScene(), { at: nowIso() });
   const [artifact, setArtifact] = useState<Artifact>(starterArtifact);
-
   const snapshot = useCallback(
     (): ProjectSnapshot =>
       buildSnapshot({
@@ -44,7 +41,6 @@ export function useChatSession(): ChatSession {
       }),
     [messages, history.scene, artifact, decisionLog, settings.settings],
   );
-
   const applySnapshot = useCallback(
     (saved: ProjectSnapshot) => {
       setMessages(saved.messages.length > 0 ? saved.messages : [greetingMessage(settings.isMock)]);
@@ -56,7 +52,6 @@ export function useChatSession(): ChatSession {
     },
     [history, settings.isMock, turn],
   );
-
   const resetFresh = useCallback(() => {
     const starter = starterScene();
     setMessages([greetingMessage(settings.isMock)]);

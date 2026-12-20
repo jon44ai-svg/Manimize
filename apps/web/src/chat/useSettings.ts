@@ -123,8 +123,7 @@ export function useSettings(): SettingsPanelController & ProviderToggleControlle
     },
     editDecisionProvider: (patch) =>
       updateSettings((prev) => withEditedDecisionProvider(prev, patch)),
-    setCustomUserPrompt: (prompt) =>
-      updateSettings((prev) => withCustomUserPrompt(prev, prompt)),
+    setCustomUserPrompt: (prompt) => updateSettings((prev) => withCustomUserPrompt(prev, prompt)),
     setDecisionModel: (model) =>
       updateSettings((prev) => ({
         ...prev,
