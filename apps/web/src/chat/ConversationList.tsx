@@ -112,6 +112,11 @@ export function ConversationList(props: ConversationListProps) {
             />
           ))}
           {shown.length === 0 && <p className="conversation-empty">No chats match “{query}”.</p>}
+          {shown.length === 1 && query.length === 0 && (
+            <p className="conversation-empty-hint">
+              Chats you start will appear here. Export or import a project below.
+            </p>
+          )}
         </div>
         <footer className="conversation-footer">
           <ExportImportButtons

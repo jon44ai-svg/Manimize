@@ -1,4 +1,4 @@
-import { useCallback, type Dispatch, type RefObject, type SetStateAction } from "react";
+import { useCallback, type RefObject } from "react";
 import type { ProviderToggleController } from "./providerVisibility";
 import {
   withDecisionProviderEnabled,
@@ -14,15 +14,15 @@ import type { SettingsView } from "./types";
  */
 export function useProviderToggles(
   settingsRef: RefObject<SettingsView>,
-  setSettings: Dispatch<SetStateAction<SettingsView>>,
+  commitSettings: (next: SettingsView) => void,
 ): ProviderToggleController {
   const apply = useCallback(
     (transition: (prev: SettingsView) => ToggleTransition): string | null => {
       const outcome = transition(settingsRef.current);
-      if (outcome.message === null) setSettings(outcome.settings);
+      if (outcome.message === null) commitSettings(outcome.settings);
       return outcome.message;
     },
-    [settingsRef, setSettings],
+    [settingsRef, commitSettings],
   );
   const setProviderEnabled = useCallback(
     (id: string, enabled: boolean) => apply((prev) => withProviderEnabled(prev, id, enabled)),

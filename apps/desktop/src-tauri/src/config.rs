@@ -6,13 +6,16 @@
 use std::time::Duration;
 
 /// Total deadline for one `http_request` (connect through body read)
-/// when the caller does not pass `timeoutMs`.
-pub const DEFAULT_HTTP_TIMEOUT: Duration = Duration::from_millis(120_000);
+/// when the caller does not pass `timeoutMs`. Must stay ABOVE the
+/// longest JS deadline (generation 120s; model-list/catalog discovery
+/// 90s) so the JS side — which can name what timed out and offer
+/// cancel/retry — always fires first. At 120s it raced generation.
+pub const DEFAULT_HTTP_TIMEOUT: Duration = Duration::from_millis(180_000);
 /// Caller-supplied timeouts are clamped into this range.
 pub const MIN_HTTP_TIMEOUT: Duration = Duration::from_millis(1_000);
 pub const MAX_HTTP_TIMEOUT: Duration = Duration::from_millis(300_000);
 /// Connect-phase deadline, so a dead host fails before the total deadline.
-pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
 /// Redirect hops followed, each re-validated against the URL policy.
 pub const MAX_REDIRECTS: usize = 5;
 /// Response body cap. Provider JSON/SSE replies are far below this; the

@@ -1,14 +1,14 @@
 import type { SettingsController } from "../controllerTypes";
+import type { ProviderToggleController } from "../providerVisibility";
 
 /**
- * Additive settings-controller extension (stream J). The base
- * SettingsController in controllerTypes.ts is coordinator-owned; this
- * extension is what useSettings actually returns and what the settings
- * panels consume. Panels accept the base type plus an optional extension
- * so index.tsx compiles unchanged until the coordinator widens
- * ChatSession.settings to SettingsPanelController.
+ * Full settings-panel controller: base settings + provider toggles +
+ * OpenRouter key reuse. All required — the old optional seam let the
+ * panels render a false "Provider toggles are unavailable." banner
+ * when a caller passed the narrower type (2026-12-20). useSettings
+ * provides every member; ChatSession.settings is widened to match.
  */
-export interface SettingsPanelController extends SettingsController {
+export interface SettingsPanelController extends SettingsController, ProviderToggleController {
   /**
    * Enable the OpenRouter System One (Jev) decision preset and copy the
    * current chat key into the decision key vault slot. The key value is
@@ -17,5 +17,4 @@ export interface SettingsPanelController extends SettingsController {
   useOpenRouterKey(): boolean;
 }
 
-export type SettingsPanelControllerInput = SettingsController &
-  Partial<Pick<SettingsPanelController, "useOpenRouterKey">>;
+export type SettingsPanelControllerInput = SettingsPanelController;

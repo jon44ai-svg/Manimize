@@ -9,6 +9,7 @@ import {
 } from "./catalog";
 import { BROWSER_CARD_LIMIT, TASK_TYPES, TASK_TYPE_LABELS, type TaskType } from "./config";
 import { ModelCard } from "./ModelCard";
+import { CatalogFetchRow } from "./CatalogFetchRow";
 import type { ModelIntel } from "./useModelIntel";
 import "./modelIntel.css";
 
@@ -97,21 +98,7 @@ export function ModelBrowser(props: ModelBrowserProps) {
           <span>Favorites only</span>
         </label>
       </div>
-      {props.isOpenRouter && intel.catalog.length === 0 && (
-        <div className="model-intel-row">
-          <button
-            type="button"
-            data-testid="model-browser-fetch-catalog"
-            disabled={intel.fetchingCatalog}
-            onClick={() => void intel.fetchCatalog(props.resolveApiKey())}
-          >
-            {intel.fetchingCatalog ? "Fetching catalog…" : "Fetch OpenRouter catalog (pricing)"}
-          </button>
-          {intel.catalogError !== null && (
-            <span className="model-intel-error">{intel.catalogError}</span>
-          )}
-        </div>
-      )}
+      {props.isOpenRouter && <CatalogFetchRow intel={intel} resolveApiKey={props.resolveApiKey} />}
       {!props.isOpenRouter && (
         <p className="model-intel-note">
           Pricing/throughput stats unavailable for this provider (no catalog API wired); ETA uses
@@ -119,7 +106,9 @@ export function ModelBrowser(props: ModelBrowserProps) {
         </p>
       )}
       {visible.length === 0 && (
-        <p className="model-intel-note">No models to show — fetch the model list first.</p>
+        <p className="model-intel-note">
+          No models to show — fetch the model list, or type a model name manually above.
+        </p>
       )}
       <div className="model-intel-cards">
         {visible.slice(0, BROWSER_CARD_LIMIT).map((row) => (

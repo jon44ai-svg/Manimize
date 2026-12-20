@@ -8,6 +8,7 @@ import { isOpenRouterProvider } from "../model-intel/routing";
 import type { ModelRef } from "../model-intel/types";
 import { useModelIntel } from "../model-intel/useModelIntel";
 import type { SettingsController } from "./controllerTypes";
+import { FetchStatus } from "../ui/FetchStatus";
 import { chatProviderRows, filterModelNames, filterProviderRows } from "./providerVisibility";
 
 export interface ModelMenuProps {
@@ -130,9 +131,14 @@ export function ModelMenu(props: ModelMenuProps) {
       >
         {controller.fetchingModels ? "Fetching models…" : "Fetch model list"}
       </button>
-      {controller.modelListError !== null && (
-        <p className="model-menu-error">{controller.modelListError}</p>
-      )}
+      <FetchStatus
+        fetchingSince={controller.fetchingModelsSince}
+        what="model list"
+        error={controller.modelListError}
+        sourceLabel={controller.modelListSourceLabel}
+        onCancel={controller.cancelFetchModels}
+        onRetry={() => void controller.fetchModels()}
+      />
     </div>
   );
 }

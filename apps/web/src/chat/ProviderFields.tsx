@@ -1,10 +1,6 @@
 import { platformFetch } from "../platform/index";
 import { ModelFields } from "./ModelFields";
-import {
-  chatProviderRows,
-  keyStateLabel,
-  type ProviderToggleController,
-} from "./providerVisibility";
+import { chatProviderRows, keyStateLabel } from "./providerVisibility";
 import { ProviderToggleList } from "./ProviderToggleList";
 import { ProviderAdvancedFields } from "./settings-ui/ProviderAdvancedFields";
 import { connectionTestSignal, testChatConnection } from "./settings-ui/connectionTests";
@@ -13,7 +9,7 @@ import { KeyField } from "./settings-ui/KeyField";
 import { TestAction } from "./settings-ui/TestAction";
 
 export interface ProviderFieldsProps {
-  readonly controller: SettingsPanelControllerInput & Partial<ProviderToggleController>;
+  readonly controller: SettingsPanelControllerInput;
   /**
    * Reliability warning seam (stream A): when @manimize/llm exports a
    * reliabilityWarning for the selected provider/model, the parent passes
@@ -51,9 +47,7 @@ export function ProviderFields({ controller, reliabilityWarning }: ProviderField
         selectedKeyState={keyState}
         selectionDisabled={false}
         onSelect={controller.selectProvider}
-        onToggle={(id, enabled) =>
-          controller.setProviderEnabled?.(id, enabled) ?? "Provider toggles are unavailable."
-        }
+        onToggle={(id, enabled) => controller.setProviderEnabled(id, enabled)}
       />
       <label className="settings-field">
         <span>Base URL</span>

@@ -15,6 +15,9 @@ import type {
 export interface SettingsController {
   readonly settings: SettingsView;
   readonly isMock: boolean;
+  /** False only while persisted settings/keys are still loading; UI
+   * must show a loading state then, never false "no key/no model". */
+  readonly hydrated: boolean;
   readonly keyDraft: string;
   readonly decisionKeyDraft: string;
   readonly hasSavedKey: boolean;
@@ -22,6 +25,9 @@ export interface SettingsController {
   readonly models: readonly string[];
   readonly modelListError: string | null;
   readonly fetchingModels: boolean;
+  readonly fetchingModelsSince: number | null;
+  /** Cache/built-in provenance of `models`; null for a live list. */
+  readonly modelListSourceLabel: string | null;
   selectProvider(id: string): void;
   editProvider(patch: Partial<ProviderConfig>): void;
   setModel(model: string): void;
@@ -35,6 +41,7 @@ export interface SettingsController {
   setDecisionKeyDraft(key: string): void;
   clearDecisionKey(): void;
   fetchModels(): Promise<void>;
+  cancelFetchModels(): void;
   applyImportedSettings(
     provider: ProviderConfig,
     decisionProvider: DecisionProviderConfig | null,
@@ -45,7 +52,11 @@ export interface SettingsController {
 
 /** Whole chat-page session surface (see useChatSession). */
 export interface ChatSession {
-  readonly settings: SettingsController;
+  readonly settings: SettingsController & {
+    setProviderEnabled(id: string, enabled: boolean): string | null;
+    setDecisionProviderEnabled(id: string, enabled: boolean): string | null;
+    useOpenRouterKey(): boolean;
+  };
   readonly messages: readonly ChatMessageView[];
   readonly phase: GenerationPhase;
   readonly statusText: string;

@@ -1,3 +1,4 @@
+import { STORAGE_KEYS } from "@manimize/llm";
 import { keyStore } from "../storage/index";
 import { isRecord } from "./normalize";
 
@@ -27,6 +28,35 @@ function methodOf(names: readonly string[]): KeyStoreMethod | null {
 
 export function decisionKeyId(decisionProviderId: string): string {
   return `decision:${decisionProviderId}`;
+}
+
+/**
+ * Synchronous first-paint read. The current store is local/session
+ * storage, so the key state is known before first render — no false
+ * "No key" flash while an async load resolves (2026-12-20). If a future
+ * keychain backend is async-only this returns null and readSavedKey
+ * refreshes state when it lands.
+ */
+export function readSavedKeySync(id: string): string | null {
+  try {
+    const value: unknown = keyStore.getKey(id);
+    return typeof value === "string" && value.length > 0 ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** True when the key lives in persistent (remembered) storage. */
+export function hasRememberedKey(id: string): boolean {
+  try {
+    if (typeof window === "undefined") return false;
+    const raw = window.localStorage.getItem(STORAGE_KEYS.rememberedKeys);
+    if (raw === null) return false;
+    const parsed: unknown = JSON.parse(raw);
+    return isRecord(parsed) && typeof parsed[id] === "string" && parsed[id].length > 0;
+  } catch {
+    return false;
+  }
 }
 
 export async function readSavedKey(id: string): Promise<string | null> {

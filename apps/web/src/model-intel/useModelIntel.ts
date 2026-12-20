@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
+import { createFetchControl, describeFetchFailure } from "../chat/fetchControl";
 import { platformFetch } from "../platform/index";
+import { ENDPOINTS_FETCH_TIMEOUT_MS } from "./config";
+import { useCatalogFetch, type CatalogFetch } from "./useCatalogFetch";
 import { loadFavorites, saveFavorites, toggleFavorite } from "./favorites";
 import { loadLocalStats, type LocalStatsStore } from "./localStats";
-import { fetchOpenRouterCatalog, fetchUpstreamEndpoints, type FetchLike } from "./openRouterApi";
+import { fetchUpstreamEndpoints, type FetchLike } from "./openRouterApi";
 import {
   loadRoutingSettings,
   saveRoutingSettings,
   type OpenRouterRoutingSettings,
 } from "./routing";
-import type { CatalogModel, ModelRef, UpstreamEndpoint } from "./types";
+import type { ModelRef, UpstreamEndpoint } from "./types";
 
 /**
  * Shared model-intelligence state for selector + settings: favorites,
@@ -17,15 +20,11 @@ import type { CatalogModel, ModelRef, UpstreamEndpoint } from "./types";
  * immediately. Catalog/endpoints fetch only on explicit action.
  */
 
-export interface ModelIntel {
+export interface ModelIntel extends CatalogFetch {
   readonly favorites: readonly ModelRef[];
   toggleFavorite(ref: ModelRef): void;
   readonly routing: OpenRouterRoutingSettings;
   setRouting(settings: OpenRouterRoutingSettings): void;
-  readonly catalog: readonly CatalogModel[];
-  readonly catalogError: string | null;
-  readonly fetchingCatalog: boolean;
-  fetchCatalog(apiKey: string | null): Promise<void>;
   readonly endpoints: readonly UpstreamEndpoint[];
   readonly endpointsError: string | null;
   readonly fetchingEndpoints: boolean;
@@ -36,18 +35,12 @@ export interface ModelIntel {
 
 const fetchLike: FetchLike = (input, init) => platformFetch(input, init);
 
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 export function useModelIntel(): ModelIntel {
   const [favorites, setFavorites] = useState<readonly ModelRef[]>(() => loadFavorites());
   const [routing, setRoutingState] = useState<OpenRouterRoutingSettings>(() =>
     loadRoutingSettings(),
   );
-  const [catalog, setCatalog] = useState<readonly CatalogModel[]>([]);
-  const [catalogError, setCatalogError] = useState<string | null>(null);
-  const [fetchingCatalog, setFetchingCatalog] = useState(false);
+  const catalogFetch = useCatalogFetch(fetchLike);
   const [endpoints, setEndpoints] = useState<readonly UpstreamEndpoint[]>([]);
   const [endpointsError, setEndpointsError] = useState<string | null>(null);
   const [fetchingEndpoints, setFetchingEndpoints] = useState(false);
@@ -77,27 +70,25 @@ export function useModelIntel(): ModelIntel {
     setRoutingState(settings);
   }, []);
 
-  const fetchCatalog = useCallback(async (apiKey: string | null) => {
-    setFetchingCatalog(true);
-    setCatalogError(null);
-    try {
-      setCatalog(await fetchOpenRouterCatalog(fetchLike, apiKey));
-    } catch (error) {
-      setCatalogError(`Catalog unavailable: ${errorText(error)} Pricing/stats unavailable.`);
-    } finally {
-      setFetchingCatalog(false);
-    }
-  }, []);
-
   const fetchEndpoints = useCallback(async (modelId: string, apiKey: string | null) => {
     setFetchingEndpoints(true);
     setEndpointsError(null);
+    const control = createFetchControl(ENDPOINTS_FETCH_TIMEOUT_MS);
     try {
-      setEndpoints(await fetchUpstreamEndpoints(fetchLike, modelId, apiKey));
+      setEndpoints(await fetchUpstreamEndpoints(fetchLike, modelId, apiKey, control.signal));
     } catch (error) {
       setEndpoints([]);
-      setEndpointsError(`Upstream stats unavailable: ${errorText(error)}`);
+      setEndpointsError(
+        describeFetchFailure({
+          what: "Upstream endpoint stats",
+          timeoutMs: ENDPOINTS_FETCH_TIMEOUT_MS,
+          error,
+          control,
+          fallbackHint: "routing still works with the defaults below.",
+        }),
+      );
     } finally {
+      control.dispose();
       setFetchingEndpoints(false);
     }
   }, []);
@@ -105,14 +96,11 @@ export function useModelIntel(): ModelIntel {
   const refreshLocalStats = useCallback(() => setLocalStats(loadLocalStats()), []);
 
   return {
+    ...catalogFetch,
     favorites,
     toggleFavorite: toggle,
     routing,
     setRouting,
-    catalog,
-    catalogError,
-    fetchingCatalog,
-    fetchCatalog,
     endpoints,
     endpointsError,
     fetchingEndpoints,

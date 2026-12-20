@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { isTauri } from "../platform/index";
+import { detectPlatformKind, platformKindLabel } from "../platform/detect";
 import { ChatBottomNav, ChatToolbar } from "./ChatChrome";
 import { ChatPanel } from "./ChatPanel";
 import { ConversationList } from "./ConversationList";
@@ -9,17 +9,17 @@ import { SettingsPanel } from "./SettingsPanel";
 import { decisionModeLabel } from "./settings-ui/decisionState";
 import { useChatExtras } from "./useChatExtras";
 import { useChatSession } from "./useChatSession";
+import { useVisualViewportHeight } from "./useVisualViewportHeight";
 import type { PanelId } from "./types";
 import "./chat.css";
 import "./chat-ui.css";
+import "./mobile.css";
 
 const PHONE_MAX_WIDTH_PX = 760;
 
 function platformLabel(): string {
-  // Assumed: isTauri is a boolean (a () => boolean is also handled).
-  const candidate: unknown = isTauri;
-  const tauri = typeof candidate === "function" ? candidate() === true : candidate === true;
-  return tauri ? "Desktop app (Tauri) — keys in OS keychain" : "Web — keys stay in this browser";
+  const userAgent = typeof navigator === "undefined" ? "" : navigator.userAgent;
+  return platformKindLabel(detectPlatformKind(window, userAgent));
 }
 
 /**
@@ -30,6 +30,7 @@ function platformLabel(): string {
  * new scene lands. The coordinator mounts this at /chat.
  */
 export function ChatPage() {
+  useVisualViewportHeight();
   const session = useChatSession();
   const [activePanel, setActivePanel] = useState<PanelId>("chat");
   const [conversationsOpen, setConversationsOpen] = useState(false);

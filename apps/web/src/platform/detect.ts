@@ -45,3 +45,25 @@ export function detectTauri(root: unknown): TauriInternals | null {
 export function browserRoot(): unknown {
   return typeof window === "undefined" ? null : window;
 }
+
+/** Runtime kind for honest platform labels (Android Tauri is not "Desktop"). */
+export type PlatformKind = "android-tauri" | "desktop-tauri" | "android-web" | "web";
+
+export function detectPlatformKind(root: unknown, userAgent: string): PlatformKind {
+  const android = /android/i.test(userAgent);
+  if (detectTauri(root) !== null) return android ? "android-tauri" : "desktop-tauri";
+  return android ? "android-web" : "web";
+}
+
+export function platformKindLabel(kind: PlatformKind): string {
+  switch (kind) {
+    case "android-tauri":
+      return "Android app (Tauri) — keys stay on this device";
+    case "desktop-tauri":
+      return "Desktop app (Tauri) — keys in OS keychain";
+    case "android-web":
+      return "Web (Android) — keys stay in this browser";
+    case "web":
+      return "Web — keys stay in this browser";
+  }
+}

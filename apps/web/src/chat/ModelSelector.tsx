@@ -8,6 +8,7 @@ import "./modelSelector.css";
 type ConnectionState = "mock" | "ready" | "no-key";
 
 function connectionState(controller: SettingsController): ConnectionState {
+  if (!controller.hydrated) return "no-key";
   if (controller.isMock) return "mock";
   const provider = controller.settings.provider;
   if (!provider.requiresKey) return "ready";
@@ -47,7 +48,9 @@ export function ModelSelector({ controller, reliabilityWarning }: ModelSelectorP
     provider.model.length > 0 &&
     isFavorite(loadFavorites(), { providerId: provider.id, model: provider.model });
   const state = connectionState(controller);
-  const label = connectionLabel(controller, state);
+  const label = controller.hydrated
+    ? connectionLabel(controller, state)
+    : "Loading saved settings…";
 
   useEffect(() => {
     if (!open) return;
@@ -82,10 +85,14 @@ export function ModelSelector({ controller, reliabilityWarning }: ModelSelectorP
         <span className="model-selector-label">
           <span className="model-selector-provider">
             {favorite ? "★ " : ""}
-            {provider.name}
+            {controller.hydrated ? provider.name : "Loading…"}
           </span>
           <span className="model-selector-model">
-            {provider.model.length > 0 ? provider.model : "no model"}
+            {!controller.hydrated
+              ? "saved settings"
+              : provider.model.length > 0
+                ? provider.model
+                : "no model"}
           </span>
         </span>
         <span aria-hidden="true">▾</span>
