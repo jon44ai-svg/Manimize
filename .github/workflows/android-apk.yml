@@ -186,7 +186,7 @@ jobs:
             echo "## Android build failure (last 80 lines)" >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             tail -n 80 /tmp/tauri-android.log >> "$GITHUB_STEP_SUMMARY"
-            tail -n 25 /tmp/tauri-android.log | while IFS= read -r line; do echo "::error::$line"; done
+            grep -iE "error(\[|:)|failed|exception|panic|Caused by" /tmp/tauri-android.log | tail -n 25 | while IFS= read -r line; do echo "::error::$line"; done
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           fi
           exit "$status"
