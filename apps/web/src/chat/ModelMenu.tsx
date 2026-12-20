@@ -8,7 +8,13 @@ import { isOpenRouterProvider } from "../model-intel/routing";
 import type { ModelRef } from "../model-intel/types";
 import { useModelIntel } from "../model-intel/useModelIntel";
 import type { SettingsController } from "./controllerTypes";
-import { chatProviderRows, filterModelNames, filterProviderRows } from "./providerVisibility";
+import { FetchStatus } from "../ui/FetchStatus";
+import {
+  chatProviderRows,
+  filterModelNames,
+  filterProviderRows,
+  keyStateLabel,
+} from "./providerVisibility";
 
 export interface ModelMenuProps {
   readonly controller: SettingsController;
@@ -18,13 +24,8 @@ export interface ModelMenuProps {
   onClose(): void;
 }
 
-/**
- * Compact provider/model menu (see ModelSelector for the button). Only
- * providers enabled in Settings appear; favorites pin to the top across
- * providers; one search filters providers, favorites and models; model
- * sort by favorites/price/speed (price needs the OpenRouter catalog,
- * speed is locally measured — unknown sorts last). Ids wrap.
- */
+/** Compact provider/model menu (see ModelSelector): enabled providers
+ * only, favorites pinned, one search, sort by favorites/price/speed. */
 export function ModelMenu(props: ModelMenuProps) {
   const { controller } = props;
   const provider = controller.settings.provider;
@@ -89,6 +90,10 @@ export function ModelMenu(props: ModelMenuProps) {
         providerId={provider.id}
         providerModel={provider.model}
         providerRows={visibleRows}
+        selectedKeyState={keyStateLabel(
+          provider.requiresKey,
+          controller.hasSavedKey || controller.keyDraft.length > 0,
+        )}
         modelRows={modelRows}
         showModels={controller.models.length > 0}
         intel={intel}
@@ -130,9 +135,15 @@ export function ModelMenu(props: ModelMenuProps) {
       >
         {controller.fetchingModels ? "Fetching models…" : "Fetch model list"}
       </button>
-      {controller.modelListError !== null && (
-        <p className="model-menu-error">{controller.modelListError}</p>
-      )}
+      <FetchStatus
+        testIdPrefix="model-menu-fetch"
+        fetchingSince={controller.fetchingModelsSince}
+        what="model list"
+        error={controller.modelListError}
+        sourceLabel={controller.modelListSourceLabel}
+        onCancel={controller.cancelFetchModels}
+        onRetry={() => void controller.fetchModels()}
+      />
     </div>
   );
 }

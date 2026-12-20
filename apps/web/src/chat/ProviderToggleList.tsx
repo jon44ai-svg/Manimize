@@ -23,13 +23,17 @@ export interface ProviderToggleListProps {
  */
 export function ProviderToggleList(props: ProviderToggleListProps) {
   const [query, setQuery] = useState("");
-  const [guardMessage, setGuardMessage] = useState<string | null>(null);
+  // Guard refusal tagged with the enabled count it happened at, so the
+  // banner disappears once the state that caused it changes.
+  const [guard, setGuard] = useState<{ message: string; enabledCount: number } | null>(null);
   const visible = filterProviderRows(props.rows, query);
   const enabledCount = props.rows.filter((row) => row.enabled).length;
 
   const toggle = (row: ProviderRow, enabled: boolean): void => {
-    setGuardMessage(props.onToggle(row.id, enabled));
+    const message = props.onToggle(row.id, enabled);
+    setGuard(message === null ? null : { message, enabledCount });
   };
+  const guardMessage = guard !== null && guard.enabledCount === enabledCount ? guard.message : null;
 
   return (
     <div className="provider-toggle-list" data-testid={props.testId}>

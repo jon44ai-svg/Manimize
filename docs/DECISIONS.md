@@ -155,3 +155,32 @@ Jo verbatim: "By Openrouter i also meant inference provider eg fireworks and gro
 Jo verbatim: "Logs didn't export. Also some bugs. UI isn't 100% optimized for mobile. There should be export and import artifact file. An artifact should be able to contain multiple diagrams. An artifact should be able to include text explanations: Artifact Prompt is injected after system prompt and custom user prompt/customization"
 Evidence (10 screenshots): Export logs tap did nothing (Android WebView blob-download); model-list fetch stuck + catalog "signal timed out" leaving "no model chosen" despite OpenRouter key set; "Provider toggles are unavailable." banner while toggles work; OpenRouter "No key" vs "Key set ••••"; header "OpenAI / no model"; Settings/Account + model dropdown clipped at left edge (horizontal overflow); "Desktop app (Tauri) — keys in OS keychain" label on Android.
 Decisions: platform save/share port for ALL exports (Android Tauri save/share, web download, clipboard fallback, toast never silent); generous fetch timeouts + progress/cancel/retry + persistent model/catalog cache (stale-labeled) + built-in shortlist; hydration single source of truth, no false banners; mobile overflow audit 390/412 with e2e scrollWidth assertions; artifact = ordered multi-diagram + text (markdown/KaTeX) blocks, .manimize.json export/import (hash, caps, secret scan, preview); prompt layering exactly system -> custom user prompt/customization -> artifact prompt -> conversation context, inspector shows layer stack; LLM envelope extended backward-compatibly. Ship web + APK v0.2.1 versionCode 2001, same stable keystore, in-place upgrade. Predicted median 60m, p10 30m, p90 150m incl integration/CI/Pages/APK.
+## 2026-12-20 09:21 IST — wave3 stream B: fetch timeouts, hydration, mobile UI (Jo APK screenshots)
+
+Root causes (evidence in code): model-list/catalog JS deadlines were 30s
+while the Tauri Rust proxy would wait 120s and buffers the whole body
+over IPC — on a phone network the JS side aborted first with a bare
+"signal timed out", no cancel/retry/cache, and an empty picker. Settings
+hydrated asynchronously after first render, so the header/settings
+briefly showed the OpenAI preset with "no model / No key" before the
+configured OpenRouter config swapped in; provider toggles were an
+optional controller seam whose absence rendered a false "Provider
+toggles are unavailable." banner. Mobile left-edge clipping: fieldset
+min-inline-size:min-content stretched panels past the viewport; the
+model menu was absolutely positioned and could hang off-screen.
+Decisions: discovery deadlines 90s (endpoints 45s), Rust proxy default
+180s (always above the longest JS deadline so JS names the timeout);
+progress + cancel + retry on every discovery fetch; persistent cache
+of the last model list + catalog labeled stale with timestamp; built-in
+OpenRouter shortlist (labeled built-in, refreshable) seeds first run;
+when a key is set and no model is chosen, preselect once per provider
+(favorite first, else the cheap shortlist default
+deepseek/deepseek-chat) shown plainly in header/settings — Jo was
+blocked otherwise; clearing it manually sticks. Synchronous
+settings/key hydration (local/session storage) with a `hydrated` flag
+for loading states; toggles/useOpenRouterKey required in the
+controller type. Mobile: overflow-x clip guard + root-cause fixes,
+model menu as in-viewport fixed sheet, >=16px form text, drawer fills
+height, safe-area padding, visualViewport keyboard height, Android
+(not Desktop) platform label. E2E overflow assertions at 390/412px in
+e2e/mobile-overflow.spec.ts.

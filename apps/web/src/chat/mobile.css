@@ -1,0 +1,135 @@
+/* Mobile overflow audit (wave3 stream B, Jo's realme screenshots
+   2026-12-20): left-edge clipping in Settings/Account, model menu
+   hanging off-screen, oversized native selects, empty drawer void.
+   Imported last so these win over chat.css/chat-ui.css. */
+
+/* Root causes, not just the guard: fieldsets default to
+   min-inline-size:min-content, so one long URL/model id stretches the
+   whole panel past the viewport and the page scrolls sideways. */
+.chat-page fieldset,
+.chat-page .settings-panel,
+.chat-page .settings-group,
+.chat-page .inspector-panel,
+.chat-page .model-intel,
+.chat-page .provider-toggle-list {
+  min-width: 0;
+  min-inline-size: 0;
+  max-width: 100%;
+}
+
+.chat-page .settings-panel *,
+.chat-page .inspector-panel *,
+.chat-page .model-menu * {
+  min-width: 0;
+}
+
+.chat-page .settings-row > *,
+.chat-page .model-intel-row > *,
+.chat-page .model-intel-controls > * {
+  max-width: 100%;
+}
+
+.chat-page button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.chat-page input,
+.chat-page select,
+.chat-page textarea {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.fetch-status {
+  color: var(--chat-muted, #9aa4b2);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+/* Drawer: list area fills the height, footer pinned to the bottom —
+   no dead void under a single chat. */
+.conversation-list-panel .conversation-list {
+  flex: 1;
+  min-height: 0;
+}
+
+.conversation-list-panel .conversation-footer {
+  margin-top: auto;
+}
+
+.conversation-empty-hint {
+  color: var(--chat-muted, #9aa4b2);
+  font-size: 0.85rem;
+  margin: 0.5rem 0.25rem;
+}
+
+@media (max-width: 760px) {
+  /* Guard rail (root causes above): the app never scrolls sideways. */
+  .chat-page {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  .chat-layout,
+  .chat-slot {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  /* >=16px form text: stops iOS focus-zoom and Android WebView's
+     inflated native select rendering. */
+  .chat-page input,
+  .chat-page select,
+  .chat-page textarea {
+    font-size: max(16px, 1em);
+  }
+
+  .chat-page select {
+    min-height: 44px;
+    text-overflow: ellipsis;
+  }
+
+  /* Model menu: fixed sheet inside the viewport instead of absolute
+     positioning that can hang off the left edge when the selector is
+     narrow. Sits below the chat header, above the bottom nav. */
+  .chat-page .model-menu {
+    position: fixed;
+    left: calc(0.5rem + env(safe-area-inset-left));
+    right: calc(0.5rem + env(safe-area-inset-right));
+    top: calc(4.75rem + env(safe-area-inset-top));
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 10rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overflow-x: clip;
+  }
+
+  .conversation-list-panel {
+    width: min(340px, 92vw);
+    padding-left: calc(0.85rem + env(safe-area-inset-left));
+  }
+
+  .chat-bottom-nav {
+    padding-left: calc(0.6rem + env(safe-area-inset-left));
+    padding-right: calc(0.6rem + env(safe-area-inset-right));
+  }
+
+  /* Inspector summary: label column must shrink on narrow screens. */
+  .inspector-panel .inspector-summary div {
+    grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+  }
+
+  .settings-panel .provider-row-key {
+    white-space: normal;
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conversation-list-panel {
+    transition: none;
+  }
+}

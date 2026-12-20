@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { readSavedKey, removeSavedKey, writeSavedKey } from "../keyVault";
+import { readSavedKey, readSavedKeySync, removeSavedKey, writeSavedKey } from "../keyVault";
 
 /**
  * One API-key slot: a draft for the password input plus a saved value held
@@ -21,9 +21,14 @@ export interface KeySlot {
 }
 
 export function useKeySlot(vaultId: () => string, remember: () => boolean): KeySlot {
+  // Synchronous hydration: saved-key state is correct on first paint.
+  const [initialSaved] = useState(() => readSavedKeySync(vaultId()));
   const [draft, setDraftState] = useState("");
-  const [hasSaved, setHasSaved] = useState(false);
-  const savedRef = useRef<string | null>(null);
+  const [hasSaved, setHasSaved] = useState(initialSaved !== null);
+  const savedRef = useRef<string | null>(initialSaved);
+  // Generation guard: a slow async load for a previous provider (or a
+  // key the user just typed/cleared) must never overwrite newer state.
+  const generationRef = useRef(0);
   const draftRef = useRef(draft);
   const vaultIdRef = useRef(vaultId);
   const rememberRef = useRef(remember);
@@ -39,7 +44,12 @@ export function useKeySlot(vaultId: () => string, remember: () => boolean): KeyS
   );
 
   const loadSaved = useCallback(async (id: string) => {
+    const generation = ++generationRef.current;
+    const syncKey = readSavedKeySync(id);
+    savedRef.current = syncKey;
+    setHasSaved(syncKey !== null);
     const key = await readSavedKey(id);
+    if (generation !== generationRef.current) return;
     savedRef.current = key;
     setHasSaved(key !== null);
   }, []);
@@ -53,6 +63,7 @@ export function useKeySlot(vaultId: () => string, remember: () => boolean): KeyS
   );
 
   const setDraft = useCallback((key: string) => {
+    generationRef.current += 1;
     setDraftState(key);
     if (key.length > 0) {
       void writeSavedKey(vaultIdRef.current(), key, rememberRef.current());
@@ -61,6 +72,7 @@ export function useKeySlot(vaultId: () => string, remember: () => boolean): KeyS
   }, []);
 
   const clear = useCallback(() => {
+    generationRef.current += 1;
     setDraftState("");
     savedRef.current = null;
     setHasSaved(false);
@@ -68,6 +80,7 @@ export function useKeySlot(vaultId: () => string, remember: () => boolean): KeyS
   }, []);
 
   const adopt = useCallback((key: string, id: string) => {
+    generationRef.current += 1;
     savedRef.current = key;
     setDraftState("");
     setHasSaved(true);

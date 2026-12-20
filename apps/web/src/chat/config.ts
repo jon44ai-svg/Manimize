@@ -30,6 +30,9 @@ export const OPENROUTER_HOST = "openrouter.ai";
 /** Bounds for the settings "test" actions so a dead endpoint cannot hang the UI. */
 export const CONNECTION_TEST_TIMEOUT_MS = 20_000;
 export const DECISION_TEST_TIMEOUT_MS = 20_000;
+/** Model-list discovery deadline; generous for phone networks + the
+ * buffered Tauri IPC proxy (30s timed out on-device, 2026-12-20). */
+export const MODEL_LIST_TIMEOUT_MS = 90_000;
 /**
  * Inspector turn grouping: decision entries carry no turn id, so consecutive
  * entries further apart than this start a new turn group (a repeated

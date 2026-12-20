@@ -5,6 +5,7 @@ import { isOpenRouterProvider } from "../model-intel/routing";
 import { TradeoffView } from "../model-intel/TradeoffView";
 import type { ModelRef } from "../model-intel/types";
 import { useModelIntel } from "../model-intel/useModelIntel";
+import { FetchStatus } from "../ui/FetchStatus";
 import { filterModelNames } from "./providerVisibility";
 import type { SettingsPanelControllerInput } from "./settings-ui/controllerExtension";
 
@@ -50,15 +51,21 @@ export function ModelFields({ controller }: { readonly controller: SettingsPanel
         >
           {controller.fetchingModels ? "Fetching models…" : "Fetch model list"}
         </button>
-        {controller.modelListError !== null && (
-          <span className="settings-error" data-testid="model-list-error">
-            {controller.modelListError}
-          </span>
-        )}
+        <span data-testid="model-list-error">
+          <FetchStatus
+            testIdPrefix="model-list-fetch"
+            fetchingSince={controller.fetchingModelsSince}
+            what="model list"
+            error={controller.modelListError}
+            sourceLabel={controller.modelListSourceLabel}
+            onCancel={controller.cancelFetchModels}
+            onRetry={() => void controller.fetchModels()}
+          />
+        </span>
       </div>
       {controller.models.length > 0 && (
         <p className="settings-models-count">
-          {controller.models.length} models fetched — tap one or keep typing.
+          {controller.models.length} models available — tap one or keep typing manually.
         </p>
       )}
       {controller.models.length > MODEL_FILTER_THRESHOLD && (

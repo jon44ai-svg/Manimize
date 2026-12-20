@@ -9,9 +9,11 @@ import { SettingsPanel } from "./SettingsPanel";
 import { decisionModeLabel } from "./settings-ui/decisionState";
 import { useChatExtras } from "./useChatExtras";
 import { useChatSession } from "./useChatSession";
+import { useVisualViewportHeight } from "./useVisualViewportHeight";
 import type { PanelId } from "./types";
 import "./chat.css";
 import "./chat-ui.css";
+import "./mobile.css";
 
 const PHONE_MAX_WIDTH_PX = 760;
 
@@ -23,6 +25,7 @@ const PHONE_MAX_WIDTH_PX = 760;
  * new scene lands. The coordinator mounts this at /chat.
  */
 export function ChatPage() {
+  useVisualViewportHeight();
   const session = useChatSession();
   const [activePanel, setActivePanel] = useState<PanelId>("chat");
   const [conversationsOpen, setConversationsOpen] = useState(false);

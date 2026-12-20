@@ -1,10 +1,6 @@
 import { useState } from "react";
 import { platformFetch } from "../platform/index";
-import {
-  decisionProviderRows,
-  keyStateLabel,
-  type ProviderToggleController,
-} from "./providerVisibility";
+import { decisionProviderRows, keyStateLabel } from "./providerVisibility";
 import { ProviderToggleList } from "./ProviderToggleList";
 import { decisionTestSignal, testDecisionConnection } from "./settings-ui/connectionTests";
 import type { SettingsPanelControllerInput } from "./settings-ui/controllerExtension";
@@ -25,7 +21,7 @@ import { TestAction } from "./settings-ui/TestAction";
 export function DecisionFields({
   controller,
 }: {
-  readonly controller: SettingsPanelControllerInput & Partial<ProviderToggleController>;
+  readonly controller: SettingsPanelControllerInput;
 }) {
   const { settings } = controller;
   const decision = settings.decisionProvider;
@@ -34,7 +30,7 @@ export function DecisionFields({
   const offerOpenRouterKey = canUseOpenRouterKey(settings, controller.hasSavedDecisionKey);
 
   const useOpenRouterKey = () => {
-    const copied = controller.useOpenRouterKey?.() ?? false;
+    const copied = controller.useOpenRouterKey();
     setReuseNote(
       copied
         ? "Done — your OpenRouter key now also powers the decision model (Jev via OpenRouter). The key itself is not shown or copied anywhere else."
@@ -71,10 +67,7 @@ export function DecisionFields({
         )}
         selectionDisabled={disabled}
         onSelect={controller.selectDecisionPreset}
-        onToggle={(id, enabled) =>
-          controller.setDecisionProviderEnabled?.(id, enabled) ??
-          "Provider toggles are unavailable."
-        }
+        onToggle={(id, enabled) => controller.setDecisionProviderEnabled(id, enabled)}
       />
       <label className="settings-field">
         <span>Base URL</span>

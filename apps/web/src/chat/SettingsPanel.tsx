@@ -27,7 +27,8 @@ export function SettingsPanel({ controller, platformLabel }: SettingsPanelProps)
       </div>
       <div className="settings-summary" data-testid="settings-summary">
         <p>
-          <strong>Chat:</strong> {provider.name} · {modelLabel}
+          <strong>Chat:</strong>{" "}
+          {controller.hydrated ? `${provider.name} · ${modelLabel}` : "Loading saved settings…"}
         </p>
         <p>
           <strong>Decisions:</strong> {decisionModeLabel(controller.settings)}

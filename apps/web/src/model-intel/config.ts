@@ -8,7 +8,34 @@ export const EVAL_RESULTS_STORAGE_KEY = "manimize.modelIntel.evalResults.v1";
 export const OPENROUTER_API_BASE = "https://openrouter.ai/api/v1";
 export const OPENROUTER_PROVIDER_ID = "openrouter";
 export const OPENROUTER_HOST = "openrouter.ai";
-export const CATALOG_FETCH_TIMEOUT_MS = 30_000;
+/**
+ * Discovery deadlines are generous on purpose: the OpenRouter catalog is
+ * a large payload and, in the Tauri app, crosses a buffered Rust IPC
+ * proxy on a phone network — 30s timed out on Jo's realme (2026-12-20)
+ * while the Rust side would have waited 120s. The Rust default must stay
+ * above every JS deadline (see apps/desktop/src-tauri/src/config.rs).
+ */
+export const CATALOG_FETCH_TIMEOUT_MS = 90_000;
+export const ENDPOINTS_FETCH_TIMEOUT_MS = 45_000;
+export const MODEL_LIST_CACHE_STORAGE_KEY = "manimize.modelIntel.modelListCache.v1";
+export const CATALOG_CACHE_STORAGE_KEY = "manimize.modelIntel.catalogCache.v1";
+
+/**
+ * Built-in OpenRouter shortlist (well-known ids, labeled "built-in" in
+ * the UI, replaced by any fetched/cached list): first run with a key
+ * must never be blocked on a catalog fetch. The first entry is the
+ * preselected cheap default when no model is chosen yet — shown
+ * plainly in the header/settings, never silent.
+ */
+export const OPENROUTER_SHORTLIST: readonly string[] = [
+  "deepseek/deepseek-chat",
+  "openai/gpt-4o-mini",
+  "google/gemini-2.0-flash-001",
+  "anthropic/claude-3.5-haiku",
+  "meta-llama/llama-3.3-70b-instruct",
+  "qwen/qwen-2.5-72b-instruct",
+];
+export const OPENROUTER_DEFAULT_MODEL = OPENROUTER_SHORTLIST[0] ?? "";
 /** Catalog is large; the browser renders at most this many cards. */
 export const BROWSER_CARD_LIMIT = 60;
 /** Rolling local samples kept per provider+model+task-type bucket. */
