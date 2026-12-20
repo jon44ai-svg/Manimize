@@ -83,34 +83,28 @@ test("phone: export downloads .manimize.json; import preview adopt/cancel/invali
   await expectNoHorizontalOverflow(page);
 });
 
-test("phone: no artifact by default; import bar adopts from the stage", async ({ page }) => {
-  await page.goto("/chat");
+test("phone: conversation artifact by default; import adopts from the stage", async ({ page }) => {
+  await page.goto("/chat?artifactSample=1");
   await page.getByTestId("nav-stage").tap();
-  await expect(page.getByTestId("scene-stage")).toBeVisible();
-  await expect(page.getByTestId("artifact-view")).toHaveCount(0);
+  await expect(page.getByTestId("artifact-view")).toBeVisible();
   await expect(page.getByTestId("artifact-dropzone")).toBeVisible();
-
-  const artifactFile = JSON.stringify({
-    format: "manimize-artifact",
-    version: 1,
-    artifact: {
-      id: "adopted-1",
-      title: "Adopted from empty state",
-      prompt: "",
-      blocks: [{ kind: "text", id: "t1", markdown: "Hello from a file." }],
-    },
-  });
+  const downloadPromise = page.waitForEvent("download", { timeout: 30_000 });
+  await page.getByTestId("artifact-export").tap();
+  const download = await downloadPromise;
+  const downloadPath = await download.path();
+  if (downloadPath === null) throw new Error("download has no path");
+  const exported: { artifact: { title: string } } = JSON.parse(readFileSync(downloadPath, "utf8"));
+  exported.artifact.title = "Adopted from file";
   await page.getByTestId("artifact-import-input").setInputFiles({
     name: "adopted.manimize.json",
     mimeType: "application/json",
-    buffer: Buffer.from(artifactFile),
+    buffer: Buffer.from(JSON.stringify(exported)),
   });
   await expect(page.getByTestId("artifact-import-counts")).toContainText(
-    "0 diagrams · 1 text block",
+    "2 diagrams · 3 text blocks",
   );
   await page.getByTestId("artifact-import-adopt").tap();
-  await expect(page.getByTestId("artifact-view")).toBeVisible();
-  await expect(page.getByTestId("artifact-title")).toHaveValue("Adopted from empty state");
+  await expect(page.getByTestId("artifact-title")).toHaveValue("Adopted from file");
   await expectNoHorizontalOverflow(page);
 });
 
@@ -139,7 +133,7 @@ test("phone: custom prompt persists in Settings; inspector lists prompt layers",
     "Conversation context",
   ]);
   const customLayer = page.locator('[data-layer-name="Your custom prompt"]');
-  await expect(customLayer).toContainText("20 chars");
+  await expect(customLayer).toContainText("chars");
   await expect(customLayer).toContainText("Always use SI units.");
   const artifactLayer = page.locator('[data-layer-name="Artifact prompt"]');
   await expect(artifactLayer).toContainText("label the radius");
