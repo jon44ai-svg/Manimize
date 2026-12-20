@@ -9,6 +9,7 @@ export function pythonEnvelope(raw: Record<string, unknown>): ValidateResult {
     return {
       ok: false,
       issues: [issue("envelope", "code", "python envelope needs non-empty code")],
+      autoFixes: [],
     };
   }
   if (code.length > PIPELINE_CONFIG.maxPythonCodeChars) {
@@ -21,14 +22,20 @@ export function pythonEnvelope(raw: Record<string, unknown>): ValidateResult {
           `code length ${code.length} over cap ${PIPELINE_CONFIG.maxPythonCodeChars}`,
         ),
       ],
+      autoFixes: [],
     };
   }
   const note = raw["note"];
   if (note !== undefined && typeof note !== "string") {
-    return { ok: false, issues: [issue("envelope", "note", "note must be a string when present")] };
+    return {
+      ok: false,
+      issues: [issue("envelope", "note", "note must be a string when present")],
+      autoFixes: [],
+    };
   }
   return {
     ok: true,
     envelope: { kind: "python", code, note: typeof note === "string" ? note : null },
+    autoFixes: [],
   };
 }

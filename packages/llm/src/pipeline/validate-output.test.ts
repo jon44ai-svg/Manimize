@@ -5,7 +5,7 @@ import { extractPartialScene } from "./partial.js";
 import { conservativeExpressionCheck } from "./scene-caps.js";
 import { extractJson, validateEnvelope, validateRawOutput } from "./validate-output.js";
 
-const noScene = { currentScene: null, expressionChecker: null };
+const noScene = { currentScene: null, expressionChecker: null, repairBaseScene: null };
 
 function exampleScene() {
   const result = validateScene(EXAMPLE_SCENE_ENVELOPE.scene);
@@ -46,6 +46,7 @@ describe("validateEnvelope", () => {
     const result = validateEnvelope(EXAMPLE_PATCH_ENVELOPE, {
       currentScene: exampleScene(),
       expressionChecker: null,
+      repairBaseScene: null,
     });
     expect(result.ok && result.envelope.kind).toBe("patch");
     if (result.ok && result.envelope.kind === "patch") {
@@ -59,7 +60,7 @@ describe("validateEnvelope", () => {
     expect(missing.ok === false && missing.issues[0]?.code).toBe("missing_scene");
     const bad = validateEnvelope(
       { kind: "patch", ops: [{ op: "replace", path: "/nodes/99/id", value: "x" }] },
-      { currentScene: exampleScene(), expressionChecker: null },
+      { currentScene: exampleScene(), expressionChecker: null, repairBaseScene: null },
     );
     expect(bad.ok === false && bad.issues[0]?.code).toBe("patch_apply");
   });
@@ -106,12 +107,12 @@ describe("validateEnvelope", () => {
 
     const injected = validateEnvelope(
       { kind: "scene", scene: EXAMPLE_SCENE_ENVELOPE.scene },
-      { currentScene: null, expressionChecker: () => false },
+      { currentScene: null, expressionChecker: () => false, repairBaseScene: null },
     );
     expect(injected.ok).toBe(false);
     const undecided = validateEnvelope(
       { kind: "scene", scene: EXAMPLE_SCENE_ENVELOPE.scene },
-      { currentScene: null, expressionChecker: () => null },
+      { currentScene: null, expressionChecker: () => null, repairBaseScene: null },
     );
     expect(undecided.ok).toBe(true);
   });

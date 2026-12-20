@@ -3,8 +3,11 @@
  * packages/llm/src/index.ts and wires decision hooks + expression checker.
  */
 export { PIPELINE_CONFIG } from "./config.js";
-export type {
-  EnvelopeKind,
+export {
+  AUTO_FIX_KINDS,
+  type AutoFix,
+  type AutoFixKind,
+  type EnvelopeKind,
   ExpressionChecker,
   GenerationEnvelope,
   PatchOp,
@@ -14,6 +17,8 @@ export type {
   ValidationIssueCode,
 } from "./envelope.js";
 export { extractJson, type ExtractResult } from "./extract-json.js";
+export { autoFixScene, type SceneAutoFixResult } from "./scene-auto-fix.js";
+export { resolveIdAlias } from "./auto-fix-alias.js";
 export {
   GenerationFsm,
   isTerminalState,

@@ -51,9 +51,42 @@ export interface ValidationIssue {
   readonly message: string;
 }
 
+/** One deterministic pre-repair applied before any LLM repair call. */
+export const AUTO_FIX_KINDS = {
+  fencedJson: "fenced-json",
+  proseTrimmed: "prose-trimmed",
+  trailingCommas: "trailing-commas",
+  truncationClosed: "truncation-closed",
+  controlCharsEscaped: "control-chars-escaped",
+  defaultFilled: "default-filled",
+  referenceRetargeted: "reference-retargeted",
+  trackDropped: "track-dropped",
+  childDropped: "child-dropped",
+  parameterDeclared: "parameter-declared",
+  duplicateIdRenamed: "duplicate-id-renamed",
+  keyframesFixed: "keyframes-fixed",
+  easingFixed: "easing-fixed",
+} as const;
+export type AutoFixKind = (typeof AUTO_FIX_KINDS)[keyof typeof AUTO_FIX_KINDS];
+
+export interface AutoFix {
+  readonly kind: AutoFixKind;
+  /** Dotted path the fix touched ("$" for whole-output salvage). */
+  readonly path: string;
+  readonly message: string;
+}
+
 export type ValidateResult =
-  | { readonly ok: true; readonly envelope: GenerationEnvelope }
-  | { readonly ok: false; readonly issues: readonly ValidationIssue[] };
+  | {
+      readonly ok: true;
+      readonly envelope: GenerationEnvelope;
+      readonly autoFixes: readonly AutoFix[];
+    }
+  | {
+      readonly ok: false;
+      readonly issues: readonly ValidationIssue[];
+      readonly autoFixes: readonly AutoFix[];
+    };
 
 /**
  * Expression validity oracle. Returns true (valid), false (invalid), or
@@ -67,6 +100,13 @@ export interface ValidateOptions {
   /** Scene a patch envelope applies to; null rejects patch envelopes. */
   readonly currentScene: Scene | null;
   readonly expressionChecker: ExpressionChecker | null;
+  /**
+   * Unvalidated scene document a repair patch applies to (the model's own
+   * failing scene), so a compact repair can answer with patch ops instead
+   * of resending the whole scene. Null outside repair turns; when set it
+   * takes precedence over currentScene for patch envelopes.
+   */
+  readonly repairBaseScene: unknown;
 }
 
 export function issue(code: ValidationIssueCode, path: string, message: string): ValidationIssue {

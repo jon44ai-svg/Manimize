@@ -121,7 +121,7 @@ describe("python envelope routing", () => {
   });
 
   it("validateEnvelope caps python code and requires non-empty code", () => {
-    const options = { currentScene: null, expressionChecker: null };
+    const options = { currentScene: null, expressionChecker: null, repairBaseScene: null };
     expect(validateEnvelope({ kind: "python", code: "  " }, options).ok).toBe(false);
     expect(validateEnvelope({ kind: "python", code: "x".repeat(20_001) }, options).ok).toBe(false);
     const good = validateEnvelope(EXAMPLE_PYTHON_ENVELOPE, options);

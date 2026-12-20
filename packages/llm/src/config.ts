@@ -19,6 +19,66 @@ export const GENERATION_LIMITS = {
   maxHistoryMessages: 24,
 } as const;
 
+/**
+ * Whole-turn budget (initial call + every repair). Checked before each
+ * repair call and used to cap each request's timeout, so a turn that is
+ * not converging stops with a reason instead of burning minutes and
+ * tokens (Jo, 2026-12-20: 4 attempts / ~180s / 28-34k input tokens).
+ * costUsd only counts provider-reported cost; when a provider reports
+ * none, the token and wall caps still bound the turn.
+ */
+export const TURN_BUDGET = {
+  maxWallMs: 150_000,
+  maxTotalTokens: 60_000,
+  maxCostUsd: 0.5,
+} as const;
+
+/**
+ * Reasoning defaults for scene generation. Structured scene JSON needs
+ * little chain-of-thought; unbounded reasoning is what produced empty
+ * finish=length turns, so effort starts low with reasoning text excluded
+ * from the response where the provider supports it, and the output cap
+ * leaves headroom above the plain-text cap for reasoning tokens.
+ */
+export const REASONING_DEFAULTS = {
+  effort: "low",
+  exclude: true,
+  /** Output cap when the model is expected to spend tokens reasoning. */
+  reasoningMaxOutputTokens: 12_288,
+  /** Hard ceiling for the finish=length retry's enlarged output cap. */
+  lengthRetryMaxOutputTokens: 16_384,
+  /** Multiplier applied to the output cap on a finish=length retry. */
+  lengthRetryTokenMultiplier: 2,
+} as const;
+
+/** Deterministic pre-repair defaults (pipeline/scene-auto-fix.ts). */
+export const AUTO_FIX_DEFAULTS = {
+  sceneId: "scene",
+  sceneTitle: "Untitled scene",
+  sceneWidth: 1280,
+  sceneHeight: 720,
+  durationSeconds: 6,
+  axisRange: [-5, 5],
+  plotDomain: [-5, 5],
+  circleRadius: 1,
+  /** Declared on the fly for a {param} reference with no parameter. */
+  declaredParameter: { min: 0, max: 2, default: 1 },
+  /** Shortest id that may retarget a track by unique-prefix match. */
+  minPrefixAliasLength: 4,
+} as const;
+
+/** Per-model learned reliability (reliability.ts). */
+export const RELIABILITY_LIMITS = {
+  /** Outcomes needed before a failure-rate warning can fire. */
+  minSamplesForWarning: 3,
+  /** Failure share at/above which the selector warning fires. */
+  warningFailureRate: 0.5,
+  /** Consecutive failures that warn even below the sample floor. */
+  warningConsecutiveFailures: 3,
+  /** Stored provider/model records kept, newest first. */
+  maxRecords: 50,
+} as const;
+
 export const DECISION_THRESHOLDS = {
   /** noul >= this: treat prompt as injection/unsafe and refuse generation. */
   injectionRefuse: 0.85,
@@ -35,4 +95,5 @@ export const STORAGE_KEYS = {
   decisionProvider: "manimize.decisionProvider.v1",
   rememberedKeys: "manimize.rememberedKeys.v1",
   sessionKeys: "manimize.sessionKeys.v1",
+  modelReliability: "manimize.modelReliability.v1",
 } as const;
