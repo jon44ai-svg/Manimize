@@ -178,7 +178,7 @@ jobs:
       # into repo-root dist/, which frontendDist points at.
       - name: Build debug APK
         run: |
-          set -uo pipefail
+          set +e
           export PATH="$HOME/.cargo/bin:$PATH"
           bun run --cwd apps/desktop tauri android build --debug --apk --target aarch64 --ci 2>&1 | tee /tmp/tauri-android.log
           status=${PIPESTATUS[0]}
