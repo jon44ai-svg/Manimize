@@ -55,4 +55,3 @@ export function closeTruncatedJson(text: string): string | null {
   }
   return closed;
 }
-

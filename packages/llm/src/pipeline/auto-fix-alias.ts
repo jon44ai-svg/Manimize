@@ -18,7 +18,10 @@ export function normalizeId(id: string): string {
 
 /** Normalized id with one kind prefix/suffix stripped: tex-label -> label. */
 function strippedId(id: string): string {
-  const parts = id.toLowerCase().split(/[-_.]/).filter((part) => part !== "");
+  const parts = id
+    .toLowerCase()
+    .split(/[-_.]/)
+    .filter((part) => part !== "");
   if (parts.length > 1 && KIND_PREFIXES.includes(parts[0] ?? "")) parts.shift();
   if (parts.length > 1 && KIND_SUFFIXES.includes(parts[parts.length - 1] ?? "")) parts.pop();
   return parts.join("");

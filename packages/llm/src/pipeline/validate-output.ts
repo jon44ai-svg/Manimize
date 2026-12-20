@@ -59,7 +59,8 @@ export function validateEnvelope(input: unknown, options: ValidateOptions): Vali
   if (kind === "scene") {
     const sceneDoc: unknown = isObject(input["scene"]) ? input["scene"] : input;
     const checked = checkedScene(sceneDoc, options);
-    if ("issues" in checked) return withKindFix(rejected(checked.issues, checked.autoFixes), inferred);
+    if ("issues" in checked)
+      return withKindFix(rejected(checked.issues, checked.autoFixes), inferred);
     return withKindFix(
       { ok: true, envelope: { kind: "scene", scene: checked.scene }, autoFixes: checked.autoFixes },
       inferred,

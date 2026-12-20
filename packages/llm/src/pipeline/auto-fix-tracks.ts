@@ -108,7 +108,11 @@ export function fixTracks(scene: JsonObject, nodeIds: readonly string[], fixes: 
   timeline["tracks"] = kept;
 }
 
-export function fixChildren(nodes: readonly unknown[], nodeIds: readonly string[], fixes: AutoFix[]): void {
+export function fixChildren(
+  nodes: readonly unknown[],
+  nodeIds: readonly string[],
+  fixes: AutoFix[],
+): void {
   nodes.forEach((node, index) => {
     if (!isObject(node) || node["kind"] !== "group" || !Array.isArray(node["childIds"])) return;
     const kept: unknown[] = [];
@@ -136,4 +140,3 @@ export function fixChildren(nodes: readonly unknown[], nodeIds: readonly string[
     node["childIds"] = kept;
   });
 }
-

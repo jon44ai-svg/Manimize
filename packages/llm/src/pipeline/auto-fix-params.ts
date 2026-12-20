@@ -1,6 +1,6 @@
 import { AUTO_FIX_DEFAULTS, GENERATION_LIMITS } from "../config.js";
 import { resolveIdAlias } from "./auto-fix-alias.js";
-import { idsOf } from "./auto-fix-defaults.js";
+import { idsOf } from "./auto-fix-ids.js";
 import { AUTO_FIX_KINDS, type AutoFix } from "./envelope.js";
 import { isObject, type JsonObject } from "./json-value.js";
 
@@ -13,7 +13,19 @@ import { isObject, type JsonObject } from "./json-value.js";
  */
 
 const EXPRESSION_KNOWN = new Set([
-  "x", "pi", "e", "sin", "cos", "tan", "exp", "log", "sqrt", "abs", "min", "max", "pow",
+  "x",
+  "pi",
+  "e",
+  "sin",
+  "cos",
+  "tan",
+  "exp",
+  "log",
+  "sqrt",
+  "abs",
+  "min",
+  "max",
+  "pow",
 ]);
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
@@ -70,10 +82,13 @@ export function fixParameterReferences(scene: JsonObject, fixes: AutoFix[]): voi
       if (!isObject(track) || !Array.isArray(track["keyframes"])) return;
       track["keyframes"].forEach((keyframe, keyIndex) => {
         if (isObject(keyframe)) {
-          fixSlot(keyframe, "value", `scene.timeline.tracks[${index}].keyframes[${keyIndex}].value`);
+          fixSlot(
+            keyframe,
+            "value",
+            `scene.timeline.tracks[${index}].keyframes[${keyIndex}].value`,
+          );
         }
       });
     });
   }
 }
-

@@ -20,7 +20,10 @@ import { sceneCapIssues } from "./scene-caps.js";
  * Dispatch and raw-text handling live in validate-output.ts.
  */
 
-export function rejected(issues: readonly ValidationIssue[], autoFixes: readonly AutoFix[] = []): ValidateResult {
+export function rejected(
+  issues: readonly ValidationIssue[],
+  autoFixes: readonly AutoFix[] = [],
+): ValidateResult {
   return { ok: false, issues, autoFixes };
 }
 
@@ -101,4 +104,3 @@ export function patchEnvelope(raw: JsonObject, options: ValidateOptions): Valida
     },
   };
 }
-

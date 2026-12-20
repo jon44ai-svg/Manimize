@@ -1,10 +1,5 @@
-import {
-  fillNodeDefaults,
-  idsOf,
-  fillSceneDefaults,
-  fixParameterRanges,
-  renameDuplicateIds,
-} from "./auto-fix-defaults.js";
+import { fillNodeDefaults, fillSceneDefaults, fixParameterRanges } from "./auto-fix-defaults.js";
+import { idsOf, renameDuplicateIds } from "./auto-fix-ids.js";
 import { fixParameterReferences } from "./auto-fix-params.js";
 import { fixChildren, fixTracks } from "./auto-fix-tracks.js";
 import type { AutoFix } from "./envelope.js";
