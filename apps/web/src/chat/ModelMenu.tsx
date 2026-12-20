@@ -1,19 +1,28 @@
 import { useState } from "react";
-import { PROVIDER_PRESETS, type ProviderConfig } from "@manimize/llm";
-import { CUSTOM_PROVIDER_ID } from "./config";
 import type { SettingsController } from "./controllerTypes";
+import { chatProviderRows, filterModelNames, filterProviderRows } from "./providerVisibility";
 
 export interface ModelMenuProps {
   readonly controller: SettingsController;
   readonly connectionLabel: string;
+  /** Optional reliability warning (stream A seam); null/undefined hides it. */
+  readonly reliabilityWarning?: string | null | undefined;
   onClose(): void;
 }
 
-/** Compact provider/model menu body (see ModelSelector for the button). */
+/**
+ * Compact provider/model menu body (see ModelSelector for the button).
+ * Only providers enabled in Settings appear; one search box filters both
+ * providers and fetched models. Model ids wrap instead of truncating.
+ */
 export function ModelMenu(props: ModelMenuProps) {
   const { controller } = props;
   const provider = controller.settings.provider;
   const [modelDraft, setModelDraft] = useState(provider.model);
+  const [query, setQuery] = useState("");
+  const enabledRows = chatProviderRows(controller.settings).filter((row) => row.enabled);
+  const visibleRows = filterProviderRows(enabledRows, query);
+  const visibleModels = filterModelNames(controller.models, query);
   const pickModel = (model: string): void => {
     controller.setModel(model);
     props.onClose();
@@ -22,34 +31,46 @@ export function ModelMenu(props: ModelMenuProps) {
   return (
     <div className="model-menu" role="menu" aria-label="Provider and model">
       <p className="model-menu-status">{props.connectionLabel}</p>
+      {props.reliabilityWarning !== undefined && props.reliabilityWarning !== null && (
+        <p className="model-menu-warning" role="alert">
+          {props.reliabilityWarning}
+        </p>
+      )}
+      <input
+        type="search"
+        className="model-menu-search"
+        data-testid="model-menu-search"
+        aria-label="Search providers and models"
+        placeholder="Search providers and models"
+        value={query}
+        autoComplete="off"
+        spellCheck={false}
+        onChange={(event) => setQuery(event.target.value)}
+      />
       <p className="model-menu-heading">Provider</p>
       <div className="model-menu-list">
-        {PROVIDER_PRESETS.map((preset: ProviderConfig) => (
+        {visibleRows.map((row) => (
           <button
-            key={preset.id}
+            key={row.id}
             type="button"
             role="menuitemradio"
-            aria-checked={provider.id === preset.id}
-            className={provider.id === preset.id ? "model-menu-current" : undefined}
-            onClick={() => controller.selectProvider(preset.id)}
+            aria-checked={row.selected}
+            className={row.selected ? "model-menu-current" : undefined}
+            onClick={() => controller.selectProvider(row.id)}
           >
-            {preset.name}
+            <span className="model-menu-provider-name">{row.name}</span>
+            <span className="model-menu-provider-key">
+              {row.requiresKey ? "Needs key" : "No key needed"}
+            </span>
           </button>
         ))}
-        <button
-          type="button"
-          role="menuitemradio"
-          aria-checked={provider.id === CUSTOM_PROVIDER_ID}
-          className={provider.id === CUSTOM_PROVIDER_ID ? "model-menu-current" : undefined}
-          onClick={() => controller.selectProvider(CUSTOM_PROVIDER_ID)}
-        >
-          {provider.id === CUSTOM_PROVIDER_ID ? provider.name : "Custom provider…"}
-        </button>
+        {visibleRows.length === 0 && <p className="model-menu-status">No providers match.</p>}
       </div>
+      <p className="model-menu-status">Enable or disable providers in Settings.</p>
       <p className="model-menu-heading">Model</p>
       {controller.models.length > 0 && (
         <div className="model-menu-list model-menu-models">
-          {controller.models.map((model) => (
+          {visibleModels.map((model) => (
             <button
               key={model}
               type="button"
@@ -58,9 +79,10 @@ export function ModelMenu(props: ModelMenuProps) {
               className={provider.model === model ? "model-menu-current" : undefined}
               onClick={() => pickModel(model)}
             >
-              {model}
+              <span className="model-menu-model-id">{model}</span>
             </button>
           ))}
+          {visibleModels.length === 0 && <p className="model-menu-status">No models match.</p>}
         </div>
       )}
       <div className="model-menu-row">

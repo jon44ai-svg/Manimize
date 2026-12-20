@@ -11,11 +11,13 @@ import {
   defaultDecisionProvider,
   type MockMode,
 } from "./config";
+import { disabledChatIds, disabledDecisionIds } from "./providerVisibility";
 import type { SettingsView } from "./types";
 
 /** Pure settings transitions; the hook owns state, these own the rules. */
 
 export function withSelectedProvider(prev: SettingsView, id: string): SettingsView {
+  if (disabledChatIds(prev).includes(id)) return prev;
   if (id === CUSTOM_PROVIDER_ID) {
     if (prev.provider.id === CUSTOM_PROVIDER_ID) return prev;
     return {
@@ -37,7 +39,9 @@ export function withEditedProvider(
   const merged = { ...prev.provider, ...patch, id: CUSTOM_PROVIDER_ID };
   const provider =
     patch.authStyle === undefined ? merged : { ...merged, requiresKey: patch.authStyle !== "none" };
-  return { ...prev, provider };
+  // Actively configuring the custom provider re-enables it if toggled off.
+  const disabledProviderIds = disabledChatIds(prev).filter((id) => id !== CUSTOM_PROVIDER_ID);
+  return { ...prev, provider, disabledProviderIds };
 }
 
 export function withModel(prev: SettingsView, model: string): SettingsView {
@@ -45,6 +49,7 @@ export function withModel(prev: SettingsView, model: string): SettingsView {
 }
 
 export function withSelectedDecisionPreset(prev: SettingsView, id: string): SettingsView {
+  if (disabledDecisionIds(prev).includes(id)) return prev;
   if (id === CUSTOM_PROVIDER_ID) {
     return { ...prev, decisionProvider: { ...prev.decisionProvider, id: CUSTOM_PROVIDER_ID } };
   }
@@ -56,39 +61,41 @@ export function withEditedDecisionProvider(
   prev: SettingsView,
   patch: Partial<DecisionProviderConfig>,
 ): SettingsView {
+  const disabledDecisionProviderIds = disabledDecisionIds(prev).filter(
+    (id) => id !== CUSTOM_PROVIDER_ID,
+  );
   return {
     ...prev,
     decisionProvider: { ...prev.decisionProvider, ...patch, id: CUSTOM_PROVIDER_ID },
+    disabledDecisionProviderIds,
   };
 }
 
 export function initialSettings(mock: MockMode | null): SettingsView {
-  if (mock !== null) {
-    return {
-      provider: mock.provider,
-      decisionEnabled: true,
-      decisionProvider: mock.decisionProvider,
-      rememberKey: false,
-    };
-  }
   return {
-    provider: PROVIDER_PRESETS[0] ?? defaultCustomProvider(),
-    decisionEnabled: false,
-    decisionProvider: DECISION_PRESETS[0] ?? defaultDecisionProvider(),
+    provider: mock?.provider ?? PROVIDER_PRESETS[0] ?? defaultCustomProvider(),
+    decisionEnabled: mock !== null,
+    decisionProvider: mock?.decisionProvider ?? DECISION_PRESETS[0] ?? defaultDecisionProvider(),
     rememberKey: false,
+    disabledProviderIds: [],
+    disabledDecisionProviderIds: [],
   };
 }
 
 /**
- * One-tap OpenRouter decision setup: enable the decision model and select
- * the OpenRouter System One (Jev) preset. Key copying is the key-draft
- * hook's job (vault handling); this transition is settings-shape only, so
- * previously saved settings keep loading unchanged.
+ * One-tap OpenRouter decision setup: select the System One (Jev) preset,
+ * re-enabling it if toggled off. Key copying is the key-draft hook's job.
  */
 export function withOpenRouterDecision(prev: SettingsView): SettingsView {
   const preset = DECISION_PRESETS.find(
     (candidate: DecisionProviderConfig) => candidate.id === OPENROUTER_DECISION_PRESET_ID,
   );
   if (preset === undefined) return prev;
-  return { ...prev, decisionEnabled: true, decisionProvider: preset };
+  const next = { ...prev, decisionEnabled: true, decisionProvider: preset };
+  // Only touch the toggle list when it exists (old saves keep their shape).
+  if (prev.disabledDecisionProviderIds === undefined) return next;
+  return {
+    ...next,
+    disabledDecisionProviderIds: prev.disabledDecisionProviderIds.filter((id) => id !== preset.id),
+  };
 }

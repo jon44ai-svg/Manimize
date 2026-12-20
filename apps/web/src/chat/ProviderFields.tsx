@@ -1,48 +1,60 @@
-import { PROVIDER_PRESETS, type ProviderConfig } from "@manimize/llm";
 import { platformFetch } from "../platform/index";
-import { CUSTOM_PROVIDER_ID } from "./config";
 import { ModelFields } from "./ModelFields";
+import {
+  chatProviderRows,
+  keyStateLabel,
+  type ProviderToggleController,
+} from "./providerVisibility";
+import { ProviderToggleList } from "./ProviderToggleList";
 import { ProviderAdvancedFields } from "./settings-ui/ProviderAdvancedFields";
 import { connectionTestSignal, testChatConnection } from "./settings-ui/connectionTests";
 import type { SettingsPanelControllerInput } from "./settings-ui/controllerExtension";
 import { KeyField } from "./settings-ui/KeyField";
 import { TestAction } from "./settings-ui/TestAction";
 
+export interface ProviderFieldsProps {
+  readonly controller: SettingsPanelControllerInput & Partial<ProviderToggleController>;
+  /**
+   * Reliability warning seam (stream A): when @manimize/llm exports a
+   * reliabilityWarning for the selected provider/model, the parent passes
+   * it here; undefined/null renders nothing. No import dependency.
+   */
+  readonly reliabilityWarning?: string | null | undefined;
+}
+
 /**
- * Chat provider card: preset (incl. OpenRouter), base URL, auth, model,
- * BYOK key, and a test-connection action. Grouped-card pattern after
- * Open WebUI's connection settings (patterns only).
+ * Chat provider card: searchable compact provider rows with enable/disable
+ * toggles (Open WebUI connections pattern), base URL, model, BYOK key with
+ * unambiguous key state, and a test-connection action.
  */
-export function ProviderFields({
-  controller,
-}: {
-  readonly controller: SettingsPanelControllerInput;
-}) {
+export function ProviderFields({ controller, reliabilityWarning }: ProviderFieldsProps) {
   const { settings } = controller;
   const provider = settings.provider;
   const modelLabel = provider.model.trim().length > 0 ? provider.model : "no model chosen yet";
+  const hasKey = controller.hasSavedKey || controller.keyDraft.length > 0;
+  const keyState = keyStateLabel(provider.requiresKey, hasKey);
   return (
     <fieldset className="settings-group settings-card" data-testid="provider-settings">
       <legend>Chat provider</legend>
       <p className="settings-card-summary">
-        {provider.name} · {modelLabel}
-        {controller.hasSavedKey ? " · key saved on this device" : ""}
+        {provider.name} · <span className="settings-model-id">{modelLabel}</span> · {keyState}
       </p>
-      <label className="settings-field">
-        <span>Provider</span>
-        <select
-          data-testid="provider-select"
-          value={provider.id}
-          onChange={(event) => controller.selectProvider(event.target.value)}
-        >
-          {PROVIDER_PRESETS.map((preset: ProviderConfig) => (
-            <option key={preset.id} value={preset.id}>
-              {preset.name}
-            </option>
-          ))}
-          <option value={CUSTOM_PROVIDER_ID}>Custom provider…</option>
-        </select>
-      </label>
+      {reliabilityWarning !== undefined && reliabilityWarning !== null && (
+        <p className="settings-reliability-warning" role="alert">
+          {reliabilityWarning}
+        </p>
+      )}
+      <ProviderToggleList
+        rows={chatProviderRows(settings)}
+        testId="provider-select"
+        searchLabel="Search providers"
+        selectedKeyState={keyState}
+        selectionDisabled={false}
+        onSelect={controller.selectProvider}
+        onToggle={(id, enabled) =>
+          controller.setProviderEnabled?.(id, enabled) ?? "Provider toggles are unavailable."
+        }
+      />
       <label className="settings-field">
         <span>Base URL</span>
         <input
@@ -56,7 +68,7 @@ export function ProviderFields({
       </label>
       <ModelFields controller={controller} />
       <KeyField
-        label={`API key (bring your own)${provider.requiresKey ? "" : " — not required for this provider"}`}
+        label={`API key (bring your own) · ${keyState}`}
         testId="api-key-input"
         value={controller.keyDraft}
         hasSavedKey={controller.hasSavedKey}

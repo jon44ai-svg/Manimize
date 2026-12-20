@@ -1,0 +1,60 @@
+/* Header model selector overrides (wave2 stream B): model id wraps at a
+   smaller size instead of truncating; menu rows stay compact. Selectors
+   carry .chat-page specificity; chat-ui.css is coordinator-owned. */
+
+.chat-page .model-selector-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+  overflow: visible;
+  white-space: normal;
+  text-align: right;
+  line-height: 1.25;
+}
+
+.chat-page .model-selector-model {
+  font-size: 0.78em;
+  color: var(--chat-muted);
+  overflow-wrap: anywhere;
+}
+
+.chat-page .model-menu-search {
+  min-height: 40px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--chat-border);
+  border-radius: 8px;
+  background: #0b0e14;
+  color: inherit;
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.chat-page .model-menu-warning {
+  margin: 0;
+  color: #ffb35c;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.chat-page .model-menu-list button {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+
+.chat-page .model-menu-provider-key {
+  flex: none;
+  color: var(--chat-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.chat-page .model-menu-model-id {
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+  text-align: left;
+}

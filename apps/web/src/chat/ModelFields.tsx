@@ -1,8 +1,15 @@
+import { useState } from "react";
+import { filterModelNames } from "./providerVisibility";
 import type { SettingsPanelControllerInput } from "./settings-ui/controllerExtension";
 
-/** Model name input (manual always works) + fetched model list chips. */
+/** Above this many fetched models, chips get a search filter. */
+const MODEL_FILTER_THRESHOLD = 8;
+
+/** Model name input (manual always works) + searchable fetched-model chips. */
 export function ModelFields({ controller }: { readonly controller: SettingsPanelControllerInput }) {
   const provider = controller.settings.provider;
+  const [query, setQuery] = useState("");
+  const visibleModels = filterModelNames(controller.models, query);
   return (
     <>
       <label className="settings-field">
@@ -42,21 +49,59 @@ export function ModelFields({ controller }: { readonly controller: SettingsPanel
           {controller.models.length} models fetched — tap one or keep typing.
         </p>
       )}
+      {controller.models.length > MODEL_FILTER_THRESHOLD && (
+        <ModelSearchInput query={query} onQuery={setQuery} />
+      )}
       {controller.models.length > 0 && (
-        <div className="model-chips" data-testid="model-list">
-          {controller.models.map((model) => (
-            <button
-              key={model}
-              type="button"
-              className="model-chip"
-              aria-pressed={model === provider.model}
-              onClick={() => controller.setModel(model)}
-            >
-              {model}
-            </button>
-          ))}
-        </div>
+        <ModelChips
+          models={visibleModels}
+          selectedModel={provider.model}
+          onPick={controller.setModel}
+        />
       )}
     </>
+  );
+}
+
+interface ModelChipsProps {
+  readonly models: readonly string[];
+  readonly selectedModel: string;
+  onPick(model: string): void;
+}
+
+function ModelChips(props: ModelChipsProps) {
+  if (props.models.length === 0) {
+    return <p className="settings-models-count">No models match.</p>;
+  }
+  return (
+    <div className="model-chips" data-testid="model-list">
+      {props.models.map((model) => (
+        <button
+          key={model}
+          type="button"
+          className="model-chip"
+          aria-pressed={model === props.selectedModel}
+          onClick={() => props.onPick(model)}
+        >
+          {model}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ModelSearchInput(props: { readonly query: string; onQuery(query: string): void }) {
+  return (
+    <input
+      type="search"
+      className="provider-search"
+      data-testid="model-list-search"
+      aria-label="Search fetched models"
+      placeholder="Search fetched models"
+      value={props.query}
+      autoComplete="off"
+      spellCheck={false}
+      onChange={(event) => props.onQuery(event.target.value)}
+    />
   );
 }
