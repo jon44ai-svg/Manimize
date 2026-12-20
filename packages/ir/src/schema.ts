@@ -64,9 +64,21 @@ export const trackSchema = z.strictObject({
 });
 export type Track = z.infer<typeof trackSchema>;
 
+/** Playback speed multiplier bounds (0.25x slow motion .. 2x fast). */
+export const TEMPO_MIN = 0.25;
+export const TEMPO_MAX = 2;
+export const TEMPO_DEFAULT = 1;
+
 export const timelineSchema = z.strictObject({
-  /** Total duration in seconds. */
+  /** Total duration in scene-time seconds (before tempo is applied). */
   duration: z.number().positive().finite(),
+  /**
+   * Playback speed multiplier: playback seconds = duration / tempo.
+   * Optional with NO zod default on purpose: an absent tempo means 1 and
+   * stays absent after parsing, so pre-tempo scenes, share links and
+   * their hashes are byte-identical. Read it via timelineTempo().
+   */
+  tempo: z.number().min(TEMPO_MIN).max(TEMPO_MAX).finite().optional(),
   tracks: z.array(trackSchema).default([]),
 });
 export type Timeline = z.infer<typeof timelineSchema>;

@@ -1,5 +1,8 @@
 export {
   SCENE_IR_VERSION,
+  TEMPO_DEFAULT,
+  TEMPO_MAX,
+  TEMPO_MIN,
   easingSchema,
   keyframeSchema,
   nodeSchema,
@@ -36,3 +39,18 @@ export {
 export { parseExpression, type ExpressionParseResult } from "./expression.js";
 export { hashScene, stableStringify } from "./hash.js";
 export { sceneToFrame } from "./adapter.js";
+export {
+  MOVEMENT_TIME_GUIDANCE,
+  SCENE_MAX_DURATION_SECONDS,
+  SCENE_MIN_DURATION_SECONDS,
+  TRACK_MIN_DURATION_SECONDS,
+  effectiveDurationSeconds,
+  playbackToSceneSeconds,
+  timelineTempo,
+  trackTiming,
+  withSceneDuration,
+  withTempo,
+  withTrackTiming,
+  type TrackTiming,
+  type TrackTimingEdit,
+} from "./timeline-edit.js";
