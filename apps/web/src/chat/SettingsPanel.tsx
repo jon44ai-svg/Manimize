@@ -1,4 +1,5 @@
 import { AccountPanel } from "../account/AccountPanel";
+import { CustomPromptSettings } from "../artifact-ui/CustomPromptSettings";
 import { DecisionFields } from "./DecisionFields";
 import { ProviderFields } from "./ProviderFields";
 import { UpdateCheck } from "./UpdateCheck";
@@ -36,6 +37,7 @@ export function SettingsPanel({ controller, platformLabel }: SettingsPanelProps)
       </div>
       <ProviderFields controller={controller} />
       <DecisionFields controller={controller} />
+      <CustomPromptSettings />
       <AccountPanel />
       <UpdateCheck />
     </section>
