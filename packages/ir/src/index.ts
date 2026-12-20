@@ -37,7 +37,7 @@ export {
   type ValidationResult,
 } from "./validate.js";
 export { parseExpression, type ExpressionParseResult } from "./expression.js";
-export { hashScene, stableStringify } from "./hash.js";
+export { hashScene, hashStableValue, stableStringify } from "./hash.js";
 export { sceneToFrame } from "./adapter.js";
 export {
   MOVEMENT_TIME_GUIDANCE,
@@ -54,3 +54,55 @@ export {
   type TrackTiming,
   type TrackTimingEdit,
 } from "./timeline-edit.js";
+export {
+  ARTIFACT_LIMITS,
+  ARTIFACT_SCHEMA_VERSION,
+  artifactBlockSchema,
+  artifactSchema,
+  diagramBlockSchema,
+  textBlockSchema,
+  validateArtifact,
+  type Artifact,
+  type ArtifactBlock,
+  type ArtifactIssue,
+  type ArtifactIssueCode,
+  type ArtifactMetadata,
+  type ArtifactValidationResult,
+  type DiagramBlock,
+  type TextBlock,
+} from "./artifact.js";
+export {
+  artifactBlockCounts,
+  artifactFromScene,
+  artifactWithScene,
+  firstDiagramBlock,
+  firstDiagramScene,
+  hashArtifact,
+  withArtifactPrompt,
+  withArtifactTitle,
+  type ArtifactBlockCounts,
+  type ArtifactFromSceneOptions,
+} from "./artifact-helpers.js";
+export {
+  addArtifactBlock,
+  editTextBlock,
+  moveArtifactBlock,
+  removeArtifactBlock,
+  replaceArtifactBlock,
+  type AddBlockOptions,
+  type ArtifactOpFailure,
+  type ArtifactOpResult,
+} from "./artifact-ops.js";
+export {
+  ARTIFACT_FILE_EXTENSION,
+  ARTIFACT_FILE_FORMAT,
+  ARTIFACT_FILE_LIMITS,
+  ARTIFACT_FORBIDDEN_KEYS,
+  artifactFileName,
+  artifactPreview,
+  serializeArtifactFile,
+  type ArtifactFileFailure,
+  type ArtifactFileParseResult,
+  type ArtifactPreview,
+} from "./artifact-file.js";
+export { parseArtifactFile } from "./artifact-import.js";

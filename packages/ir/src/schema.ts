@@ -8,7 +8,7 @@ import { z } from "zod";
 
 export const SCENE_IR_VERSION = 1 as const;
 
-const idSchema = z
+export const idSchema = z
   .string()
   .min(1)
   .max(128)
