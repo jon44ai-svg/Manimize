@@ -59,6 +59,7 @@ export function requestWith(
       { role: "user", content: "Draw a circle." },
     ],
     maxOutputTokens: 512,
+    reasoning: { effort: "low", exclude: true },
     jsonSchema: { type: "object", properties: { kind: { type: "string" } } },
     schemaName: "scene_envelope",
     signal: new AbortController().signal,

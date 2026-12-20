@@ -1,5 +1,6 @@
 import type { ProviderConfig, TokenUsage } from "../types.js";
 import { numberField, recordField, type JsonRecord } from "./json.js";
+import { isOpenRouterProvider } from "./reasoning.js";
 
 /** Usage request/parse policy shared by the dialects (docs/PROVIDERS.md). */
 
@@ -79,23 +80,6 @@ export function sumUsage(total: TokenUsage, next: TokenUsage): TokenUsage {
     addNullable(total.costUsd, next.costUsd),
     addNullable(total.reasoningTokens, next.reasoningTokens),
   );
-}
-
-const OPENROUTER_PRESET_ID = "openrouter";
-const OPENROUTER_HOST = "openrouter.ai";
-
-/** OpenRouter usage accounting (incl. cost) is opt-in per request via
- * `"usage": {"include": true}`; stream_options.include_usage alone does
- * not turn it on (Jo's "Tokens: ? in · ? out", 2026-12-19). Detected by
- * preset id or host so custom configs pointing at OpenRouter count too. */
-function isOpenRouterProvider(provider: ProviderConfig): boolean {
-  if (provider.id === OPENROUTER_PRESET_ID) return true;
-  try {
-    const host = new URL(provider.baseUrl).hostname;
-    return host === OPENROUTER_HOST || host.endsWith(`.${OPENROUTER_HOST}`);
-  } catch {
-    return false;
-  }
 }
 
 export function openRouterUsageFields(provider: ProviderConfig): JsonRecord {

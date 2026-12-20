@@ -68,7 +68,9 @@ describe("empty-stream retry", () => {
     await expect(attempt).rejects.toMatchObject({ code: "bad_response" });
     await expect(attempt).rejects.toThrow(/finish reason: length/);
     await expect(attempt).rejects.toThrow(/reasoning-only output \(11 chars/);
-    await expect(attempt).rejects.toThrow(/non-streaming retry also returned no completion/);
+    await expect(attempt).rejects.toThrow(
+      /automatic retry \(reasoning excluded, larger output budget\) also returned no completion/,
+    );
     expect(calls).toHaveLength(2);
   });
 
@@ -80,7 +82,7 @@ describe("empty-stream retry", () => {
     );
     const attempt = createLlmClient().complete(requestWith(providerWith({}), fetchFn, []));
     await expect(attempt).rejects.toMatchObject({ code: "http", status: 500 });
-    await expect(attempt).rejects.toThrow(/non-streaming retry failed: .*HTTP 500/);
+    await expect(attempt).rejects.toThrow(/automatic retry failed: .*HTTP 500/);
     expect(calls).toHaveLength(2);
   });
 
@@ -96,7 +98,7 @@ describe("empty-stream retry", () => {
     expect(calls.map((call) => bodyAt([call], 0)["stream"])).toEqual([true, false, true]);
   });
 
-  it("never retries after abort, nor a non-streaming empty result", async () => {
+  it("never retries after abort; non-streaming finish=length retries bigger", async () => {
     const controller = new AbortController();
     const aborted = mockFetch(() => {
       controller.abort();
@@ -112,11 +114,20 @@ describe("empty-stream retry", () => {
     const plain = mockFetch(() =>
       jsonResponse({
         choices: [{ message: { content: null, reasoning: "hmm" }, finish_reason: "length" }],
+        usage: { prompt_tokens: 10, completion_tokens: 512, cost: 0.004 },
       }),
     );
     const provider = withStreaming(withMode(providerWith({}), STRUCTURED_MODES.promptOnly), false);
     const attempt = createLlmClient().complete(requestWith(provider, plain.fetchFn, []));
-    await expect(attempt).rejects.toThrow(/returned no completion text \(finish reason: length/);
-    expect(plain.calls).toHaveLength(1);
+    await expect(attempt).rejects.toThrow(/finish reason: length/);
+    // One retry with a larger output budget, never an identical call.
+    expect(plain.calls).toHaveLength(2);
+    expect(bodyAt(plain.calls, 1)["max_tokens"]).toBeGreaterThan(
+      Number(bodyAt(plain.calls, 0)["max_tokens"]),
+    );
+    // Usage from both empty calls is counted on the final error.
+    await expect(attempt).rejects.toMatchObject({
+      usage: { inputTokens: 20, outputTokens: 1024, costUsd: 0.008 },
+    });
   });
 });

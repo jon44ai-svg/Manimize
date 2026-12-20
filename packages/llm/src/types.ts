@@ -70,11 +70,32 @@ export interface TokenUsage {
 
 export type FetchFn = (input: string, init: RequestInit) => Promise<Response>;
 
+/**
+ * Reasoning effort for one call. Scene generation defaults to low with
+ * reasoning text excluded from the response (REASONING_DEFAULTS);
+ * providers/reasoning.ts maps this to each protocol's wire fields and
+ * only sends them where the provider/model is known to accept them.
+ */
+export const REASONING_EFFORTS = {
+  none: "none",
+  low: "low",
+  medium: "medium",
+  high: "high",
+} as const;
+export type ReasoningEffort = (typeof REASONING_EFFORTS)[keyof typeof REASONING_EFFORTS];
+
+export interface ReasoningSetting {
+  readonly effort: ReasoningEffort;
+  /** Ask the provider not to return reasoning text (OpenRouter exclude). */
+  readonly exclude: boolean;
+}
+
 export interface ChatRequest {
   readonly provider: ProviderConfig;
   readonly apiKey: string | null;
   readonly messages: readonly ChatMessage[];
   readonly maxOutputTokens: number;
+  readonly reasoning: ReasoningSetting;
   /** JSON Schema for structured output; null = plain text turn. */
   readonly jsonSchema: Readonly<Record<string, unknown>> | null;
   readonly schemaName: string;
@@ -105,11 +126,23 @@ export type LlmErrorCode =
 export class LlmError extends Error {
   readonly code: LlmErrorCode;
   readonly status: number | null;
-  constructor(code: LlmErrorCode, message: string, status: number | null = null) {
+  /**
+   * Usage billed by the failed call(s) when the provider reported it
+   * (empty/length completions especially); null when unreported. The
+   * pipeline adds it to the turn total so failed turns still count.
+   */
+  readonly usage: TokenUsage | null;
+  constructor(
+    code: LlmErrorCode,
+    message: string,
+    status: number | null = null,
+    usage: TokenUsage | null = null,
+  ) {
     super(message);
     this.name = "LlmError";
     this.code = code;
     this.status = status;
+    this.usage = usage;
   }
 }
 

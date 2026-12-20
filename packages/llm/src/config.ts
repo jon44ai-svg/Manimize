@@ -17,6 +17,8 @@ export const GENERATION_LIMITS = {
   maxSceneJsonBytes: 512_000,
   maxPromptChars: 20_000,
   maxHistoryMessages: 24,
+  /** History chars resent per turn, newest kept (token budget guard). */
+  maxHistoryChars: 12_000,
 } as const;
 
 /**

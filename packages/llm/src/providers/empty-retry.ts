@@ -5,28 +5,22 @@ import {
   emptyAfterRetryError,
   emptyRetryFailedError,
 } from "./empty-completion.js";
+import { isLengthFinish, lengthRetryRequest } from "./reasoning.js";
 import { sumUsage } from "./usage.js";
 
 /**
- * Empty-stream resilience (docs/PROVIDERS.md). Reasoning models sometimes
- * stream only thinking deltas and finish with no answer text (Jo,
- * 2026-12-19); the same request non-streaming usually returns the answer
- * whole. Policy: exactly one non-streaming retry, same structured mode,
- * only when the empty result arrived over SSE and no answer delta was
- * emitted (reasoning never emits, so nothing can duplicate). Never after
- * an abort — a cancelled turn stays cancelled. Usage and reasoning from
- * both calls are accumulated, since both were billed.
+ * Empty-completion resilience. Reasoning models sometimes stream only
+ * thinking deltas and finish with no answer text (Jo, 2026-12-19), or
+ * spend the whole output budget reasoning and finish=length empty
+ * (meta/muse, 2026-12-20). Policy: exactly one retry, same structured
+ * mode, when the empty result arrived over SSE or ended at the output
+ * cap, and no answer delta was emitted (reasoning never emits, so
+ * nothing can duplicate). The retry is never identical: non-streaming,
+ * reasoning excluded/minimized, larger output budget
+ * (reasoning.lengthRetryRequest). Never after an abort. Usage and
+ * reasoning from both calls accumulate — both were billed — including
+ * on the final error, so failed turns still count their tokens/cost.
  */
-
-function nonStreamingCopy(request: ChatRequest): ChatRequest {
-  return {
-    ...request,
-    provider: {
-      ...request.provider,
-      capabilities: { ...request.provider.capabilities, streaming: false },
-    },
-  };
-}
 
 function joinReasoning(first: string, second: string): string {
   if (first === "" || second === "" || first === second) return first || second;
@@ -43,18 +37,29 @@ export async function attemptWithEmptyRetry(
   } catch (error) {
     if (!(error instanceof EmptyCompletionError)) throw error;
     const empty = error.empty;
-    if (!empty.streamed || request.signal.aborted) throw error;
+    const retryable = empty.streamed || isLengthFinish(empty.finishReason);
+    if (!retryable || request.signal.aborted) throw error;
     let retried: ChatResult;
     try {
-      retried = await dialect(nonStreamingCopy(request), mode);
+      retried = await dialect(lengthRetryRequest(request), mode);
     } catch (retryError) {
       // An abort during the retry is the user's cancel, not a failure
       // to explain; surface it untouched.
       if (request.signal.aborted) throw retryError;
       if (retryError instanceof EmptyCompletionError) {
-        throw emptyAfterRetryError(empty, retryError.empty);
+        throw emptyAfterRetryError(
+          empty,
+          retryError.empty,
+          sumUsage(empty.usage, retryError.empty.usage),
+        );
       }
-      if (retryError instanceof LlmError) throw emptyRetryFailedError(empty, retryError);
+      if (retryError instanceof LlmError) {
+        throw emptyRetryFailedError(
+          empty,
+          retryError,
+          retryError.usage === null ? empty.usage : sumUsage(empty.usage, retryError.usage),
+        );
+      }
       throw retryError;
     }
     return {

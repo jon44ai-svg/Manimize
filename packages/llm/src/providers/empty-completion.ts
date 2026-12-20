@@ -36,7 +36,7 @@ function describeEmpty(empty: EmptyCompletion): string {
 export class EmptyCompletionError extends LlmError {
   readonly empty: EmptyCompletion;
   constructor(empty: EmptyCompletion) {
-    super("bad_response", `${describeEmpty(empty)}.`);
+    super("bad_response", `${describeEmpty(empty)}.`, null, empty.usage);
     this.name = "EmptyCompletionError";
     this.empty = empty;
   }
@@ -46,14 +46,18 @@ export class EmptyCompletionError extends LlmError {
 export function emptyAfterRetryError(
   streamed: EmptyCompletion,
   retried: EmptyCompletion,
+  combinedUsage: TokenUsage,
 ): LlmError {
   return new LlmError(
     "bad_response",
-    `${describeEmpty(streamed)}; the automatic non-streaming retry also ` +
-      `returned no completion text (finish reason: ${retried.finishReason ?? "not reported"}; ` +
+    `${describeEmpty(streamed)}; the automatic retry (reasoning excluded, ` +
+      `larger output budget) also returned no completion text ` +
+      `(finish reason: ${retried.finishReason ?? "not reported"}; ` +
       `${retried.reasoningText.length} chars of reasoning). ` +
       `The model may be spending its whole output budget on reasoning — ` +
       `try another model or a shorter prompt.`,
+    null,
+    combinedUsage,
   );
 }
 
@@ -61,10 +65,15 @@ export function emptyAfterRetryError(
  * degradation ladder still needs a 400/422 to step down on) and prepend
  * why a retry happened at all. The provider detail inside is already
  * sanitized by the HTTP layer. */
-export function emptyRetryFailedError(streamed: EmptyCompletion, failure: LlmError): LlmError {
+export function emptyRetryFailedError(
+  streamed: EmptyCompletion,
+  failure: LlmError,
+  combinedUsage: TokenUsage,
+): LlmError {
   return new LlmError(
     failure.code,
-    `${describeEmpty(streamed)}; the automatic non-streaming retry failed: ${failure.message}`,
+    `${describeEmpty(streamed)}; the automatic retry failed: ${failure.message}`,
     failure.status,
+    combinedUsage,
   );
 }

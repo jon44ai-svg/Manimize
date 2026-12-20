@@ -8,6 +8,7 @@ import {
 import { appendReasoning, collectStream, resultOrEmpty, type StreamState } from "./dialect.js";
 import { callProvider, readJsonBody } from "./http.js";
 import { arrayField, isRecord, recordField, stringField, type JsonRecord } from "./json.js";
+import { reasoningFields } from "./reasoning.js";
 import { isEventStream } from "./sse.js";
 import { mergeUsage, usageFrom } from "./usage.js";
 
@@ -45,6 +46,7 @@ function buildBody(request: ChatRequest, mode: StructuredMode, stream: boolean):
     input: request.messages.map((message) => ({ role: message.role, content: message.content })),
     max_output_tokens: request.maxOutputTokens,
     stream,
+    ...reasoningFields(request),
     ...structuredFields(request, mode),
   };
 }
