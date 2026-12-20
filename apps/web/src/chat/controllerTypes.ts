@@ -1,4 +1,4 @@
-import type { Scene } from "@manimize/ir";
+import type { Artifact, Scene } from "@manimize/ir";
 import type { DecisionLogEntry, DecisionProviderConfig, ProviderConfig } from "@manimize/llm";
 import type {
   ChatMessageView,
@@ -55,6 +55,8 @@ export interface ChatSession {
   /** Epoch ms the live turn started; null when not generating. */
   readonly startedAt: number | null;
   readonly scene: Scene;
+  /** The conversation's artifact; scene is its first diagram. */
+  readonly artifact: Artifact;
   readonly previewScene: Scene | null;
   readonly decisionLog: readonly DecisionLogEntry[];
   readonly templateHint: string | null;
@@ -69,6 +71,8 @@ export interface ChatSession {
   cancel(): void;
   undo(): void;
   replaceScene(scene: Scene): void;
+  /** Replace the whole artifact (import/edit); stage follows first diagram. */
+  replaceArtifact(artifact: Artifact): void;
   redo(): void;
   exportFile(): Promise<void>;
   importFile(file: File): Promise<void>;
@@ -79,8 +83,10 @@ export interface TurnContext {
   readonly settings: SettingsController;
   readonly messages: readonly ChatMessageView[];
   readonly scene: Scene;
+  readonly artifact: Artifact;
   appendMessages(messages: readonly ChatMessageView[]): void;
   onScene(scene: Scene): void;
+  onArtifact(artifact: Artifact): void;
   onDecisionEntries(entries: readonly DecisionLogEntry[]): void;
   onTemplateHint(hint: string): void;
 }

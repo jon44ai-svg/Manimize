@@ -1,4 +1,4 @@
-import { parseExpression, type Scene } from "@manimize/ir";
+import { parseExpression, type Artifact, type Scene } from "@manimize/ir";
 import {
   GENERATION_LIMITS,
   createDecisionClient,
@@ -37,6 +37,10 @@ export interface GenerationRequest {
   readonly prompt: string;
   readonly messages: readonly ChatMessageView[];
   readonly currentScene: Scene;
+  /** Current artifact (prompt layer 3 + artifact-patch target). */
+  readonly currentArtifact?: Artifact | null;
+  /** Global custom user prompt (prompt layer 2). */
+  readonly customUserPrompt?: string | null;
   readonly signal: AbortSignal;
   readonly onEvent: (event: GenerationEventView) => void;
 }
@@ -71,6 +75,8 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
     fetchFn: platformFetch,
     prompt: request.prompt.slice(0, GENERATION_LIMITS.maxPromptChars),
     currentScene: request.currentScene,
+    currentArtifact: request.currentArtifact ?? null,
+    customUserPrompt: request.customUserPrompt ?? null,
     sliderValues: null,
     templateHint: null,
     templateCatalog: catalog,
@@ -127,9 +133,13 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
   return {
     kind: result.kind,
     scene: result.scene,
+    artifact: result.artifact,
     python: result.python,
     text: result.text,
-    note: result.kind === "patch" ? result.text : null,
+    note:
+      result.kind === "patch" || result.kind === "artifact" || result.kind === "artifact-patch"
+        ? result.text
+        : null,
     rawText: result.rawLastOutput,
     // Boundary adaptation: local llm TokenUsage may lack cost/reasoning
     // until Stream H lands; asUsage fills them with explicit nulls.

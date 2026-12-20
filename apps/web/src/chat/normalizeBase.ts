@@ -1,4 +1,4 @@
-import { validateScene, type Scene } from "@manimize/ir";
+import { validateArtifact, validateScene, type Artifact, type Scene } from "@manimize/ir";
 import type { PythonRunView } from "./types";
 
 /** Primitive readers shared by the normalize* boundary modules. */
@@ -19,6 +19,12 @@ export function asScene(value: unknown): Scene | null {
   if (!isRecord(value)) return null;
   const result = validateScene(value);
   return result.ok ? result.scene : null;
+}
+
+export function asArtifact(value: unknown): Artifact | null {
+  if (!isRecord(value)) return null;
+  const result = validateArtifact(value);
+  return result.ok ? result.artifact : null;
 }
 
 export function asPythonRun(value: unknown): PythonRunView | null {

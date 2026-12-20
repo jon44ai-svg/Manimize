@@ -1,4 +1,4 @@
-import { parseScene, type Scene } from "@manimize/ir";
+import { artifactFromScene, parseScene, type Scene } from "@manimize/ir";
 import type { DecisionProviderConfig, ProviderConfig } from "@manimize/llm";
 import type { AppSettings, ChatProject, StorageLike } from "./types.js";
 
@@ -48,6 +48,7 @@ export const decisionFixture: DecisionProviderConfig = {
 };
 
 export const settingsFixture: AppSettings = {
+  customUserPrompt: "Prefer dark scenes.",
   providers: [providerFixture],
   selectedProviderId: "openai",
   decisionProvider: decisionFixture,
@@ -80,6 +81,7 @@ export function projectFixture(): ChatProject {
         at: "2026-12-19T00:00:00.000Z",
         usage: null,
         scene: null,
+        artifact: null,
         python: null,
         turn: null,
       },
@@ -90,6 +92,7 @@ export function projectFixture(): ChatProject {
         at: "2026-12-19T00:01:00.000Z",
         usage: { inputTokens: 10, outputTokens: 5, costUsd: null, reasoningTokens: null },
         scene: null,
+        artifact: null,
         python: null,
         turn: {
           outcome: "scene",
@@ -101,6 +104,7 @@ export function projectFixture(): ChatProject {
       },
     ],
     scene,
+    artifact: artifactFromScene(scene, { at: "2026-12-19T01:00:00.000Z" }),
     snapshots: [{ hash: "abc123", scene, at: "2026-12-19T00:01:00.000Z" }],
     decisionLog: [
       {

@@ -68,6 +68,8 @@ export function outcomeForKind(kind: GenerationKind): TurnOutcome {
 const OUTCOME_LABELS: Readonly<Record<TurnOutcome, string>> = {
   scene: "Built scene",
   patch: "Patched scene",
+  artifact: "Built artifact",
+  "artifact-patch": "Patched artifact",
   explain: "Explained",
   clarify: "Asked a clarifying question",
   python: "Built from Python",

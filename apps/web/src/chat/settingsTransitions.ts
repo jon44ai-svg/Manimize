@@ -73,6 +73,7 @@ export function withEditedDecisionProvider(
 
 export function initialSettings(mock: MockMode | null): SettingsView {
   return {
+    customUserPrompt: "",
     provider: mock?.provider ?? PROVIDER_PRESETS[0] ?? defaultCustomProvider(),
     decisionEnabled: mock !== null,
     decisionProvider: mock?.decisionProvider ?? DECISION_PRESETS[0] ?? defaultDecisionProvider(),
@@ -98,4 +99,9 @@ export function withOpenRouterDecision(prev: SettingsView): SettingsView {
     ...next,
     disabledDecisionProviderIds: prev.disabledDecisionProviderIds.filter((id) => id !== preset.id),
   };
+}
+
+/** Edit the global custom user prompt (prompt layer 2). */
+export function withCustomUserPrompt(prev: SettingsView, customUserPrompt: string): SettingsView {
+  return { ...prev, customUserPrompt };
 }

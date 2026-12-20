@@ -55,6 +55,8 @@ export async function executeTurn(
       prompt,
       messages: nextMessages,
       currentScene: context.scene,
+      currentArtifact: context.artifact,
+      customUserPrompt: view.customUserPrompt,
       signal,
       onEvent: (event) => {
         if (event.type === "status") {
@@ -124,6 +126,7 @@ export async function executeTurn(
       return;
     }
     if (outcome.scene !== null) context.onScene(outcome.scene);
+    if (outcome.artifact !== null) context.onArtifact(outcome.artifact);
     appendTurn(
       reply,
       outcomeForKind(outcome.kind),
@@ -133,6 +136,7 @@ export async function executeTurn(
       outcome.python,
       detailIssues,
       null,
+      outcome.artifact,
     );
     sink.setPhase("idle");
     sink.setStatusText("Ready");

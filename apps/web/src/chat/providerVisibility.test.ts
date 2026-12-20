@@ -120,6 +120,7 @@ describe("persistence round trip", () => {
     const settings = initialSettings(null);
     const view = toSettingsView(
       {
+        customUserPrompt: "",
         providers: [settings.provider],
         selectedProviderId: settings.provider.id,
         decisionProvider: settings.decisionProvider,

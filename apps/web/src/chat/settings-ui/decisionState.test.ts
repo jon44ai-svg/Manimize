@@ -17,6 +17,7 @@ function provider(id: string): ProviderConfig {
 
 function settings(patch: Partial<SettingsView>): SettingsView {
   return {
+    customUserPrompt: "",
     provider: provider("openai"),
     decisionEnabled: false,
     decisionProvider: DECISION_PRESETS[0] ?? {

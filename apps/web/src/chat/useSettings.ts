@@ -8,6 +8,7 @@ import {
 import type { ProviderToggleController } from "./providerVisibility";
 import {
   initialSettings,
+  withCustomUserPrompt,
   withEditedDecisionProvider,
   withEditedProvider,
   withModel,
@@ -127,6 +128,7 @@ export function useSettings(): SettingsPanelController & ProviderToggleControlle
     setKeyDraft: keys.setKeyDraft,
     clearKey: keys.clearKey,
     setRememberKey,
+    setCustomUserPrompt: (prompt) => setSettings((prev) => withCustomUserPrompt(prev, prompt)),
     setDecisionEnabled: (enabled) => setSettings((prev) => ({ ...prev, decisionEnabled: enabled })),
     selectDecisionPreset,
     editDecisionProvider: (patch) => setSettings((prev) => withEditedDecisionProvider(prev, patch)),

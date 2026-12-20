@@ -15,7 +15,9 @@ export interface SettingsPanelController extends SettingsController {
    * never rendered or logged. Returns false when no chat key is available.
    */
   useOpenRouterKey(): boolean;
+  /** Edit the global custom user prompt/customization (prompt layer 2). */
+  setCustomUserPrompt(prompt: string): void;
 }
 
 export type SettingsPanelControllerInput = SettingsController &
-  Partial<Pick<SettingsPanelController, "useOpenRouterKey">>;
+  Partial<Pick<SettingsPanelController, "useOpenRouterKey" | "setCustomUserPrompt">>;

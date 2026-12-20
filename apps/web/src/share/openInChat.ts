@@ -1,4 +1,4 @@
-import type { Scene } from "@manimize/ir";
+import { artifactFromScene, type Scene } from "@manimize/ir";
 import { CURRENT_PROJECT_ID } from "../chat/config";
 import { projectStore } from "../storage/index";
 
@@ -26,6 +26,7 @@ export async function openSharedSceneInChat(scene: Scene): Promise<void> {
       },
     ],
     scene,
+    artifact: artifactFromScene(scene, { at: now }),
     snapshots: [],
     decisionLog: [],
     sliderValues: {},

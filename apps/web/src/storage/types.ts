@@ -1,4 +1,4 @@
-import type { Scene } from "@manimize/ir";
+import type { Artifact, Scene } from "@manimize/ir";
 import type { DecisionLogEntry, DecisionProviderConfig, ProviderConfig } from "@manimize/llm";
 
 /**
@@ -9,6 +9,8 @@ import type { DecisionLogEntry, DecisionProviderConfig, ProviderConfig } from "@
 
 /** Provider/decision configuration. Contains no key material. */
 export interface AppSettings {
+  /** Global custom user prompt/customization (prompt layer 2); "" = none. */
+  readonly customUserPrompt: string;
   readonly providers: readonly ProviderConfig[];
   readonly selectedProviderId: string | null;
   readonly decisionProvider: DecisionProviderConfig | null;
@@ -26,6 +28,8 @@ export interface StoredUsage {
 export type StoredTurnOutcome =
   | "scene"
   | "patch"
+  | "artifact"
+  | "artifact-patch"
   | "explain"
   | "clarify"
   | "python"
@@ -63,6 +67,8 @@ export interface StoredMessage {
    */
   readonly usage?: StoredUsage | null;
   readonly scene?: Scene | null;
+  /** Artifact this reply created/patched; absent on older records. */
+  readonly artifact?: Artifact | null;
   readonly python?: StoredPythonRun | null;
   readonly turn?: StoredTurn | null;
 }
@@ -83,6 +89,12 @@ export interface ChatProject {
   readonly updatedAt: string;
   readonly messages: readonly StoredMessage[];
   readonly scene: Scene | null;
+  /**
+   * The conversation's artifact (multi-diagram document). Null only when
+   * scene is null; older records without it are migrated from scene on
+   * parse, so readers always see the artifact when a scene exists.
+   */
+  readonly artifact: Artifact | null;
   readonly snapshots: readonly SceneSnapshot[];
   readonly decisionLog: readonly DecisionLogEntry[];
   readonly sliderValues: Readonly<Record<string, number>>;

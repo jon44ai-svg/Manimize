@@ -1,4 +1,4 @@
-import type { Scene } from "@manimize/ir";
+import type { Artifact, Scene } from "@manimize/ir";
 import type { DecisionLogEntry } from "@manimize/llm";
 import { CONVERSATION_TITLE_MAX_CHARS, NEW_CONVERSATION_TITLE } from "./config";
 import type {
@@ -15,6 +15,7 @@ let messageCounter = 0;
 export interface MessageExtras {
   readonly usage: UsageView | null;
   readonly scene: Scene | null;
+  readonly artifact?: Artifact | null;
   readonly python: PythonRunView | null;
   readonly turn: TurnStatusView | null;
 }
@@ -34,6 +35,7 @@ export function makeMessage(
     at: new Date().toISOString(),
     usage: extras.usage,
     scene: extras.scene,
+    artifact: extras.artifact ?? null,
     python: extras.python,
     turn: extras.turn,
   };
@@ -54,12 +56,16 @@ export function greetingMessage(isMock: boolean): ChatMessageView {
 export function assistantTextForOutcome(outcome: GenerationOutcomeView): string | null {
   if (outcome.scene !== null) {
     const verb =
-      outcome.kind === "patch"
+      outcome.kind === "patch" || outcome.kind === "artifact-patch"
         ? "Patched"
         : outcome.kind === "python"
           ? "Built from Python"
           : "Built";
-    const base = `${verb} “${outcome.scene.title}”. Drag the sliders, or ask for a change.`;
+    const subject =
+      outcome.artifact !== null
+        ? `“${outcome.artifact.title}” (${outcome.artifact.blocks.length} blocks)`
+        : `“${outcome.scene.title}”`;
+    const base = `${verb} ${subject}. Drag the sliders, or ask for a change.`;
     return outcome.note === null ? base : `${outcome.note}\n${base}`;
   }
   return outcome.text ?? outcome.note;
