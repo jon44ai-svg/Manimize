@@ -12,7 +12,7 @@ const KIND_PREFIXES = ["tex", "text", "label", "node", "id", "group", "plot", "a
 const KIND_SUFFIXES = ["tex", "text", "label", "node"];
 
 /** Lowercase, separators removed: "My_Label" and "my-label" agree. */
-export function normalizeId(id: string): string {
+function normalizeId(id: string): string {
   return id.toLowerCase().replace(/[-_.]/g, "");
 }
 
