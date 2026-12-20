@@ -1,4 +1,5 @@
 /** Keyword -> envelope selection for the mock LLM (deterministic). */
+import { artifactEnvelopeForPrompt, artifactPatchEnvelopeForPrompt } from "./mock-artifact.js";
 import { pendulumSceneEnvelope, sineSceneEnvelope, type Envelope } from "./mock-scenes.js";
 
 const TOPICS: readonly (readonly [string, string])[] = [
@@ -86,6 +87,10 @@ export function envelopeForPrompt(prompt: string, historyHasScene: boolean): Env
   if (hasAny(text, REPAIR_MARKERS)) return topicSceneEnvelope(text);
   // M4 python escape hatch fixtures (e2e/python.spec.ts): a valid shim
   // scene, and an escape attempt the sandbox must deny (then repair).
+  const artifactPatch = artifactPatchEnvelopeForPrompt(text);
+  if (artifactPatch !== null) return artifactPatch;
+  const artifact = artifactEnvelopeForPrompt(text);
+  if (artifact !== null) return artifact;
   if (text.includes("python escape")) {
     return { kind: "python", code: PYTHON_ESCAPE_CODE, note: "Mock python escape attempt." };
   }

@@ -65,10 +65,40 @@ function patchProblems(ops: unknown): string[] {
   if (!Array.isArray(ops) || ops.length === 0) return ["patch ops empty"];
   const problems: string[] = [];
   for (const op of ops) {
-    if (!isRecord(op) || typeof op["op"] !== "string" || typeof op["path"] !== "string") {
+    const addressed =
+      isRecord(op) &&
+      (typeof op["path"] === "string" ||
+        typeof op["blockId"] === "string" ||
+        typeof op["title"] === "string" ||
+        typeof op["artifactPrompt"] === "string");
+    if (!isRecord(op) || typeof op["op"] !== "string" || !addressed) {
       problems.push("patch op missing op/path");
     }
   }
+  return problems;
+}
+
+function artifactProblems(artifact: unknown): string[] {
+  if (!isRecord(artifact)) return ["artifact is not an object"];
+  const blocks = artifact["blocks"];
+  if (!Array.isArray(blocks) || blocks.length === 0) return ["artifact.blocks is empty"];
+  const problems: string[] = [];
+  let diagrams = 0;
+  for (const block of blocks) {
+    if (!isRecord(block) || typeof block["id"] !== "string") {
+      problems.push("artifact block missing id");
+      continue;
+    }
+    if (block["kind"] === "diagram") {
+      diagrams += 1;
+      problems.push(...sceneProblems(block["scene"]));
+    } else if (block["kind"] === "text") {
+      if (typeof block["markdown"] !== "string") problems.push("text block missing markdown");
+    } else {
+      problems.push(`unknown artifact block kind ${String(block["kind"])}`);
+    }
+  }
+  if (diagrams === 0) problems.push("artifact has no diagram block");
   return problems;
 }
 
@@ -82,6 +112,8 @@ export function checkEnvelope(testCase: GenerationCase, envelope: Json | null): 
   }
   if (kind === "scene") problems.push(...sceneProblems(envelope["scene"]));
   if (kind === "patch") problems.push(...patchProblems(envelope["ops"]));
+  if (kind === "artifact") problems.push(...artifactProblems(envelope["artifact"]));
+  if (kind === "artifact-patch") problems.push(...patchProblems(envelope["ops"]));
   if ((kind === "explain" || kind === "clarify") && typeof envelope["text"] !== "string") {
     problems.push(`${kind} envelope missing text`);
   }

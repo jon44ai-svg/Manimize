@@ -1,11 +1,17 @@
 /**
- * Eval case catalog: 20 generation prompts + labeled decision cases.
+ * Eval case catalog: 22 generation prompts + labeled decision cases.
  * Expectations are deliberately loose for real models (kind + any-of
  * keywords in the envelope text) and exact enough for the mock, so
  * `eval --mock` is a deterministic regression gate for the harness itself.
  */
 
-export type EnvelopeKind = "scene" | "patch" | "explain" | "clarify";
+export type EnvelopeKind =
+  | "scene"
+  | "patch"
+  | "explain"
+  | "clarify"
+  | "artifact"
+  | "artifact-patch";
 
 export interface GenerationCase {
   readonly id: string;
@@ -62,6 +68,18 @@ const GENERATION_ROWS: readonly GenerationRow[] = [
   ["attention", "Visualize attention in a transformer", ["scene"], ["attention"]],
   ["fourier", "Fourier series approximating square wave", ["scene"], ["fourier", "sine"]],
   ["probability", "Plot a probability distribution", ["scene"], ["probability", "distribution"]],
+  [
+    "artifact-compare",
+    "Create an artifact comparing sine and pendulum diagrams with explanation text between them",
+    ["artifact"],
+    ["artifact", "diagram", "markdown"],
+  ],
+  [
+    "artifact-add-text",
+    "The current artifact has blocks intro (text) and diagram-1 (diagram). Add a text block after the diagram",
+    ["artifact-patch"],
+    ["add-text"],
+  ],
 ];
 
 export const GENERATION_CASES: readonly GenerationCase[] = GENERATION_ROWS.map(

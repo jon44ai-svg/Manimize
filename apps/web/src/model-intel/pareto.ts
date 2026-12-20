@@ -94,7 +94,7 @@ const SEED_GUIDANCE: readonly SeedGuidance[] = [
       "UNVERIFIED seed: prefer a model whose catalog entry lists structured-output support " +
       "(response_format) and mid-tier pricing; a cheap model that needs 3 repairs costs more " +
       "than a pricier first-try model because every repair re-sends ~8k input tokens. " +
-      "Run the 100-task eval (scripts/eval100.ts) with your key to replace this with data.",
+      "Run the eval suite (scripts/eval100.ts) with your key to replace this with data.",
     avoidPatterns: ["deepseek-v4.1-flash", "meta/muse"],
     preferPatterns: [],
   },

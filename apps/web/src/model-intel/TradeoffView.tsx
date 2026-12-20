@@ -63,7 +63,7 @@ export function TradeoffView(props: TradeoffViewProps) {
             setCategory(EVAL_CATEGORIES.find((c) => c === event.target.value) ?? "all")
           }
         >
-          <option value="all">All 100 tasks</option>
+          <option value="all">All 110 tasks</option>
           {EVAL_CATEGORIES.map((option) => (
             <option key={option} value={option}>
               {option}

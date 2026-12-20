@@ -1,8 +1,9 @@
 import { EVAL_TASKS_A } from "./evalTasksA";
 import { EVAL_TASKS_B } from "./evalTasksB";
+import { EVAL_TASKS_C } from "./evalTasksC";
 import type { EvalCategory, EvalResultRecord, EvalTask, SemanticCheck } from "./evalTypes";
 
-export const EVAL_TASKS: readonly EvalTask[] = [...EVAL_TASKS_A, ...EVAL_TASKS_B];
+export const EVAL_TASKS: readonly EvalTask[] = [...EVAL_TASKS_A, ...EVAL_TASKS_B, ...EVAL_TASKS_C];
 
 /** Deterministic check of one semantic descriptor against envelope text. */
 function checkSemantic(check: SemanticCheck, envelopeText: string): boolean {
@@ -18,7 +19,33 @@ function checkSemantic(check: SemanticCheck, envelopeText: string): boolean {
       return text.includes('"tracks"');
     case "python-code":
       return text.includes("python") || text.includes("def ") || text.includes("import ");
+    case "multi-diagram":
+      return isMultiDiagramArtifact(envelopeText);
   }
+}
+
+/** Parse the envelope and count artifact block kinds. */
+function isMultiDiagramArtifact(envelopeText: string): boolean {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(envelopeText);
+  } catch {
+    return false;
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return false;
+  const artifact: unknown = Reflect.get(parsed, "artifact");
+  if (typeof artifact !== "object" || artifact === null || Array.isArray(artifact)) return false;
+  const blocks: unknown = Reflect.get(artifact, "blocks");
+  if (!Array.isArray(blocks)) return false;
+  let diagrams = 0;
+  let texts = 0;
+  for (const block of blocks) {
+    if (typeof block !== "object" || block === null) continue;
+    const kind: unknown = Reflect.get(block, "kind");
+    if (kind === "diagram") diagrams += 1;
+    if (kind === "text") texts += 1;
+  }
+  return diagrams >= 2 && texts >= 1;
 }
 
 /**
