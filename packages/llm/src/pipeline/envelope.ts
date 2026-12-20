@@ -1,4 +1,7 @@
-import type { Scene } from "@manimize/ir";
+import type { Artifact, Scene } from "@manimize/ir";
+import type { ArtifactBlockOp } from "./artifact-envelope.js";
+
+export type { ArtifactBlockOp } from "./artifact-envelope.js";
 
 /**
  * The generation envelope: the one JSON object the model returns per turn
@@ -14,7 +17,14 @@ export type PatchOp =
   | { readonly op: "move"; readonly path: string; readonly from: string }
   | { readonly op: "copy"; readonly path: string; readonly from: string };
 
-export type EnvelopeKind = "scene" | "patch" | "explain" | "clarify" | "python";
+export type EnvelopeKind =
+  | "scene"
+  | "patch"
+  | "explain"
+  | "clarify"
+  | "python"
+  | "artifact"
+  | "artifact-patch";
 
 export type GenerationEnvelope =
   | { readonly kind: "scene"; readonly scene: Scene }
@@ -26,6 +36,19 @@ export type GenerationEnvelope =
     }
   | { readonly kind: "explain"; readonly text: string }
   | { readonly kind: "clarify"; readonly text: string }
+  | {
+      readonly kind: "artifact";
+      /** Complete new artifact (validated; metadata/id filled when omitted). */
+      readonly artifact: Artifact;
+      readonly note: string | null;
+    }
+  | {
+      readonly kind: "artifact-patch";
+      readonly ops: readonly ArtifactBlockOp[];
+      readonly note: string | null;
+      /** The current artifact with every op applied and validated. */
+      readonly artifact: Artifact;
+    }
   | {
       readonly kind: "python";
       /** Manim-shim Python code; executed via the sandbox port, not here. */
@@ -43,7 +66,9 @@ export type ValidationIssueCode =
   | "patch"
   | "patch_apply"
   | "missing_scene"
-  | "python";
+  | "python"
+  | "artifact"
+  | "missing_artifact";
 
 export interface ValidationIssue {
   readonly code: ValidationIssueCode;
@@ -107,6 +132,12 @@ export interface ValidateOptions {
    * takes precedence over currentScene for patch envelopes.
    */
   readonly repairBaseScene: unknown;
+  /**
+   * Artifact an artifact-patch envelope applies to. Optional for backward
+   * compatibility with existing callers; null/absent rejects
+   * artifact-patch envelopes with missing_artifact.
+   */
+  readonly currentArtifact?: Artifact | null;
 }
 
 export function issue(code: ValidationIssueCode, path: string, message: string): ValidationIssue {

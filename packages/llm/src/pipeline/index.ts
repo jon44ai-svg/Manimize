@@ -5,6 +5,7 @@
 export { PIPELINE_CONFIG } from "./config.js";
 export { AUTO_FIX_KINDS } from "./envelope.js";
 export type {
+  ArtifactBlockOp,
   AutoFix,
   AutoFixKind,
   EnvelopeKind,
@@ -59,7 +60,16 @@ export {
   type UserTurnInput,
 } from "./prompt.js";
 export {
+  assemblePromptLayers,
+  promptLayersToMessages,
+  PROMPT_LAYER_NAMES,
+  type PromptLayer,
+  type PromptLayerName,
+  type PromptLayersInput,
+} from "./prompt-layers.js";
+export {
   ENVELOPE_SCHEMA_NAME,
+  artifactJsonSchema,
   envelopeJsonSchema,
   envelopeJsonSchemaFor,
   patchOpsJsonSchema,

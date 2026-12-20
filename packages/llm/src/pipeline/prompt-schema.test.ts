@@ -70,7 +70,7 @@ describe("buildUserTurn", () => {
 });
 
 describe("JSON schemas", () => {
-  it("envelope schema covers the four kinds", () => {
+  it("envelope schema covers all envelope kinds", () => {
     const variants = envelopeJsonSchema["oneOf"];
     if (!Array.isArray(variants)) throw new Error("oneOf expected");
     const kinds = variants.map((variant) => {
@@ -79,7 +79,7 @@ describe("JSON schemas", () => {
       if (!isObject(kind)) throw new Error("shape");
       return kind["const"];
     });
-    expect(kinds).toEqual(["scene", "patch", "explain", "clarify"]);
+    expect(kinds).toEqual(["scene", "patch", "artifact", "artifact-patch", "explain", "clarify"]);
   });
 
   it("scene schema mirrors ir fields and generation caps", () => {

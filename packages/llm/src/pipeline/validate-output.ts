@@ -10,6 +10,8 @@ import { extractJson } from "./extract-json.js";
 import { isObject, type JsonObject } from "./json-value.js";
 import { checkedScene, patchEnvelope, rejected, textEnvelope } from "./validate-parts.js";
 import { pythonEnvelope } from "./validate-python.js";
+import { artifactEnvelope } from "./validate-artifact.js";
+import { artifactPatchEnvelope } from "./validate-artifact-patch.js";
 
 /**
  * Envelope validation: untrusted model output in, typed envelope or a full
@@ -24,7 +26,26 @@ import { pythonEnvelope } from "./validate-python.js";
 export { extractJson } from "./extract-json.js";
 export type { ExtractResult } from "./extract-json.js";
 
-const ENVELOPE_KINDS = new Set(["scene", "patch", "explain", "clarify", "python"]);
+const ENVELOPE_KINDS = new Set([
+  "scene",
+  "patch",
+  "explain",
+  "clarify",
+  "python",
+  "artifact",
+  "artifact-patch",
+]);
+
+const ARTIFACT_OPS = new Set([
+  "add-diagram",
+  "add-text",
+  "edit-text",
+  "edit-diagram",
+  "remove-block",
+  "move-block",
+  "set-title",
+  "set-artifact-prompt",
+]);
 
 /** Kind as written, case-insensitively, or inferred from the shape. */
 function envelopeKind(input: JsonObject): { kind: string | null; inferred: boolean } {
@@ -35,7 +56,16 @@ function envelopeKind(input: JsonObject): { kind: string | null; inferred: boole
   if (isObject(input["scene"]) || Array.isArray(input["nodes"])) {
     return { kind: "scene", inferred: true };
   }
-  if (Array.isArray(input["ops"])) return { kind: "patch", inferred: true };
+  if (isObject(input["artifact"]) && Array.isArray(input["artifact"]["blocks"])) {
+    return { kind: "artifact", inferred: true };
+  }
+  if (Array.isArray(input["ops"])) {
+    const first: unknown = input["ops"][0];
+    if (isObject(first) && typeof first["op"] === "string" && ARTIFACT_OPS.has(first["op"])) {
+      return { kind: "artifact-patch", inferred: true };
+    }
+    return { kind: "patch", inferred: true };
+  }
   if (typeof input["code"] === "string") return { kind: "python", inferred: true };
   return { kind: null, inferred: false };
 }
@@ -67,13 +97,17 @@ export function validateEnvelope(input: unknown, options: ValidateOptions): Vali
     );
   }
   if (kind === "patch") return withKindFix(patchEnvelope(input, options), inferred);
+  if (kind === "artifact") return withKindFix(artifactEnvelope(input, options), inferred);
+  if (kind === "artifact-patch") {
+    return withKindFix(artifactPatchEnvelope(input, options), inferred);
+  }
   if (kind === "python") return withKindFix(pythonEnvelope(input), inferred);
   if (kind === "explain" || kind === "clarify") return textEnvelope(kind, input);
   return rejected([
     issue(
       "envelope",
       "kind",
-      `kind must be "scene", "patch", "explain", "clarify" or "python", got ${JSON.stringify(input["kind"])}`,
+      `kind must be "scene", "patch", "explain", "clarify", "python", "artifact" or "artifact-patch", got ${JSON.stringify(input["kind"])}`,
     ),
   ]);
 }

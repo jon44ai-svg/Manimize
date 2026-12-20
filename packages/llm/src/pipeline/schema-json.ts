@@ -1,8 +1,13 @@
 import { PIPELINE_CONFIG } from "./config.js";
 import { schemaObject, type JsonSchema } from "./json-schema-helpers.js";
 import { sceneJsonSchema } from "./scene-schema-json.js";
+import {
+  artifactEnvelopeJsonSchema,
+  artifactPatchEnvelopeJsonSchema,
+} from "./artifact-schema-json.js";
 
 export { sceneJsonSchema } from "./scene-schema-json.js";
+export { artifactJsonSchema } from "./artifact-schema-json.js";
 export type { JsonSchema } from "./json-schema-helpers.js";
 
 /** Patch/text/envelope schemas; scene schema lives in scene-schema-json.ts. */
@@ -60,6 +65,8 @@ export function envelopeJsonSchemaFor(pythonEnabled: boolean): JsonSchema {
         },
         ["kind", "ops"],
       ),
+      artifactEnvelopeJsonSchema,
+      artifactPatchEnvelopeJsonSchema,
       textEnvelope("explain"),
       textEnvelope("clarify"),
       ...(pythonEnabled ? [pythonEnvelope] : []),
