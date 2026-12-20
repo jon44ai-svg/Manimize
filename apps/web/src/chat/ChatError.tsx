@@ -1,3 +1,4 @@
+import { LogExportButton } from "../logs";
 import type { GenerationErrorView } from "./types";
 
 export interface ChatErrorProps {
@@ -8,7 +9,7 @@ export interface ChatErrorProps {
   onRetry(prompt: string): void;
 }
 
-/** Failed-turn error box: full provider detail (wraps) plus Retry. */
+/** Failed-turn error box: provider detail, Retry, one-tap log export. */
 export function ChatError(props: ChatErrorProps) {
   const retryPrompt = props.retryPrompt;
   return (
@@ -20,6 +21,9 @@ export function ChatError(props: ChatErrorProps) {
           <pre>{props.error.rawText}</pre>
         </details>
       )}
+      <LogExportButton
+        pendingEntry={{ kind: "error", outcome: "failed", message: props.error.message }}
+      />
       {retryPrompt !== null && (
         <button
           type="button"
