@@ -1,4 +1,4 @@
-import { hashScene, sceneToFrame, type Scene } from "@manimize/ir";
+import { effectiveDurationSeconds, hashScene, sceneToFrame, type Scene } from "@manimize/ir";
 import { applyViewToFrame, type ViewTransform } from "../chat/viewTransform";
 import { DEFAULT_EXPORT_SEED } from "./config";
 import type { ExportFrameSource } from "./types";
@@ -20,7 +20,10 @@ export async function buildExportFrameSource(
   const capturedView = { ...view };
   return {
     title: scene.title,
-    durationSeconds: scene.timeline.duration,
+    // Playback seconds (scene duration / tempo): the exported video runs
+    // as long as the stage plays. frameAt takes playback time too —
+    // sceneToFrame applies tempo — so trim/frame plan need no tempo math.
+    durationSeconds: effectiveDurationSeconds(scene),
     sceneHash: await hashScene(scene),
     seed: scene.seed ?? DEFAULT_EXPORT_SEED,
     frameAt: (timeSeconds) =>

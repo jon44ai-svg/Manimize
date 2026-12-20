@@ -1,0 +1,50 @@
+/* Movement-times panel (TimelinePanel.tsx). Colors reuse chat.css vars. */
+.timeline-panel {
+  border: 1px solid var(--chat-border, #2a2f3a);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+.timeline-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.25rem 0;
+}
+.timeline-row {
+  display: block;
+  padding: 0.35rem 0;
+}
+.timeline-row span {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-row input[type="range"] {
+  width: 100%;
+  min-width: 0;
+}
+.timeline-empty {
+  color: var(--chat-muted);
+}
+.timeline-track {
+  border: 1px solid var(--chat-border, #2a2f3a);
+  border-radius: 0.5rem;
+  margin: 0.5rem 0;
+  padding: 0.25rem 0.75rem 0.5rem;
+}
+.timeline-track legend {
+  color: var(--chat-muted);
+  font-size: 0.85rem;
+  padding: 0 0.25rem;
+}
+.timeline-easing {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.timeline-easing span {
+  margin-bottom: 0;
+}
+.timeline-easing select {
+  flex: 1;
+  min-height: 2rem;
+}

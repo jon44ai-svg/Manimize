@@ -1,8 +1,9 @@
 import { useCallback, useMemo, useState } from "react";
-import { sceneToFrame, type Scene } from "@manimize/ir";
+import { effectiveDurationSeconds, sceneToFrame, type Scene } from "@manimize/ir";
 import { ExportShareControls } from "../export-ui/ExportShareControls";
 import { useStageRenderer, STAGE_HEIGHT, STAGE_WIDTH } from "./useStageRenderer";
-import { SceneSliders } from "./SceneSliders";
+import { SceneSliders, defaultSceneParams } from "./SceneSliders";
+import { TimelinePanel } from "./TimelinePanel";
 import { useViewGestures } from "./useViewGestures";
 import { IDENTITY_VIEW, VIEW_ZOOM_STEP, zoomView, type ViewTransform } from "./viewTransform";
 
@@ -13,24 +14,33 @@ export interface SceneStageProps {
   readonly canRedo: boolean;
   onUndo(): void;
   onRedo(): void;
-}
-
-function defaultParams(scene: Scene): Record<string, number> {
-  const params: Record<string, number> = {};
-  for (const parameter of scene.parameters) params[parameter.id] = parameter.default;
-  return params;
+  /** Persistence seam for timeline edits; omitted = local state only. */
+  onSceneChange?(scene: Scene): void;
 }
 
 export function SceneStage(props: SceneStageProps) {
-  const displayed = props.previewScene ?? props.scene;
-  const [params, setParams] = useState<Record<string, number>>(() => defaultParams(displayed));
+  const [editedScene, setEditedScene] = useState<Scene | null>(null);
+  const [previousScene, setPreviousScene] = useState(props.scene);
+  if (props.scene !== previousScene) {
+    // Parent scene moved (generation/undo/edit fed back): edits superseded.
+    setPreviousScene(props.scene);
+    setEditedScene(null);
+  }
+  const displayed = props.previewScene ?? editedScene ?? props.scene;
+  const handleSceneChange = (next: Scene) => {
+    setEditedScene(next);
+    props.onSceneChange?.(next);
+  };
+  const [params, setParams] = useState<Record<string, number>>(() => defaultSceneParams(displayed));
   const [view, setView] = useState<ViewTransform>(IDENTITY_VIEW);
 
-  // New scene: reset view, keep slider values for parameters that survive.
-  const [previousDisplayed, setPreviousDisplayed] = useState(displayed);
-  if (displayed !== previousDisplayed) {
-    setPreviousDisplayed(displayed);
-    const next = defaultParams(displayed);
+  // New source scene: reset view, keep surviving slider values. Keyed on
+  // the source, not `displayed`, so timeline edits don't reset the view.
+  const sourceScene = props.previewScene ?? props.scene;
+  const [previousSource, setPreviousSource] = useState(sourceScene);
+  if (sourceScene !== previousSource) {
+    setPreviousSource(sourceScene);
+    const next = defaultSceneParams(displayed);
     for (const parameter of displayed.parameters) {
       const kept = params[parameter.id];
       if (kept !== undefined) {
@@ -41,7 +51,13 @@ export function SceneStage(props: SceneStageProps) {
     setView(IDENTITY_VIEW);
   }
 
-  const renderer = useStageRenderer(displayed, params, view);
+  // Renderer clocks timeline.duration: give playback duration (duration/tempo).
+  const playbackDuration = effectiveDurationSeconds(displayed);
+  const playbackScene = useMemo<Scene>(
+    () => ({ ...displayed, timeline: { ...displayed.timeline, duration: playbackDuration } }),
+    [displayed, playbackDuration],
+  );
+  const renderer = useStageRenderer(playbackScene, params, view);
   const bounds = useMemo(() => sceneToFrame(displayed, params).bounds, [displayed, params]);
   const getBounds = useCallback(() => bounds, [bounds]);
   const gestures = useViewGestures(view, setView, getBounds);
@@ -123,6 +139,11 @@ export function SceneStage(props: SceneStageProps) {
         scene={displayed}
         params={params}
         onParamChange={(id, value) => setParams((prev) => ({ ...prev, [id]: value }))}
+      />
+      <TimelinePanel
+        scene={displayed}
+        disabled={props.previewScene !== null}
+        onSceneChange={handleSceneChange}
       />
     </section>
   );

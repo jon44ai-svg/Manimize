@@ -1,5 +1,11 @@
 import type { Scene } from "@manimize/ir";
 
+export function defaultSceneParams(scene: Scene): Record<string, number> {
+  const params: Record<string, number> = {};
+  for (const parameter of scene.parameters) params[parameter.id] = parameter.default;
+  return params;
+}
+
 /** Parameter sliders for the chat stage; values live in SceneStage. */
 export function SceneSliders(props: {
   readonly scene: Scene;
