@@ -14,17 +14,11 @@ import type {
 
 export type {
   Artifact,
-  ArtifactAdapter,
   ArtifactBlock,
   ArtifactDiagramBlock,
-  ArtifactFileParseResult,
   ArtifactPreview,
   ArtifactTextBlock,
-  PromptLayersInput,
-  PromptLayerView,
-  SaveArtifactFileResult,
 } from "./artifactTypes";
-export { ARTIFACT_FILE_EXTENSION } from "./artifactFileLocal";
 
 /**
  * ADAPTER SEAM (wave3 stream D) — the only module the integrator rewires.
@@ -47,7 +41,7 @@ export { ARTIFACT_FILE_EXTENSION } from "./artifactFileLocal";
  */
 
 /** Query param gating the dev/e2e sample artifact (never production). */
-export const ARTIFACT_SAMPLE_PARAM = "artifactSample";
+const ARTIFACT_SAMPLE_PARAM = "artifactSample";
 const LAYER_PREVIEW_MAX_CHARS = 160;
 const SYSTEM_LAYER_PLACEHOLDER =
   "Built-in system prompt (placeholder in this build; artifact core supplies the real text).";

@@ -1,19 +1,30 @@
+import { useEffect, useRef, useState } from "react";
 import { SceneStage } from "../chat/SceneStage";
 import type { ArtifactBlock, ArtifactDiagramBlock as DiagramBlock } from "./artifactAdapter";
 import { renameDiagramBlock } from "./artifactBlocks";
 
 const noop = (): void => undefined;
+/** Mount a diagram's stage this far before it scrolls into view. */
+const STAGE_MOUNT_ROOT_MARGIN = "240px";
 
 /**
  * Diagram block body: rename field + SceneStage wholesale (canvas,
  * sliders, tempo/timeline, per-diagram export entry). Scene edits
  * (tempo, timeline) flow back into the artifact block.
+ *
+ * The stage mounts only near the viewport: every mounted SceneStage
+ * runs its own animation-frame renderer, so an artifact with many
+ * diagrams (or a hidden stage tab) must not keep them all rendering.
+ * Offscreen, a placeholder holds the measured stage height so scroll
+ * position does not jump. Slider values are SceneStage-local and reset
+ * on remount; scene edits persist in the block.
  */
 export function ArtifactDiagramBlock(props: {
   readonly block: DiagramBlock;
   onChange(block: ArtifactBlock): void;
 }) {
   const { block } = props;
+  const stageGate = useStageGate();
   return (
     <div>
       <input
@@ -36,15 +47,64 @@ export function ArtifactDiagramBlock(props: {
           if (event.key === "Enter") event.currentTarget.blur();
         }}
       />
-      <SceneStage
-        scene={block.scene}
-        previewScene={null}
-        canUndo={false}
-        canRedo={false}
-        onUndo={noop}
-        onRedo={noop}
-        onSceneChange={(scene) => props.onChange({ ...block, title: scene.title, scene })}
-      />
+      <div ref={stageGate.wrapRef}>
+        {stageGate.nearViewport ? (
+          <SceneStage
+            scene={block.scene}
+            previewScene={null}
+            canUndo={false}
+            canRedo={false}
+            onUndo={noop}
+            onRedo={noop}
+            onSceneChange={(scene) => props.onChange({ ...block, title: scene.title, scene })}
+          />
+        ) : (
+          <div
+            className="artifact-stage-placeholder"
+            data-testid={`artifact-stage-placeholder-${block.id}`}
+            style={stageGate.stageHeight === null ? undefined : { height: stageGate.stageHeight }}
+          >
+            {block.title} — diagram loads when scrolled into view.
+          </div>
+        )}
+      </div>
     </div>
   );
+}
+
+function useStageGate(): {
+  readonly wrapRef: React.RefObject<HTMLDivElement | null>;
+  readonly nearViewport: boolean;
+  readonly stageHeight: number | null;
+} {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [nearViewport, setNearViewport] = useState(false);
+  const [stageHeight, setStageHeight] = useState<number | null>(null);
+
+  useEffect(() => {
+    const element = wrapRef.current;
+    if (element === null || typeof IntersectionObserver === "undefined") {
+      setNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry === undefined) return;
+        if (entry.isIntersecting) {
+          setNearViewport(true);
+        } else {
+          if (wrapRef.current !== null && wrapRef.current.offsetHeight > 0) {
+            setStageHeight(wrapRef.current.offsetHeight);
+          }
+          setNearViewport(false);
+        }
+      },
+      { rootMargin: STAGE_MOUNT_ROOT_MARGIN },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return { wrapRef, nearViewport, stageHeight };
 }

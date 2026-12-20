@@ -164,6 +164,21 @@
   margin-bottom: 0.5rem;
 }
 
+.artifact-stage-placeholder {
+  min-height: 320px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 1px dashed var(--chat-border);
+  border-radius: 8px;
+  color: var(--chat-muted);
+  font-size: 0.9rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+
 .artifact-prompt-editor {
   border: 1px solid var(--chat-border);
   border-radius: 10px;

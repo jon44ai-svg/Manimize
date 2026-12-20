@@ -14,7 +14,7 @@ import type {
  * to stream C's serialize/parse/preview + stream A's platform save port.
  */
 
-export const ARTIFACT_FILE_EXTENSION = ".manimize.json";
+const ARTIFACT_FILE_EXTENSION = ".manimize.json";
 const ARTIFACT_FILE_FORMAT = "manimize-artifact";
 const ARTIFACT_FILE_VERSION = 1;
 
