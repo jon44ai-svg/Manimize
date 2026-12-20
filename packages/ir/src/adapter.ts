@@ -2,6 +2,7 @@ import { adaptNode, resolveNumericValue, type ParamValues } from "./adapt-node.j
 import type { Bounds, ParamDef, SceneIR, SceneNode as FrameNode } from "./frame.js";
 import type { NumericValue, Scene } from "./schema.js";
 import { applyTracks } from "./timeline.js";
+import { effectiveDurationSeconds, playbackToSceneSeconds } from "./timeline-edit.js";
 
 /**
  * Authoring IR -> Frame IR adapter (the seam between the two IR layers).
@@ -21,13 +22,15 @@ import { applyTracks } from "./timeline.js";
 /**
  * Sample an authoring scene into one renderable frame.
  * `params` overrides declared parameter defaults (slider values);
- * `t` is seconds into the timeline (default 0, so two-argument
- * callers get the opening frame, tracks included).
+ * `t` is PLAYBACK seconds (default 0, so two-argument callers get the
+ * opening frame, tracks included). Tempo converts it to scene time
+ * (scene = t * tempo); with tempo absent/1 the two clocks coincide,
+ * so pre-tempo callers are unaffected.
  */
 export function sceneToFrame(scene: Scene, params: ParamValues = {}, t = 0): SceneIR {
   const defaults = new Map(scene.parameters.map((p) => [p.id, p.default]));
   const resolve = (value: NumericValue): number => resolveNumericValue(value, params, defaults);
-  const time = Number.isFinite(t) ? t : 0;
+  const time = playbackToSceneSeconds(scene, Number.isFinite(t) ? t : 0);
   const nodes: FrameNode[] = [];
   let bounds: Bounds | undefined;
   for (const node of scene.nodes) {
@@ -53,7 +56,7 @@ export function sceneToFrame(scene: Scene, params: ParamValues = {}, t = 0): Sce
     title: scene.title,
     background: scene.background,
     bounds: bounds ?? { xMin: -4.5 * aspect, xMax: 4.5 * aspect, yMin: -4.5, yMax: 4.5 },
-    timeline: { duration: scene.timeline.duration, loop: true, fps: scene.fps },
+    timeline: { duration: effectiveDurationSeconds(scene), loop: true, fps: scene.fps },
     params: frameParams,
     nodes,
   };
