@@ -31,12 +31,17 @@ export interface TemplateCatalogEntry {
   readonly duration: number;
 }
 
+/**
+ * One catalog line: id, title and sliders only. Descriptions/durations
+ * cost ~3.4k chars across the catalog on every call and added little
+ * beyond the title; the template hint already names the best pattern.
+ */
 function catalogLine(entry: TemplateCatalogEntry): string {
   const params = entry.params
     .map((p) => `${p.key} [${p.min}..${p.max}] default ${p.default}`)
     .join(", ");
   const suffix = params === "" ? "" : ` Sliders: ${params}.`;
-  return `- ${entry.id}: ${entry.title} — ${entry.description} (${entry.duration}s).${suffix}`;
+  return `- ${entry.id}: ${entry.title}.${suffix}`;
 }
 
 /** System prompt: envelope contract + IR summary + catalog + few-shot.
@@ -65,7 +70,7 @@ export function buildSystemPrompt(
     "",
     "Design guidance: dark background, one accent colour per concept, label axes and key quantities with tex nodes, expose the interesting quantity as a slider parameter, animate with timeline tracks (fade/draw-in, sweeps) instead of static scenes. Reuse ids and structure from the current scene when patching.",
     "",
-    "Template catalog — proven scene patterns to imitate (ids, sliders and durations). Compose scenes in their spirit; do not reference template ids inside the scene JSON:",
+    "Template catalog — proven scene patterns to imitate (id: title, sliders). Compose scenes in their spirit; do not reference template ids inside the scene JSON:",
     ...catalog.map(catalogLine),
     "",
     "Example scene envelope:",

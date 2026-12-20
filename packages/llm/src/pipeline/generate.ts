@@ -1,61 +1,39 @@
 import type { Scene } from "@manimize/ir";
 import { GENERATION_LIMITS } from "../config.js";
-import type { ValidationIssue } from "./envelope.js";
-import type { ChatMessage } from "../types.js";
-import { callModel, type RunState } from "./generate-call.js";
-import { finishFromError, resultFromEnvelope, type ResultCore } from "./generate-result.js";
-import { GenerationFsm, type GenerationFsmEvent } from "./fsm.js";
-import { runQuality, runRepairTriage, type HookContext } from "./generate-hooks.js";
+import type { ValidateOptions, ValidationIssue } from "./envelope.js";
+import { callModel, requestTimeoutFor } from "./generate-call.js";
+import { finishFromError, resultFromEnvelope } from "./generate-result.js";
+import { createGenerationRun } from "./generate-run.js";
+import { GenerationFsm } from "./fsm.js";
+import { runQuality, type HookContext } from "./generate-hooks.js";
 import type { GenerationInput, GenerationResult, PythonTurnInfo } from "./generation-types.js";
 import { runPythonEnvelope } from "./generate-python.js";
 import { prepareGeneration } from "./generate-setup.js";
-import { buildRepairTurn } from "./prompt.js";
+import { isObject } from "./json-value.js";
+import { initialCall, repairCall, type NextCall } from "./generate-next.js";
+import { decideNextAfterInvalid } from "./generate-repair-decision.js";
+import { buildQualityRepair } from "./repair-prompt.js";
+import { DEFAULT_TURN_BUDGET, TurnBudget } from "./turn-budget.js";
 import { validateRawOutput } from "./validate-output.js";
 
 /**
  * Generation orchestrator: guard -> route -> generate -> validate ->
- * (repair loop) -> quality -> done. Never throws; every outcome is a
- * GenerationResult, mirrored by status/delta/partial-scene/decision/usage
- * events and exactly one terminal done|error event.
+ * (compact repair loop under a whole-turn budget) -> quality -> done.
+ * Deterministic pre-repair runs inside validation; LLM repairs send only
+ * errors + failing fragment + id lists, never the whole prompt again.
+ * Never throws; every outcome is a GenerationResult with exactly one
+ * terminal done|error event, and is recorded for model reliability.
  */
 
 export async function generateScene(input: GenerationInput): Promise<GenerationResult> {
   const fsm = new GenerationFsm();
-  const run: RunState = {
-    attempts: 0,
-    usage: { inputTokens: null, outputTokens: null, costUsd: null, reasoningTokens: null },
-    rawLastOutput: null,
-    issues: [],
-  };
-  const send = (event: GenerationFsmEvent): void => {
-    input.onEvent({ type: "status", state: fsm.send(event) });
-  };
-  const finish = (partial: ResultCore): GenerationResult => {
-    const result: GenerationResult = {
-      ...partial,
-      usage: run.usage,
-      attempts: run.attempts,
-      rawLastOutput: run.rawLastOutput,
-      issues: run.issues,
-      state: fsm.state,
-    };
-    if (result.kind === "error" || result.kind === "cancelled") {
-      input.onEvent({ type: "error", code: result.kind, message: result.text ?? result.kind });
-    } else {
-      input.onEvent({ type: "done", result });
-    }
-    return result;
-  };
+  const budget = new TurnBudget(input.budget ?? DEFAULT_TURN_BUDGET);
+  const { run, send, finish } = createGenerationRun(input, fsm);
   const hooks: HookContext = {
     hooks: input.decisionHooks,
     signal: input.signal,
     onEvent: input.onEvent,
   };
-  const validateOptions = {
-    currentScene: input.currentScene,
-    expressionChecker: input.expressionChecker,
-  };
-
   try {
     const prepared = await prepareGeneration(input, hooks, send);
     if (!prepared.ok) {
@@ -67,48 +45,70 @@ export async function generateScene(input: GenerationInput): Promise<GenerationR
         ops: null,
       });
     }
-    const baseMessages = prepared.baseMessages;
-    let messages: ChatMessage[] = [...baseMessages];
-
+    let next: NextCall = initialCall(input.provider, prepared.baseMessages);
     let qualityChecked = false;
     let lastPython: PythonTurnInfo | null = null;
     for (let repair = 0; repair <= GENERATION_LIMITS.maxRepairAttempts; repair += 1) {
       const attempt = run.attempts + 1;
-      const text = await callModel(input, messages, attempt, run, validateOptions);
+      const validateOptions: ValidateOptions = {
+        currentScene: input.currentScene,
+        expressionChecker: input.expressionChecker,
+        repairBaseScene: next.repairBaseScene,
+      };
+      const outcome = await callModel(
+        input,
+        {
+          messages: next.messages,
+          attempt,
+          sendSchema: next.sendSchema,
+          maxOutputTokens: next.maxOutputTokens,
+          reasoning: next.reasoning,
+          timeoutMs: requestTimeoutFor(input, budget.remainingMs()),
+        },
+        run,
+        validateOptions,
+      );
       send("output-received");
-      const validated = validateRawOutput(text, validateOptions);
-      // Python envelopes execute here; failures join the repair loop.
+      const validated = validateRawOutput(outcome.text, validateOptions);
+      if (validated.autoFixes.length > 0) {
+        run.autoFixes.push(...validated.autoFixes);
+        input.onEvent({ type: "auto-fix", fixes: validated.autoFixes, attempt });
+      }
       let pythonScene: Scene | null = null;
       let pythonIssues: readonly ValidationIssue[] | null = null;
       if (validated.ok && validated.envelope.kind === "python") {
-        const outcome = await runPythonEnvelope(
+        const python = await runPythonEnvelope(
           input,
           validated.envelope.code,
           attempt,
           input.expressionChecker,
         );
-        lastPython = outcome.info;
-        if (outcome.ok) pythonScene = outcome.scene;
-        else pythonIssues = outcome.issues;
+        lastPython = python.info;
+        if (python.ok) pythonScene = python.scene;
+        else pythonIssues = python.issues;
       }
       if (!validated.ok || pythonIssues !== null) {
         run.issues = validated.ok ? (pythonIssues ?? []) : validated.issues;
         send("invalid");
         if (repair === GENERATION_LIMITS.maxRepairAttempts) break;
-        const triage = await runRepairTriage(hooks, { issues: run.issues, attempt });
-        if (triage.action === "give-up") break;
-        messages =
-          triage.action === "regenerate"
-            ? [...baseMessages]
-            : [
-                ...messages,
-                { role: "assistant", content: text },
-                { role: "user", content: buildRepairTurn(run.issues) },
-              ];
+        const decided = await decideNextAfterInvalid({
+          input,
+          hooks,
+          budget,
+          run,
+          attempt,
+          rawText: outcome.text,
+          finishReason: outcome.finishReason,
+          previous: next,
+          baseMessages: prepared.baseMessages,
+        });
+        if (decided === null) break;
+        next = decided;
         send("repair");
         continue;
       }
       run.issues = [];
+      budget.recordValidAttempt();
       send("valid");
       const envelope = validated.envelope;
       const scene =
@@ -116,16 +116,15 @@ export async function generateScene(input: GenerationInput): Promise<GenerationR
       if (scene !== null && !qualityChecked && repair < GENERATION_LIMITS.maxRepairAttempts) {
         qualityChecked = true;
         const feedback = await runQuality(hooks, { scene, prompt: input.prompt });
-        if (feedback !== null) {
+        if (feedback !== null && budget.checkBeforeRepair(run.usage) === null) {
           send("quality-repair");
-          messages = [
-            ...messages,
-            { role: "assistant", content: text },
-            {
-              role: "user",
-              content: `Quality feedback: ${feedback}\nReply with one improved envelope JSON object only (a full scene envelope).`,
-            },
-          ];
+          const sceneDoc: unknown = structuredClone(scene);
+          next = isObject(sceneDoc)
+            ? repairCall(
+                buildQualityRepair({ scene: sceneDoc, feedback, prompt: input.prompt }),
+                next,
+              )
+            : initialCall(input.provider, prepared.baseMessages);
           send("repair");
           continue;
         }
@@ -134,14 +133,14 @@ export async function generateScene(input: GenerationInput): Promise<GenerationR
       return finish(resultFromEnvelope(envelope, pythonScene, lastPython));
     }
     send("give-up");
-    return finish({
-      kind: "error",
-      scene: null,
-      python: lastPython,
-      text: `model output still invalid after ${run.attempts} attempts: ${run.issues.map((entry) => `${entry.path}: ${entry.message}`).join("; ")}`,
-      ops: null,
-    });
+    const stop = run.budgetStop;
+    const detail = run.issues.map((entry) => `${entry.path}: ${entry.message}`).join("; ");
+    const text =
+      stop === null
+        ? `model output still invalid after ${run.attempts} attempts: ${detail}`
+        : `${stop.message}. Last issues: ${detail}. Suggested: ${stop.suggestedActions.join("; ")}.`;
+    return finish({ kind: "error", scene: null, python: lastPython, text, ops: null });
   } catch (error) {
-    return finishFromError(error, input, fsm, send, finish);
+    return finishFromError(error, input, fsm, send, (partial) => finish(partial, error));
   }
 }

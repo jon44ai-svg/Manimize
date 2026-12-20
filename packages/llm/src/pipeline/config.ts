@@ -16,4 +16,10 @@ export const PIPELINE_CONFIG = {
   maxPythonCodeChars: 20_000,
   /** Wall-clock budget for one sandbox python run, ms. */
   pythonTimeoutMs: 5_000,
+  /** Failing-fragment chars sent in one compact repair turn. */
+  repairFragmentMaxChars: 6_000,
+  /** Raw-output chars resent when the failing output was unparseable. */
+  repairRawMaxChars: 8_000,
+  /** Validation issues listed in one compact repair turn. */
+  repairMaxIssuesListed: 12,
 };

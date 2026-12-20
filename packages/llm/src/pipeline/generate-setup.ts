@@ -43,7 +43,7 @@ export async function prepareGeneration(
       role: "system",
       content: buildSystemPrompt(input.templateCatalog, input.pythonSandbox !== null),
     },
-    ...input.history.slice(-GENERATION_LIMITS.maxHistoryMessages),
+    ...trimmedHistory(input.history),
     {
       role: "user",
       content: buildUserTurn({
@@ -57,4 +57,19 @@ export async function prepareGeneration(
   ];
   send("routed");
   return { ok: true, baseMessages };
+}
+
+/** Newest history within message/char caps; oldest dropped first. */
+function trimmedHistory(history: readonly ChatMessage[]): ChatMessage[] {
+  const kept: ChatMessage[] = [];
+  let chars = 0;
+  for (const message of [...history].reverse()) {
+    if (kept.length >= GENERATION_LIMITS.maxHistoryMessages) break;
+    if (chars + message.content.length > GENERATION_LIMITS.maxHistoryChars && kept.length > 0) {
+      break;
+    }
+    kept.push(message);
+    chars += message.content.length;
+  }
+  return kept.reverse();
 }

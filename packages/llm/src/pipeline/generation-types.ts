@@ -8,85 +8,34 @@ import type {
   ProviderConfig,
   TokenUsage,
 } from "../types.js";
-import type { EnvelopeKind, ExpressionChecker, PatchOp, ValidationIssue } from "./envelope.js";
+import type {
+  AutoFix,
+  EnvelopeKind,
+  ExpressionChecker,
+  PatchOp,
+  ValidationIssue,
+} from "./envelope.js";
+import type { ReliabilityStore } from "../reliability.js";
+import type { BudgetStop, TurnBudgetCaps } from "./turn-budget.js";
 import type { GenerationState } from "./fsm.js";
-import type { RouteIntent, TemplateCatalogEntry } from "./prompt.js";
+import type { TemplateCatalogEntry } from "./prompt.js";
+import type { DecisionHooks } from "./decision-hook-types.js";
+
+export type {
+  DecisionHooks,
+  GuardOutcome,
+  QualityOutcome,
+  RepairTriageOutcome,
+  RouteOutcome,
+  TemplateHintOutcome,
+} from "./decision-hook-types.js";
+export { NO_DECISION_HOOKS } from "./decision-hook-types.js";
 
 /**
  * Orchestrator contracts. Decision hooks are a local structural
  * interface (decision/points.ts implements them with fallbacks);
  * every hook may be null — generation then runs prompt-only.
  */
-
-export interface GuardOutcome {
-  readonly allowed: boolean;
-  readonly reason: string | null;
-  readonly log: DecisionLogEntry | null;
-}
-
-export interface RouteOutcome {
-  readonly intent: RouteIntent;
-  readonly log: DecisionLogEntry | null;
-}
-
-export interface TemplateHintOutcome {
-  readonly templateId: string | null;
-  readonly log: DecisionLogEntry | null;
-}
-
-export interface RepairTriageOutcome {
-  /** repair: feed issues back. regenerate: restart from the original turn. */
-  readonly action: "repair" | "regenerate" | "give-up";
-  readonly log: DecisionLogEntry | null;
-}
-
-export interface QualityOutcome {
-  /** Normalized 0..1; below DECISION_THRESHOLDS.qualityAutoRepairBelow repairs once. */
-  readonly score: number;
-  readonly feedback: string | null;
-  readonly log: DecisionLogEntry | null;
-}
-
-export interface DecisionHooks {
-  readonly guard:
-    | ((input: { readonly prompt: string; readonly signal: AbortSignal }) => Promise<GuardOutcome>)
-    | null;
-  readonly route:
-    | ((input: {
-        readonly prompt: string;
-        readonly hasScene: boolean;
-        readonly signal: AbortSignal;
-      }) => Promise<RouteOutcome>)
-    | null;
-  readonly templateHint:
-    | ((input: {
-        readonly prompt: string;
-        readonly signal: AbortSignal;
-      }) => Promise<TemplateHintOutcome>)
-    | null;
-  readonly repairTriage:
-    | ((input: {
-        readonly issues: readonly ValidationIssue[];
-        readonly attempt: number;
-        readonly signal: AbortSignal;
-      }) => Promise<RepairTriageOutcome>)
-    | null;
-  readonly quality:
-    | ((input: {
-        readonly scene: Scene;
-        readonly prompt: string;
-        readonly signal: AbortSignal;
-      }) => Promise<QualityOutcome>)
-    | null;
-}
-
-export const NO_DECISION_HOOKS: DecisionHooks = {
-  guard: null,
-  route: null,
-  templateHint: null,
-  repairTriage: null,
-  quality: null,
-};
 
 export interface GenerationInput {
   readonly llm: LlmPort;
@@ -106,6 +55,13 @@ export interface GenerationInput {
   readonly signal: AbortSignal | null;
   /** Per-request timeout; null uses GENERATION_LIMITS.requestTimeoutMs. */
   readonly timeoutMs: number | null;
+  /** Whole-turn budget caps; undefined uses TURN_BUDGET defaults. */
+  readonly budget?: TurnBudgetCaps;
+  /**
+   * Learned-reliability store to record this turn's outcome in;
+   * undefined uses the shared localStorage-backed store, null disables.
+   */
+  readonly reliabilityStore?: ReliabilityStore | null;
   readonly onEvent: (event: GenerationEvent) => void;
 }
 
@@ -131,6 +87,10 @@ export interface GenerationResult {
   readonly attempts: number;
   readonly rawLastOutput: string | null;
   readonly issues: readonly ValidationIssue[];
+  /** Deterministic pre-repairs applied across attempts (salvage/auto-fix). */
+  readonly autoFixes: readonly AutoFix[];
+  /** Set when the turn stopped on budget/non-convergence, else null. */
+  readonly budgetStop: BudgetStop | null;
   readonly state: GenerationState;
 }
 
@@ -140,6 +100,8 @@ export type GenerationEvent =
   | { readonly type: "partial-scene"; readonly scene: Scene; readonly attempt: number }
   | { readonly type: "decision"; readonly entry: DecisionLogEntry }
   | { readonly type: "usage"; readonly usage: TokenUsage; readonly attempt: number }
+  | { readonly type: "auto-fix"; readonly fixes: readonly AutoFix[]; readonly attempt: number }
+  | { readonly type: "budget-stop"; readonly stop: BudgetStop }
   | {
       readonly type: "python";
       readonly status: "running" | "ok" | "error";

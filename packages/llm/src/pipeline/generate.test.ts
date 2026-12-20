@@ -128,13 +128,18 @@ describe("generateScene", () => {
     expect(repairTurn?.content).toContain("failed validation");
   });
 
-  it("repair exhausted: error kind, raw output and issues preserved", async () => {
+  it("non-converging repairs stop early: error kind, raw output, issues, budgetStop", async () => {
     const bad = { deltas: ["not json"] };
     const { llm } = fakeLlm([bad, bad, bad, bad, bad]);
     const events: GenerationEvent[] = [];
     const result = await generateScene(inputFor(llm, events));
     expect(result.kind).toBe("error");
-    expect(result.attempts).toBe(4);
+    // Same error class twice in a row stops the loop instead of burning
+    // all 4 attempts (Jo, 2026-12-20).
+    expect(result.attempts).toBe(2);
+    expect(result.budgetStop?.reason).toBe("non-converging");
+    expect(result.budgetStop?.suggestedActions.length).toBeGreaterThan(0);
+    expect(events.some((e) => e.type === "budget-stop")).toBe(true);
     expect(result.rawLastOutput).toBe("not json");
     expect(result.issues.length).toBeGreaterThan(0);
     expect(result.state).toBe("failed");

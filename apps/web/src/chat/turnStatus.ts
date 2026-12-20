@@ -1,4 +1,4 @@
-import type { ProviderConfig } from "@manimize/llm";
+import type { AutoFix, BudgetStop, ProviderConfig } from "@manimize/llm";
 import { TURN_DETAIL_RAW_MAX_CHARS } from "./config";
 import type { GenerationKind, TurnOutcome, TurnStatusView } from "./types";
 
@@ -17,12 +17,30 @@ export interface TurnFacts {
   readonly trail: readonly string[];
   readonly issues: readonly string[];
   readonly rawText: string | null;
+  /** Deterministic pre-repairs applied this turn (llm AutoFix list). */
+  readonly autoFixes?: readonly AutoFix[];
+  /** Budget/non-convergence stop, when the turn ended on one. */
+  readonly budgetStop?: BudgetStop | null;
+}
+
+/** Detail lines for auto-fixes, shared by turnStatus and turnRunner. */
+export function autoFixDetailLines(autoFixes: readonly AutoFix[]): string[] {
+  return autoFixes.map((fix) => `Auto-fixed (${fix.path}): ${fix.message}`);
+}
+
+/** Detail line for a budget stop, or null when the turn did not stop. */
+export function budgetStopDetailLine(stop: BudgetStop | null): string | null {
+  if (stop === null) return null;
+  return `Budget stop (${stop.reason}): ${stop.message}. Suggested: ${stop.suggestedActions.join("; ")}`;
 }
 
 export function buildTurnStatus(facts: TurnFacts): TurnStatusView {
   const detail: string[] = [];
   if (facts.trail.length > 0) detail.push(`Steps: ${facts.trail.join(" → ")}`);
   for (const issue of facts.issues) detail.push(`Issue: ${issue}`);
+  detail.push(...autoFixDetailLines(facts.autoFixes ?? []));
+  const budgetLine = budgetStopDetailLine(facts.budgetStop ?? null);
+  if (budgetLine !== null) detail.push(budgetLine);
   detail.push(
     `Provider: ${facts.provider.name} (${facts.provider.protocol}, ${facts.provider.baseUrl})`,
   );

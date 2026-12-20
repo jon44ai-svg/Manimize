@@ -3,11 +3,11 @@
  * packages/llm/src/index.ts and wires decision hooks + expression checker.
  */
 export { PIPELINE_CONFIG } from "./config.js";
-export {
-  AUTO_FIX_KINDS,
-  type AutoFix,
-  type AutoFixKind,
-  type EnvelopeKind,
+export { AUTO_FIX_KINDS } from "./envelope.js";
+export type {
+  AutoFix,
+  AutoFixKind,
+  EnvelopeKind,
   ExpressionChecker,
   GenerationEnvelope,
   PatchOp,
@@ -68,3 +68,18 @@ export {
 } from "./schema-json.js";
 export { conservativeExpressionCheck, sceneCapIssues } from "./scene-caps.js";
 export { validateEnvelope, validateRawOutput } from "./validate-output.js";
+export {
+  buildCompactRepair,
+  buildQualityRepair,
+  type CompactRepair,
+  type RepairInput,
+} from "./repair-prompt.js";
+export {
+  BUDGET_STOP_REASONS,
+  DEFAULT_TURN_BUDGET,
+  TurnBudget,
+  issueSignature,
+  type BudgetStop,
+  type BudgetStopReason,
+  type TurnBudgetCaps,
+} from "./turn-budget.js";

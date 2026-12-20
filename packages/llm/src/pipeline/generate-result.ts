@@ -9,7 +9,7 @@ import type { GenerationInput, GenerationResult, PythonTurnInfo } from "./genera
 
 export type ResultCore = Omit<
   GenerationResult,
-  "usage" | "attempts" | "rawLastOutput" | "issues" | "state"
+  "usage" | "attempts" | "rawLastOutput" | "issues" | "autoFixes" | "budgetStop" | "state"
 >;
 
 export function resultFromEnvelope(
@@ -40,9 +40,7 @@ export function finishFromError(
   input: GenerationInput,
   fsm: GenerationFsm,
   send: (event: GenerationFsmEvent) => void,
-  finish: (
-    partial: Omit<GenerationResult, "usage" | "attempts" | "rawLastOutput" | "issues" | "state">,
-  ) => GenerationResult,
+  finish: (partial: ResultCore) => GenerationResult,
 ): GenerationResult {
   if (isTerminalState(fsm.state)) throw error;
   const cancelled =

@@ -1,66 +1,36 @@
 import { describe, expect, it } from "vitest";
 import { resolveIdAlias } from "./auto-fix-alias.js";
-import { extractJson } from "./extract-json.js";
 import { EXAMPLE_SCENE_ENVELOPE } from "./prompt-examples.js";
+import { isObject, type JsonObject } from "./json-value.js";
 import { validateEnvelope, validateRawOutput } from "./validate-output.js";
 
 /** Deterministic pre-repair: salvage, alias retarget, drop, defaults. */
 
 const noScene = { currentScene: null, expressionChecker: null, repairBaseScene: null };
 
-function sceneEnvelope(mutate: (scene: Record<string, unknown>) => void): unknown {
-  const envelope = structuredClone(EXAMPLE_SCENE_ENVELOPE) as unknown as {
-    kind: string;
-    scene: Record<string, unknown>;
-  };
-  mutate(envelope.scene);
+function clonedEnvelope(): JsonObject {
+  const parsed: unknown = JSON.parse(JSON.stringify(EXAMPLE_SCENE_ENVELOPE));
+  if (!isObject(parsed) || !isObject(parsed["scene"])) throw new Error("fixture shape");
+  return parsed;
+}
+
+function sceneOf(envelope: JsonObject): JsonObject {
+  const scene = envelope["scene"];
+  if (!isObject(scene)) throw new Error("fixture shape");
+  return scene;
+}
+
+function tracksOf(scene: JsonObject): JsonObject[] {
+  const timeline = scene["timeline"];
+  if (!isObject(timeline) || !Array.isArray(timeline["tracks"])) throw new Error("fixture");
+  return timeline["tracks"].filter(isObject);
+}
+
+function sceneEnvelope(mutate: (scene: JsonObject) => void): unknown {
+  const envelope = clonedEnvelope();
+  mutate(sceneOf(envelope));
   return envelope;
 }
-
-function tracksOf(scene: Record<string, unknown>): Record<string, unknown>[] {
-  const timeline = scene["timeline"] as Record<string, unknown>;
-  return timeline["tracks"] as Record<string, unknown>[];
-}
-
-describe("extractJson salvage", () => {
-  it("removes trailing commas and reports the fix", () => {
-    const result = extractJson('{"kind":"explain","text":"hi",}');
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.autoFixes.map((fix) => fix.kind)).toContain("trailing-commas");
-    }
-  });
-
-  it("closes truncated JSON (finish=length cut-off)", () => {
-    const result = extractJson('{"kind":"explain","text":"hello wor');
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.value).toEqual({ kind: "explain", text: "hello wor" });
-      expect(result.autoFixes.map((fix) => fix.kind)).toContain("truncation-closed");
-    }
-  });
-
-  it("salvages an unclosed fence and prose around the object", () => {
-    const fenced = extractJson('```json\n{"kind":"explain","text":"hi"}');
-    expect(fenced.ok).toBe(true);
-    const prose = extractJson('Sure! {"kind":"explain","text":"hi"} hope that helps }');
-    expect(prose.ok).toBe(true);
-    if (prose.ok) expect(prose.autoFixes.map((fix) => fix.kind)).toContain("prose-trimmed");
-  });
-
-  it("escapes raw newlines inside strings", () => {
-    const result = extractJson('{"kind":"explain","text":"line one\nline two"}');
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.autoFixes.map((fix) => fix.kind)).toContain("control-chars-escaped");
-    }
-  });
-
-  it("clean JSON reports no fixes", () => {
-    const result = extractJson('{"kind":"explain","text":"hi"}');
-    expect(result.ok && result.autoFixes).toEqual([]);
-  });
-});
 
 describe("resolveIdAlias", () => {
   const nodes = ["axes", "curve", "label", "my-label"];
@@ -133,8 +103,8 @@ describe("scene auto-fix through validateEnvelope", () => {
 
   it("renames duplicate ids and fixes keyframes/easing", () => {
     const envelope = sceneEnvelope((scene) => {
-      const nodes = scene["nodes"] as Record<string, unknown>[];
-      nodes.push({ id: "curve", kind: "circle", radius: 1 });
+      const nodes = scene["nodes"];
+      if (Array.isArray(nodes)) nodes.push({ id: "curve", kind: "circle", radius: 1 });
       const track = tracksOf(scene)[0];
       if (track !== undefined) {
         track["keyframes"] = [

@@ -6,6 +6,8 @@ import {
   createDecisionHooks,
   createLlmClient,
   generateScene,
+  type AutoFix,
+  type BudgetStop,
   type DecisionLogEntry,
   type DecisionProviderConfig,
   type GenerationEvent,
@@ -59,7 +61,13 @@ function templateHintFromLog(log: readonly DecisionLogEntry[]): string | null {
   return bestProbability >= DECISION_THRESHOLDS.templateHintMinProbability ? bestId : null;
 }
 
-export async function runGeneration(request: GenerationRequest): Promise<GenerationOutcomeView> {
+/** Outcome view plus generation-reliability facts for the turn card. */
+export interface GenerationOutcome extends GenerationOutcomeView {
+  readonly autoFixes: readonly AutoFix[];
+  readonly budgetStop: BudgetStop | null;
+}
+
+export async function runGeneration(request: GenerationRequest): Promise<GenerationOutcome> {
   const history = request.messages
     .filter((message) => message.role !== "system")
     .slice(-GENERATION_LIMITS.maxHistoryMessages)
@@ -100,6 +108,16 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
     timeoutMs: null,
     onEvent: (event: GenerationEvent) => {
       if (event.type === "decision") decisionLog.push(event.entry);
+      // normalize.ts predates these events; surface them as status text.
+      if (event.type === "auto-fix") {
+        const summary = event.fixes.map((fix) => fix.message).join("; ");
+        request.onEvent({ type: "status", message: `Auto-fixed: ${summary}` });
+        return;
+      }
+      if (event.type === "budget-stop") {
+        request.onEvent({ type: "status", message: event.stop.message });
+        return;
+      }
       request.onEvent(normalizeEvent(event));
     },
   });
@@ -118,6 +136,8 @@ export async function runGeneration(request: GenerationRequest): Promise<Generat
     usage: asUsage(result.usage),
     attempts: result.attempts,
     issues: result.issues.map((issue) => `${issue.path}: ${issue.message}`),
+    autoFixes: result.autoFixes,
+    budgetStop: result.budgetStop,
     decisionLog,
     templateHint: templateHintFromLog(decisionLog),
   };
