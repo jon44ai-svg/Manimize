@@ -5,6 +5,7 @@ import { MessageList } from "./MessageList";
 import { ModelSelector } from "./ModelSelector";
 import { formatUsage, sumMessageUsage, usageTitle } from "./usage";
 import type { SettingsController } from "./controllerTypes";
+import type { MessageRating } from "./conversationMeta";
 import type { ChatMessageView, GenerationErrorView, GenerationPhase, UsageView } from "./types";
 
 export interface ChatPanelProps {
@@ -18,7 +19,12 @@ export interface ChatPanelProps {
   readonly startedAt: number | null;
   readonly settings: SettingsController;
   readonly conversationId: string;
+  readonly temporary: boolean;
+  readonly ratings: Readonly<Record<string, MessageRating>>;
   onSend(prompt: string): void;
+  onRate(messageId: string, rating: MessageRating): void;
+  onToggleTemporary(): void;
+  onNewConversation(): void;
   onCancel(): void;
   onOpenConversations(): void;
   onOpenStage(): void;
@@ -50,14 +56,33 @@ export function ChatPanel(props: ChatPanelProps) {
         </button>
         <h2>Chat</h2>
         <ModelSelector controller={props.settings} />
+        <button
+          type="button"
+          data-testid="temporary-toggle"
+          className="temporary-toggle"
+          aria-pressed={props.temporary}
+          aria-label="Temporary chat (not saved)"
+          title="Temporary chat — not saved to history"
+          disabled={generating}
+          onClick={props.onToggleTemporary}
+        >
+          {props.temporary ? "🕶 Temporary" : "🕶"}
+        </button>
       </div>
+      {props.temporary && (
+        <p className="temporary-badge" data-testid="temporary-badge">
+          Temporary chat — messages are not saved. Turn it off to discard.
+        </p>
+      )}
       <MessageList
         messages={props.messages}
         streamingText={props.streamingText}
         conversationId={props.conversationId}
         currentFailureId={currentFailureId}
         generating={generating}
+        ratings={props.ratings}
         onSend={props.onSend}
+        onRate={props.onRate}
         onOpenStage={props.onOpenStage}
         onExport={props.onExport}
         onShare={props.onShare}
@@ -83,8 +108,11 @@ export function ChatPanel(props: ChatPanelProps) {
         conversationId={props.conversationId}
         generating={generating}
         startedAt={props.startedAt}
+        temporary={props.temporary}
         onSend={props.onSend}
         onCancel={props.onCancel}
+        onNewConversation={props.onNewConversation}
+        onExport={props.onExport}
       />
     </section>
   );

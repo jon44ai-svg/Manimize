@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { COPIED_FEEDBACK_MS } from "./config";
+import type { MessageRating } from "./conversationMeta";
 import type { ChatMessageView } from "./types";
 
 export interface MessageActionsProps {
@@ -8,8 +9,12 @@ export interface MessageActionsProps {
   /** Latest failed turn: retry carries the chat-retry testid. */
   readonly isCurrentFailure: boolean;
   readonly generating: boolean;
+  /** Last assistant reply: offers Regenerate instead of plain Retry. */
+  readonly isLastAssistant: boolean;
+  readonly rating: MessageRating | null;
   onSend(prompt: string): void;
   onEdit(): void;
+  onRate(messageId: string, rating: MessageRating): void;
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -32,7 +37,7 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** Always-visible message actions (nothing hover-only): copy/retry/edit. */
+/** Always-visible actions: copy, regenerate/retry, edit, thumbs rating. */
 export function MessageActions(props: MessageActionsProps) {
   const { message } = props;
   const [copied, setCopied] = useState(false);
@@ -60,14 +65,44 @@ export function MessageActions(props: MessageActionsProps) {
       {message.role === "assistant" && props.retryPrompt !== null && (
         <button
           type="button"
-          data-testid={props.isCurrentFailure ? "chat-retry" : "message-retry"}
+          data-testid={
+            props.isCurrentFailure
+              ? "chat-retry"
+              : props.isLastAssistant
+                ? "message-regenerate"
+                : "message-retry"
+          }
           disabled={props.generating}
           onClick={() => {
             if (props.retryPrompt !== null) props.onSend(props.retryPrompt);
           }}
         >
-          Retry
+          {props.isLastAssistant && !props.isCurrentFailure ? "↻ Regenerate" : "Retry"}
         </button>
+      )}
+      {message.role === "assistant" && (
+        <>
+          <button
+            type="button"
+            data-testid="message-rate-up"
+            aria-label="Rate reply helpful"
+            aria-pressed={props.rating === "up"}
+            className={props.rating === "up" ? "message-rated" : undefined}
+            onClick={() => props.onRate(message.id, "up")}
+          >
+            👍
+          </button>
+          <button
+            type="button"
+            data-testid="message-rate-down"
+            aria-label="Rate reply unhelpful"
+            aria-pressed={props.rating === "down"}
+            className={props.rating === "down" ? "message-rated" : undefined}
+            onClick={() => props.onRate(message.id, "down")}
+          >
+            👎
+          </button>
+        </>
       )}
       {message.role === "user" && (
         <button

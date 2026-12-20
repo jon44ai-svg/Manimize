@@ -1,8 +1,19 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { ExportImportButtons } from "./ChatChrome";
+import { metaFor, type ConversationMetaMap } from "./conversationMeta";
+import { displayTitle, searchConversations, sortConversations } from "./conversationSearch";
+import { ConversationRow } from "./ConversationRow";
 import type { ConversationSummary } from "./types";
 
 export interface ConversationListProps {
   readonly conversations: readonly ConversationSummary[];
   readonly currentId: string;
+  readonly meta: ConversationMetaMap;
+  /** Joined message text per conversation id, for search. */
+  readonly messageTextById: ReadonlyMap<string, string>;
+  /** Temporary chat is active: current row hidden, duplicate blocked. */
+  readonly temporary: boolean;
   /** Switching mid-generation would strand the turn; disable until idle. */
   readonly generating: boolean;
   /** Drawer open state (mobile/tablet); desktop sidebar ignores it. */
@@ -11,20 +22,30 @@ export interface ConversationListProps {
   onNew(): void;
   onSelect(id: string): void;
   onDelete(id: string): void;
-}
-
-function updatedLabel(updatedAt: string): string {
-  const date = new Date(updatedAt);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  onTogglePin(id: string): void;
+  onRename(id: string, title: string): void;
+  onDuplicate(id: string): void;
+  onExportProject(): void;
+  onImportProject(file: File): void;
 }
 
 /**
- * Conversation sidebar (desktop) / drawer (mobile+tablet): new chat on
- * top, most-recent-first list, current highlighted, per-item delete.
- * Pattern after Open WebUI's sidebar chat list, minus folders/search.
+ * Conversation sidebar (desktop) / drawer (mobile+tablet): search,
+ * pinned-first list with per-row menu, project export/import and site
+ * links in the footer — the phone's only chrome beyond the chat bar.
  */
 export function ConversationList(props: ConversationListProps) {
+  const [query, setQuery] = useState("");
+  const visible = props.temporary
+    ? props.conversations.filter((entry) => entry.id !== props.currentId)
+    : props.conversations;
+  const shown = searchConversations(
+    sortConversations(visible, props.meta),
+    props.meta,
+    query,
+    props.messageTextById,
+  );
+
   return (
     <>
       {props.open && (
@@ -53,48 +74,55 @@ export function ConversationList(props: ConversationListProps) {
             + New chat
           </button>
         </div>
+        <input
+          type="search"
+          data-testid="conversation-search"
+          className="conversation-search"
+          aria-label="Search chats by title or message text"
+          placeholder="Search chats…"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        {props.temporary && (
+          <p className="temporary-badge" data-testid="temporary-drawer-badge">
+            Temporary chat — not saved to history
+          </p>
+        )}
         <div className="conversation-list" data-testid="conversation-list">
-          {props.conversations.map((conversation) => {
-            const current = conversation.id === props.currentId;
-            return (
-              <div
-                key={conversation.id}
-                className={`conversation-row${current ? " conversation-current" : ""}`}
-              >
-                <button
-                  type="button"
-                  data-testid="conversation-item"
-                  data-conversation-id={conversation.id}
-                  title={conversation.title}
-                  aria-current={current ? "true" : undefined}
-                  disabled={props.generating}
-                  className="conversation-item"
-                  onClick={() => {
-                    props.onSelect(conversation.id);
-                    props.onClose();
-                  }}
-                >
-                  <span className="conversation-title">{conversation.title}</span>
-                  <span className="conversation-date">{updatedLabel(conversation.updatedAt)}</span>
-                </button>
-                <button
-                  type="button"
-                  data-testid="conversation-delete"
-                  aria-label={`Delete conversation “${conversation.title}”`}
-                  disabled={props.generating}
-                  className="conversation-delete"
-                  onClick={() => {
-                    if (window.confirm(`Delete “${conversation.title}”? This cannot be undone.`)) {
-                      props.onDelete(conversation.id);
-                    }
-                  }}
-                >
-                  ×
-                </button>
-              </div>
-            );
-          })}
+          {shown.map((conversation) => (
+            <ConversationRow
+              key={conversation.id}
+              conversation={conversation}
+              title={displayTitle(conversation, props.meta)}
+              pinned={metaFor(props.meta, conversation.id).pinned}
+              current={conversation.id === props.currentId}
+              generating={props.generating}
+              duplicateDisabled={props.temporary}
+              onSelect={(id) => {
+                props.onSelect(id);
+                props.onClose();
+              }}
+              onDelete={props.onDelete}
+              onTogglePin={props.onTogglePin}
+              onRename={props.onRename}
+              onDuplicate={(id) => {
+                props.onDuplicate(id);
+                props.onClose();
+              }}
+            />
+          ))}
+          {shown.length === 0 && <p className="conversation-empty">No chats match “{query}”.</p>}
         </div>
+        <footer className="conversation-footer">
+          <ExportImportButtons
+            onExportProject={props.onExportProject}
+            onImportProject={props.onImportProject}
+          />
+          <nav className="conversation-site-nav" aria-label="Site">
+            <Link to="/">Gallery</Link> · <Link to="/papers">Paper POCs</Link> ·{" "}
+            <Link to="/concepts">Concepts</Link>
+          </nav>
+        </footer>
       </aside>
     </>
   );
