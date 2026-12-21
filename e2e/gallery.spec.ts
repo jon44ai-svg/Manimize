@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("gallery lists all 10 templates with a live featured stage", async ({ page }) => {
+test("gallery lists all 12 templates with a live featured stage", async ({ page }) => {
   const consoleErrors: string[] = [];
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text());
@@ -9,7 +9,7 @@ test("gallery lists all 10 templates with a live featured stage", async ({ page 
 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Manimize" })).toBeVisible();
-  await expect(page.getByTestId("template-card")).toHaveCount(10);
+  await expect(page.getByTestId("template-card")).toHaveCount(12);
   await expect(page.getByTestId("stage-canvas")).toBeVisible();
   await expect(page.getByTestId("tex-labels")).not.toBeEmpty();
   expect(consoleErrors).toEqual([]);
