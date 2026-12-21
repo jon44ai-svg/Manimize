@@ -27,7 +27,7 @@ export function exportLogsJson(): string {
 }
 
 /** Dated at click time so repeat exports never collide in Downloads. */
-export function logsExportFilename(date: Date = new Date()): string {
+function logsExportFilename(date: Date = new Date()): string {
   return datedExportFilename(LOG_EXPORT_FILENAME_STEM, "json", date);
 }
 

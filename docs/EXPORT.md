@@ -161,3 +161,43 @@ stepper. Revisit when the desktop app ships export UI.
   cancel rejects `cancelled`. Vite emits `gif-worker-*.js` chunk.
 - Unverified: real-device Android Chrome, Safari, Firefox, hardware
   encoder quirks, very long exports near caps.
+
+## Download audit (wave 4, stream D, 2026-12-21)
+
+Every user-facing export audited against: progress indication, dated
+title filename (`<slug>-YYYY-MM-DD.<ext>`), primary Download action,
+toast success with path / failure with reason, web + Android
+(save-port) paths. All saves go through the platform save port
+(`platform/saveFile.ts`): anchor download on web, Rust
+`save_export_file` to Downloads in Tauri/Android, clipboard fallback
+for text payloads when saving fails. No export path is silent.
+
+| Export | Progress | Filename | Primary action | Toast | Gaps fixed |
+| --- | --- | --- | --- | --- | --- |
+| MP4/WebM/GIF/PNG | bar + % + frames, cancel | `slug-date.ext` | **Download** encodes → auto-saves | saved path / encode error | was two-step (Export, then Download), undated name, error inline only, cancel silent |
+| Manifest sidecar | instant | `slug-date.ext.manifest.json` | Manifest button after export | saved path / failure | inherits dated name |
+| Narration .txt/.srt | with media export | `slug-narration-date.txt/.srt` | checkbox in panel, saved after media | per file; unavailable = error toast | did not exist; see stub note below |
+| Artifact `.manimize.json` | "Preparing…" status | `slug-date.manimize.json` | Export artifact | saved path / failure + status line | undated name |
+| Project JSON | instant | `scene-slug-date.json` | Export project | saved path / failure | was fixed `manimize-project.json` |
+| Logs JSON | busy label + disabled | `manimize-logs-date.json` | Download (inspector) / one-tap Export logs (error cards) | saved path / failure + inline feedback | undated name, no busy state |
+| Share-link copy | instant | n/a (URL) | Copy share link | "Share link copied." / error; selectable input fallback | none found |
+
+Notes and honest limits:
+
+- **Narration stub**: `artifact-ui/narrationScript.ts` on this branch
+  is a marked coordinator replacement point. The panel codes against
+  the frozen `narrationScriptText(scene)` / `narrationSrt(scene)`
+  pure interface; the stub returns `null`, so the checkbox renders
+  disabled with "unavailable for this scene" until the narration
+  stream's implementation replaces the stub at integration. When it
+  returns text, ticking the box downloads both files after the media
+  file, each toasted.
+- **3D scenes** export through the existing frame sampler (Three
+  composite, see Caps above); transparent + 3D refuses visibly with
+  `unsupported`. 3D determinism is the renderer stream's concern.
+- **Android real download** (Tauri `save_export_file` → Downloads,
+  toast shows the path) is unit-tested at the port seam and proven on
+  web by `e2e/export-download.spec.ts` download-event assertions;
+  the on-device path still needs Jo's retest on the realme.
+- Media filename date is the UTC date of the manifest timestamp, so
+  filename and manifest always agree; UI exports use the local date.
