@@ -43,6 +43,9 @@ export function NarrationPanel(props: {
     <section className="narration-panel" data-testid="narration-panel" aria-label="Narration">
       <div className="narration-head">
         <span className="narration-kicker">Narration</span>
+        <span className="narration-engine" data-testid="narration-engine">
+          {voice.ttsStatus === null ? "Checking speech engine…" : voice.ttsStatus.label}
+        </span>
         <span className="narration-status" data-testid="narration-status">
           {statusText} (≈{Math.round(estimatedSeconds)}s at current rate, estimated)
         </span>
@@ -96,15 +99,18 @@ export function NarrationPanel(props: {
           aria-expanded={scriptsOpen}
           onClick={() => setScriptsOpen(!scriptsOpen)}
         >
-          {scriptsOpen ? "Hide scripts" : "Edit scripts"}
+          {scriptsOpen ? "Hide voice & scripts" : "Voice & scripts"}
         </button>
       </div>
-      <NarrationVoiceControls
-        settings={voice.settings}
-        update={voice.update}
-        voices={voice.voices}
-        status={voice.ttsStatus}
-      />
+      {scriptsOpen && (
+        <NarrationVoiceControls
+          settings={voice.settings}
+          update={voice.update}
+          voices={voice.voices}
+          status={voice.ttsStatus}
+          idPrefix="narration-voice"
+        />
+      )}
       {scriptsOpen &&
         textBlocks.map((block) => (
           <NarrationBlockEditor
@@ -114,11 +120,13 @@ export function NarrationPanel(props: {
             onArtifactChange={props.onArtifactChange}
           />
         ))}
-      <p className="narration-export-note">
-        Narration audio itself can&apos;t be captured reliably in the browser, so exports carry the
-        narration script (.txt) and timed subtitles (.srt, estimated timings) instead of a voice
-        track.
-      </p>
+      {scriptsOpen && (
+        <p className="narration-export-note">
+          Narration audio itself can&apos;t be captured reliably in the browser, so exports carry
+          the narration script (.txt) and timed subtitles (.srt, estimated timings) instead of a
+          voice track.
+        </p>
+      )}
     </section>
   );
 }

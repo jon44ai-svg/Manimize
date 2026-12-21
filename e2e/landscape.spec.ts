@@ -40,6 +40,9 @@ for (const viewport of [
       await openChat(page, mock.port);
       // Split view: composer and stage visible at the same time.
       await expect(page.getByTestId("chat-input")).toBeVisible();
+      // Narration panel sits above the blocks; scroll the stage slot so
+      // the viewport-gated diagram mounts, then it shares the split.
+      await page.getByTestId("stage-slot").scrollIntoViewIfNeeded();
       await expect(page.getByTestId("scene-stage")).toBeVisible();
       // Side rail: nav stacked at the left edge, not a bottom bar.
       const navChat = await boxOf(page.getByTestId("nav-chat"));

@@ -6,7 +6,7 @@ import { renameDiagramBlock } from "./artifactBlocks";
 
 const noop = (): void => undefined;
 /** Mount a diagram's stage this far before it scrolls into view. */
-const STAGE_MOUNT_ROOT_MARGIN = "240px";
+const STAGE_MOUNT_ROOT_MARGIN = "900px";
 
 /**
  * Diagram block body: rename field + SceneStage wholesale (canvas,
@@ -90,6 +90,15 @@ function useStageGate(): {
       setNearViewport(true);
       return;
     }
+    // Root must be the scrollable ancestor: rootMargin cannot expand
+    // past an intermediate clip container, so a viewport root never
+    // mounts diagrams just below the stage slot's fold.
+    let root: Element | null = element.parentElement;
+    while (root !== null) {
+      const overflowY = getComputedStyle(root).overflowY;
+      if (overflowY === "auto" || overflowY === "scroll") break;
+      root = root.parentElement;
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
@@ -103,7 +112,7 @@ function useStageGate(): {
           setNearViewport(false);
         }
       },
-      { rootMargin: STAGE_MOUNT_ROOT_MARGIN },
+      { root, rootMargin: STAGE_MOUNT_ROOT_MARGIN },
     );
     observer.observe(element);
     return () => observer.disconnect();
