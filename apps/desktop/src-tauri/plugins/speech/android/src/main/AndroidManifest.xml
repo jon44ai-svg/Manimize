@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Library manifest for the speech plugin; merged into the app manifest
+  at APK build time (gen/android stays generated/gitignored).
+  RECORD_AUDIO is requested at runtime before dictation starts.
+  The <queries> entries are required on Android 11+ for
+  SpeechRecognizer.isRecognitionAvailable / TTS engine discovery.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+</manifest>

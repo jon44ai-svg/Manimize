@@ -48,3 +48,15 @@ pub const MAX_SAVE_FILENAME_ATTEMPTS: usize = 100;
 /// app storage and returns that path instead of failing silently.
 #[cfg(target_os = "android")]
 pub const ANDROID_PUBLIC_DOWNLOAD_DIR: &str = "/storage/emulated/0/Download";
+
+/// Native speech (`speech_*` commands, wave 4) caps. Mirrors
+/// `MAX_SPEAK_CHARS` / rate / pitch bounds in
+/// `apps/web/src/platform/speechConfig.ts`; keep in step by hand.
+pub const MAX_SPEAK_CHARS: usize = 20_000;
+pub const MIN_SPEECH_RATE: f64 = 0.5;
+pub const MAX_SPEECH_RATE: f64 = 2.0;
+pub const MIN_SPEECH_PITCH: f64 = 0.5;
+pub const MAX_SPEECH_PITCH: f64 = 1.5;
+/// Only languages the UI offers; anything else is rejected, not
+/// silently mapped to a default voice.
+pub const SPEECH_LANGUAGES: [&str; 2] = ["en-US", "he-IL"];
