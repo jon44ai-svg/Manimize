@@ -13,7 +13,12 @@ export function toUiArtifact(core: CoreArtifact): Artifact {
     updatedAt: core.metadata.updatedAt,
     blocks: core.blocks.map((block) =>
       block.kind === "text"
-        ? { kind: "text" as const, id: block.id, markdown: block.markdown }
+        ? {
+            kind: "text" as const,
+            id: block.id,
+            markdown: block.markdown,
+            ...(block.narration === undefined ? {} : { narration: block.narration }),
+          }
         : {
             kind: "diagram" as const,
             id: block.id,
@@ -34,7 +39,12 @@ export function fromUiArtifact(ui: Artifact): CoreArtifact {
     metadata: { createdAt: ui.createdAt, updatedAt: new Date().toISOString() },
     blocks: ui.blocks.map((block) =>
       block.kind === "text"
-        ? { kind: "text" as const, id: block.id, markdown: block.markdown }
+        ? {
+            kind: "text" as const,
+            id: block.id,
+            markdown: block.markdown,
+            ...(block.narration === undefined ? {} : { narration: block.narration }),
+          }
         : { kind: "diagram" as const, id: block.id, title: block.title, scene: block.scene },
     ),
   };
