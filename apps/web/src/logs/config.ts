@@ -16,7 +16,8 @@ export const LOG_IMPORT_MAX_ENTRIES = 1_000;
 /** Export envelope identity; import validates both fields exactly. */
 export const LOG_EXPORT_FORMAT = "manimize.logs";
 export const LOG_EXPORT_VERSION = 1;
-export const LOG_EXPORT_FILENAME = "manimize-logs.json";
+/** Filename stem; the download adds the date: manimize-logs-YYYY-MM-DD.json. */
+export const LOG_EXPORT_FILENAME_STEM = "manimize-logs";
 /** Replacement text wherever a secret pattern is scrubbed. */
 export const REDACTED = "[redacted]";
 /** How long export buttons show their outcome ("Shared", "Copied", …). */

@@ -1,7 +1,7 @@
-import { saveFile } from "../platform/index";
+import { datedExportFilename, saveFile } from "../platform/index";
 import type { SaveFileResult } from "../platform/index";
 import { projectStore, type ChatProject } from "../storage/index";
-import { EXPORT_FILENAME } from "./config";
+import { EXPORT_FILENAME_STEM } from "./config";
 import { normalizeProject } from "./normalizeStorage";
 import { conversationTitle } from "./sessionMessages";
 import type { ConversationSummary, ProjectSnapshot } from "./types";
@@ -112,7 +112,7 @@ export async function deleteStoredConversation(id: string): Promise<void> {
  * Android WebView ignores those). Caller toasts the result. */
 export function downloadProjectExport(snapshot: ProjectSnapshot): Promise<SaveFileResult> {
   return saveFile({
-    filename: EXPORT_FILENAME,
+    filename: datedExportFilename(snapshot.scene.title || EXPORT_FILENAME_STEM, "json", new Date()),
     mimeType: "application/json",
     data: JSON.stringify(snapshot, null, 2),
   });

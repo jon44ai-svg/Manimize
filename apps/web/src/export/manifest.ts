@@ -17,8 +17,16 @@ function slugifyTitle(title: string): string {
   return slug.length > 0 ? slug : "manimize-scene";
 }
 
-export function exportFilename(title: string, format: ExportSettings["format"]): string {
-  return `${slugifyTitle(title)}.${format}`;
+/**
+ * `<title-slug>-YYYY-MM-DD.<format>`; the date is the UTC date part of
+ * the manifest timestamp so filename and manifest always agree.
+ */
+export function exportFilename(
+  title: string,
+  format: ExportSettings["format"],
+  exportedAtIso: string,
+): string {
+  return `${slugifyTitle(title)}-${exportedAtIso.slice(0, 10)}.${format}`;
 }
 
 /**

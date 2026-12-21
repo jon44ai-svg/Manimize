@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SceneStage } from "../chat/SceneStage";
 import type { ArtifactBlock, ArtifactDiagramBlock as DiagramBlock } from "./artifactAdapter";
+import type { NarrationArtifactInput } from "./narrationScript";
 import { renameDiagramBlock } from "./artifactBlocks";
 
 const noop = (): void => undefined;
@@ -21,6 +22,7 @@ const STAGE_MOUNT_ROOT_MARGIN = "240px";
  */
 export function ArtifactDiagramBlock(props: {
   readonly block: DiagramBlock;
+  readonly narrationArtifact?: NarrationArtifactInput | null;
   onChange(block: ArtifactBlock): void;
 }) {
   const { block } = props;
@@ -51,6 +53,7 @@ export function ArtifactDiagramBlock(props: {
         {stageGate.nearViewport ? (
           <SceneStage
             scene={block.scene}
+            narrationArtifact={props.narrationArtifact ?? null}
             previewScene={null}
             canUndo={false}
             canRedo={false}

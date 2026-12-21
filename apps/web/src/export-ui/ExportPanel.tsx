@@ -1,48 +1,43 @@
 import { useEffect, useRef, useState } from "react";
 import { effectiveDurationSeconds, type Scene } from "@manimize/ir";
 import type { ViewTransform } from "../chat/viewTransform";
-import { DEFAULT_ASPECT, DEFAULT_FORMAT, DEFAULT_FPS, DEFAULT_PRESET } from "./config";
-import { ExportFields } from "./ExportFields";
+import { showToast } from "../platform/index";
+import { FORMAT_LABELS } from "./config";
+import type { NarrationArtifactInput } from "../artifact-ui/narrationScript";
+import { narrationAvailable, narrationTextsFor } from "./narrationExport";
+import { useExportDownload } from "./useExportDownload";
+import { ExportFields, NarrationToggle } from "./ExportFields";
 import { ExportResultActions } from "./ExportResultActions";
 import { ShareLinkSection } from "./ShareLinkSection";
-import { trimError, type ExportChoices } from "./settings";
+import { defaultExportChoices, trimError, type ExportChoices } from "./settings";
 import { useExportJob } from "./useExportJob";
 
 /**
- * Export + share panel. Desktop: card under the stage controls. Phone:
- * bottom sheet above the bottom nav (chat.css). The share link and the
- * exported file carry the scene/media only — never keys or chat text.
+ * Unified export + share panel: format, size/fps, narration sidecars,
+ * one primary Download (encode -> save via platform port -> toast),
+ * cancel while encoding, re-download/manifest/share/share-link rows.
+ * Phone: bottom sheet (chat.css). Never carries keys or chat text.
  */
 
 export interface ExportPanelProps {
   readonly scene: Scene;
+  readonly narrationArtifact?: NarrationArtifactInput | null;
   readonly params: Readonly<Record<string, number>>;
   readonly view: ViewTransform;
   readonly pngAtSeconds: number;
   onClose(): void;
 }
 
-function defaultChoices(durationSeconds: number): ExportChoices {
-  return {
-    format: DEFAULT_FORMAT,
-    preset: DEFAULT_PRESET,
-    aspect: DEFAULT_ASPECT,
-    fps: DEFAULT_FPS,
-    trimStartSeconds: 0,
-    trimEndSeconds: durationSeconds,
-    transparentBackground: false,
-    doubleScale: false,
-  };
-}
-
 export function ExportPanel(props: ExportPanelProps) {
   const duration = effectiveDurationSeconds(props.scene);
-  const [choices, setChoices] = useState<ExportChoices>(() => defaultChoices(duration));
+  const [choices, setChoices] = useState<ExportChoices>(() => defaultExportChoices(duration));
+  const [includeNarration, setIncludeNarration] = useState(false);
   const job = useExportJob(true);
+  const narration = narrationTextsFor(props.narrationArtifact ?? null);
+  const canNarrate = narrationAvailable(narration);
   const panelRef = useRef<HTMLElement>(null);
 
-  // Desktop card opens below the stage; bring it into view. The phone
-  // bottom sheet is fixed-position and needs no scrolling.
+  // Desktop card opens below the stage; phone sheet is fixed.
   useEffect(() => {
     if (window.matchMedia("(min-width: 761px)").matches) {
       panelRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -64,6 +59,12 @@ export function ExportPanel(props: ExportPanelProps) {
     progress !== null && progress.framesTotal > 0
       ? Math.round((progress.framesDone / progress.framesTotal) * 100)
       : 0;
+
+  useExportDownload(job, props.scene.title, narration, includeNarration);
+  const cancelExport = () => {
+    job.cancel();
+    showToast("info", "Export cancelled.");
+  };
 
   return (
     <section
@@ -91,6 +92,12 @@ export function ExportPanel(props: ExportPanelProps) {
         disabled={running}
         onChange={(patch) => setChoices((prev) => ({ ...prev, ...patch }))}
       />
+      <NarrationToggle
+        includeNarration={includeNarration}
+        narrationAvailable={canNarrate}
+        disabled={running}
+        onChange={setIncludeNarration}
+      />
       {invalidTrim !== null && <p className="export-error">{invalidTrim}</p>}
       {job.state.phase === "error" && (
         <p className="export-error" data-testid="export-error">
@@ -108,7 +115,7 @@ export function ExportPanel(props: ExportPanelProps) {
           <span>
             {progress === null
               ? "Starting…"
-              : `${progress.phase} ${progress.framesDone}/${progress.framesTotal} frames`}
+              : `${progress.phase} ${progressPercent}% (${progress.framesDone}/${progress.framesTotal} frames)`}
           </span>
         </div>
       )}
@@ -128,11 +135,11 @@ export function ExportPanel(props: ExportPanelProps) {
               })
             }
           >
-            Export
+            Download {FORMAT_LABELS[choices.format]}
           </button>
         )}
         {running && (
-          <button type="button" data-testid="export-cancel" onClick={job.cancel}>
+          <button type="button" data-testid="export-cancel" onClick={cancelExport}>
             Cancel export
           </button>
         )}

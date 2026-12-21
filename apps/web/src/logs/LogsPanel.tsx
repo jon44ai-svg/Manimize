@@ -102,28 +102,40 @@ function LogsExportActions(props: {
   onOutcome(outcome: LogExportOutcome): void;
   onClear(): void;
 }) {
+  // Busy state: saving is near-instant on web but a Tauri invoke on
+  // Android; disable + label so a tap never looks ignored.
+  const [busy, setBusy] = useState<string | null>(null);
+  const run = (label: string, action: () => Promise<LogExportOutcome>) => {
+    setBusy(label);
+    void action()
+      .then(props.onOutcome)
+      .finally(() => setBusy(null));
+  };
   return (
     <div className="logs-panel-actions">
       <button
         type="button"
         data-testid="logs-download"
-        onClick={() => void downloadLogs().then(props.onOutcome)}
+        disabled={busy !== null}
+        onClick={() => run("download", downloadLogs)}
       >
-        Download
+        {busy === "download" ? "Downloading…" : "Download"}
       </button>
       <button
         type="button"
         data-testid="logs-share"
-        onClick={() => void shareLogs().then(props.onOutcome)}
+        disabled={busy !== null}
+        onClick={() => run("share", shareLogs)}
       >
-        Share
+        {busy === "share" ? "Sharing…" : "Share"}
       </button>
       <button
         type="button"
         data-testid="logs-copy"
-        onClick={() => void copyLogs().then(props.onOutcome)}
+        disabled={busy !== null}
+        onClick={() => run("copy", copyLogs)}
       >
-        Copy
+        {busy === "copy" ? "Copying…" : "Copy"}
       </button>
       <button type="button" data-testid="logs-clear" onClick={props.onClear}>
         Clear

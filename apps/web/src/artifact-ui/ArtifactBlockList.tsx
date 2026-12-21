@@ -23,6 +23,7 @@ export function ArtifactBlockList(props: {
         <ArtifactBlockCard
           key={block.id}
           block={block}
+          narrationArtifact={artifact}
           index={index}
           total={artifact.blocks.length}
           onMove={(direction) => props.onArtifactChange(moveBlock(artifact, block.id, direction))}

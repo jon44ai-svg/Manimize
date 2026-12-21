@@ -1,6 +1,12 @@
-import { canShareFile, copyText, saveFile, shareFile } from "../platform/index";
+import {
+  canShareFile,
+  copyText,
+  datedExportFilename,
+  saveFile,
+  shareFile,
+} from "../platform/index";
 import type { SaveFileRequest, SaveFileResult } from "../platform/index";
-import { LOG_EXPORT_FILENAME } from "./config";
+import { LOG_EXPORT_FILENAME_STEM } from "./config";
 import { logStore } from "./store";
 import { exportLogsJsonText } from "./transfer";
 import type { LogEntryInput } from "./types";
@@ -20,13 +26,18 @@ export function exportLogsJson(): string {
   return exportLogsJsonText(logStore.entries());
 }
 
+/** Dated at click time so repeat exports never collide in Downloads. */
+function logsExportFilename(date: Date = new Date()): string {
+  return datedExportFilename(LOG_EXPORT_FILENAME_STEM, "json", date);
+}
+
 function logsRequest(json: string): SaveFileRequest {
-  return { filename: LOG_EXPORT_FILENAME, mimeType: "application/json", data: json };
+  return { filename: logsExportFilename(), mimeType: "application/json", data: json };
 }
 
 /** True when Web Share can take the log export as a file. */
 export function canShareLogs(): boolean {
-  return canShareFile(LOG_EXPORT_FILENAME, "application/json");
+  return canShareFile(logsExportFilename(), "application/json");
 }
 
 export function downloadLogs(json: string = exportLogsJson()): Promise<LogExportOutcome> {

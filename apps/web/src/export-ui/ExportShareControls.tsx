@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Scene } from "@manimize/ir";
+import type { NarrationArtifactInput } from "../artifact-ui/narrationScript";
 import type { ViewTransform } from "../chat/viewTransform";
 import { ExportPanel } from "./ExportPanel";
 
@@ -11,6 +12,7 @@ import { ExportPanel } from "./ExportPanel";
 
 export interface ExportShareControlsProps {
   readonly scene: Scene;
+  readonly narrationArtifact?: NarrationArtifactInput | null;
   readonly params: Readonly<Record<string, number>>;
   readonly view: ViewTransform;
   readonly pngAtSeconds: number;
@@ -41,6 +43,7 @@ export function ExportShareControls(props: ExportShareControlsProps) {
       {panelOpen && (
         <ExportPanel
           scene={props.scene}
+          narrationArtifact={props.narrationArtifact ?? null}
           params={props.params}
           view={props.view}
           pngAtSeconds={props.pngAtSeconds}

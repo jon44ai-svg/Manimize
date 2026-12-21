@@ -2,9 +2,11 @@ import type { ArtifactBlock } from "./artifactAdapter";
 import { ArtifactDiagramBlock } from "./ArtifactDiagramBlock";
 import { ArtifactTextBlock } from "./ArtifactTextBlock";
 import type { BlockMoveDirection } from "./artifactBlocks";
+import type { NarrationArtifactInput } from "./narrationScript";
 
 export interface ArtifactBlockCardProps {
   readonly block: ArtifactBlock;
+  readonly narrationArtifact?: NarrationArtifactInput | null;
   readonly index: number;
   readonly total: number;
   onMove(direction: BlockMoveDirection): void;
@@ -63,7 +65,11 @@ export function ArtifactBlockCard(props: ArtifactBlockCardProps) {
       {block.kind === "text" ? (
         <ArtifactTextBlock block={block} onChange={props.onChange} />
       ) : (
-        <ArtifactDiagramBlock block={block} onChange={props.onChange} />
+        <ArtifactDiagramBlock
+          block={block}
+          narrationArtifact={props.narrationArtifact ?? null}
+          onChange={props.onChange}
+        />
       )}
     </article>
   );

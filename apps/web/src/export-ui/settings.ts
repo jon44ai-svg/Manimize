@@ -1,4 +1,8 @@
 import {
+  DEFAULT_ASPECT,
+  DEFAULT_FORMAT,
+  DEFAULT_FPS,
+  DEFAULT_PRESET,
   GIF_MAX_FPS,
   PRESET_SHORT_EDGE_PIXELS,
   type ExportAspect,
@@ -68,5 +72,19 @@ export function settingsFromChoices(choices: ExportChoices): ExportSettings {
     trimEndSeconds: choices.trimEndSeconds,
     transparentBackground: choices.format === "png" && choices.transparentBackground,
     scale: choices.format === "png" && choices.doubleScale ? 2 : 1,
+  };
+}
+
+/** Panel defaults: full-duration trim, no transparency/2x. */
+export function defaultExportChoices(durationSeconds: number): ExportChoices {
+  return {
+    format: DEFAULT_FORMAT,
+    preset: DEFAULT_PRESET,
+    aspect: DEFAULT_ASPECT,
+    fps: DEFAULT_FPS,
+    trimStartSeconds: 0,
+    trimEndSeconds: durationSeconds,
+    transparentBackground: false,
+    doubleScale: false,
   };
 }

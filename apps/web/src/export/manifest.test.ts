@@ -54,8 +54,14 @@ describe("manifest", () => {
   });
 
   it("slugifies filenames", () => {
-    expect(exportFilename("Test Scene!", "mp4")).toBe("test-scene.mp4");
-    expect(exportFilename("y = √(x³)", "png")).toBe("y-x3.png");
-    expect(exportFilename("!!!", "gif")).toBe("manimize-scene.gif");
+    expect(exportFilename("Test Scene!", "mp4", "2026-12-21T10:00:00.000Z")).toBe(
+      "test-scene-2026-12-21.mp4",
+    );
+    expect(exportFilename("y = √(x³)", "png", "2026-12-21T10:00:00.000Z")).toBe(
+      "y-x3-2026-12-21.png",
+    );
+    expect(exportFilename("!!!", "gif", "2026-12-21T10:00:00.000Z")).toBe(
+      "manimize-scene-2026-12-21.gif",
+    );
   });
 });

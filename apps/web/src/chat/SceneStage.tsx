@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { effectiveDurationSeconds, sceneToFrame, type Scene } from "@manimize/ir";
+import type { NarrationArtifactInput } from "../artifact-ui/narrationScript";
 import { ExportShareControls } from "../export-ui/ExportShareControls";
 import { useStageRenderer, STAGE_HEIGHT, STAGE_WIDTH } from "./useStageRenderer";
 import { SceneSliders, defaultSceneParams } from "./SceneSliders";
@@ -9,6 +10,7 @@ import { IDENTITY_VIEW, VIEW_ZOOM_STEP, zoomView, type ViewTransform } from "./v
 
 export interface SceneStageProps {
   readonly scene: Scene;
+  readonly narrationArtifact?: NarrationArtifactInput | null;
   readonly previewScene: Scene | null;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
@@ -131,6 +133,7 @@ export function SceneStage(props: SceneStageProps) {
       </div>
       <ExportShareControls
         scene={displayed}
+        narrationArtifact={props.narrationArtifact ?? null}
         params={params}
         view={view}
         pngAtSeconds={renderer.time}

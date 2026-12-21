@@ -112,3 +112,32 @@ export function ExportFields(props: ExportFieldsProps) {
     </div>
   );
 }
+
+export interface NarrationToggleProps {
+  readonly includeNarration: boolean;
+  /** False when the scene has no narration script (honest disabled). */
+  readonly narrationAvailable: boolean;
+  readonly disabled: boolean;
+  onChange(include: boolean): void;
+}
+
+/** "Include narration script (.txt + .srt)" sidecar toggle. */
+export function NarrationToggle(props: NarrationToggleProps) {
+  return (
+    <label className="export-toggle">
+      <input
+        type="checkbox"
+        data-testid="export-narration"
+        checked={props.includeNarration && props.narrationAvailable}
+        disabled={props.disabled || !props.narrationAvailable}
+        onChange={(event) => props.onChange(event.target.checked)}
+      />
+      <span>
+        Include narration script (.txt + .srt)
+        {!props.narrationAvailable && (
+          <span className="export-note"> — unavailable for this scene</span>
+        )}
+      </span>
+    </label>
+  );
+}

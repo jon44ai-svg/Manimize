@@ -24,7 +24,9 @@ test("phone: export downloads .manimize.json; import preview adopt/cancel/invali
   const downloadPromise = page.waitForEvent("download", { timeout: 30_000 });
   await page.getByTestId("artifact-export").tap();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe("circles-explained.manimize.json");
+  expect(download.suggestedFilename()).toMatch(
+    /^circles-explained-\d{4}-\d{2}-\d{2}\.manimize\.json$/,
+  );
   await expect(page.getByTestId("artifact-status")).toContainText("Exported");
   const downloadPath = await download.path();
   if (downloadPath === null) throw new Error("download has no path");
