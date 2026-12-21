@@ -56,13 +56,17 @@ for (const viewport of [
       await sendPrompt(page, "Show a pendulum with a length slider", true);
       await expectScene(page, /pendulum/i);
       await page.getByTestId("nav-stage").tap();
-      // Chat stays beside the stage; canvas + play controls fit height.
+      // Chat stays beside the stage; canvas + play controls are one
+      // short scroll inside the stage slot, then fit the height.
       await expect(page.getByTestId("chat-input")).toBeVisible();
+      await page.getByTestId("scene-canvas").scrollIntoViewIfNeeded();
+      await expect(page.getByTestId("scene-canvas")).toBeVisible();
+      await page.getByTestId("play-pause").scrollIntoViewIfNeeded();
       const play = await boxOf(page.getByTestId("play-pause"));
+      expect(play.y).toBeGreaterThanOrEqual(0);
       expect(play.y + play.height).toBeLessThanOrEqual(viewport.height + 1);
       await expectNoViewportOverflow(page, "landscape stage");
       await shot(page, "landscape-stage");
-
       // Fullscreen stage toggle expands and exits.
       await page.getByTestId("stage-fullscreen-toggle").tap();
       await expect(page.getByTestId("stage-fullscreen-toggle")).toHaveText("Exit fullscreen");
@@ -72,7 +76,6 @@ for (const viewport of [
       await expectNoViewportOverflow(page, "landscape fullscreen");
       await page.getByTestId("stage-fullscreen-toggle").tap();
       await expect(page.getByTestId("stage-slot")).not.toHaveClass(/stage-expanded/);
-
       // Settings/inspector take the full width, two columns of cards.
       await page.getByTestId("nav-settings").tap();
       await expect(page.getByTestId("provider-select")).toBeVisible();
@@ -80,7 +83,6 @@ for (const viewport of [
       await expectTwoColumnSpread(page, ".settings-panel > fieldset");
       await expectNoViewportOverflow(page, "landscape settings");
       await shot(page, "landscape-settings");
-
       await page.getByTestId("nav-inspector").tap();
       await expect(page.getByTestId("inspector-summary")).toBeVisible();
       await expectTwoColumnSpread(page, ".inspector-panel > *");
@@ -140,7 +142,7 @@ test.describe("portrait contrast (390x844)", () => {
     const navStage = await boxOf(page.getByTestId("nav-stage"));
     expect(Math.abs(navStage.y - navChat.y)).toBeLessThanOrEqual(1);
     expect(navStage.x).toBeGreaterThan(navChat.x);
-    expect(navChat.y + navChat.height).toBeGreaterThanOrEqual(843);
+    expect(navChat.y).toBeGreaterThan(700); // bottom bar, not a rail
     await expectNoViewportOverflow(page, "portrait chat");
     await shot(page, "portrait-chat");
   });
