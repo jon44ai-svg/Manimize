@@ -71,3 +71,7 @@ Jo verbatim asks recorded in docs/DECISIONS.md (same timestamp): toggleable prov
 
 ## 2026-12-20 09:20 IST — wave 3 requirements
 Jo verbatim recorded in docs/DECISIONS.md (same timestamp): logs export must work on Android; mobile UI 100% optimized; export/import artifact file; artifact contains multiple diagrams + text explanations; artifact prompt injected after system prompt and custom user prompt/customization.
+
+## 2026-12-21 11:09 IST — Wave 4 requirements (Jo verbatim)
+
+"Improve the ui on landscape. plan user flows. Enable 3d rendering and color, narration, speech recognition for transcribing prompts, export with download"

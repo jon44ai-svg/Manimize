@@ -288,6 +288,7 @@
 }
 
 .scene-stage {
+  position: relative;
   touch-action: none;
   cursor: grab;
   border-radius: 8px;
@@ -298,13 +299,27 @@
   cursor: grabbing;
 }
 
+.scene-gl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+}
+
 .scene-canvas {
+  position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   background: #0f1115;
   border: 1px solid var(--chat-border);
   border-radius: 8px;
+}
+
+.scene-canvas-overlay {
+  background: transparent;
+  pointer-events: none;
 }
 
 .scene-controls {

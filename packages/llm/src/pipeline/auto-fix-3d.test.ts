@@ -3,8 +3,8 @@ import { isObject, type JsonObject } from "./json-value.js";
 import { sceneJsonSchema } from "./schema-json.js";
 import { autoFixScene } from "./scene-auto-fix.js";
 import { validateEnvelope } from "./validate-output.js";
-/* Wave-4 pre-repair. NEW-SCHEMA: ir here lacks 3D/palette/camera3d, so
- * tests assert the auto-fixed doc the coordinator ir integration validates. */
+/* Wave-4 pre-repair: tests assert the auto-fixed doc, and that the
+ * integrated ir schema validates a valid-per-new-schema 3D scene. */
 function sceneDoc(nodes: unknown[], extra: JsonObject = {}): JsonObject {
   const size = { width: 960, height: 540 };
   const timeline = { duration: 6, tracks: [] };
@@ -124,13 +124,13 @@ describe("valid-per-new-schema 3D scene", () => {
     expect(result.autoFixes).toEqual([]);
     expect(result.scene).toEqual({ ...envelope.scene, parameters: [] });
   });
-  it("NEW-SCHEMA: current ir validation rejects it until coordinator integrates ir", () => {
+  it("integrated ir validation accepts the valid-per-new-schema 3D scene", () => {
     const result = validateEnvelope(envelope, {
       currentScene: null,
       expressionChecker: null,
       repairBaseScene: null,
     });
-    expect(result.ok).toBe(false);
+    expect(result.ok).toBe(true);
   });
   it("JSON schema advertises 3D kinds, palette and camera3d", () => {
     const text = JSON.stringify(sceneJsonSchema);

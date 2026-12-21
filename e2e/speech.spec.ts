@@ -31,7 +31,10 @@ async function mockSpeech(page: Page): Promise<void> {
       voice: unknown = null;
       onend: (() => void) | null = null;
       onerror: ((event: { error: string }) => void) | null = null;
-      constructor(readonly text: string) {}
+      readonly text: string;
+      constructor(text: string) {
+        this.text = text;
+      }
     }
     Object.defineProperty(window, "SpeechSynthesisUtterance", { value: FakeUtterance });
     Object.defineProperty(window, "speechSynthesis", {

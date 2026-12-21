@@ -4,9 +4,10 @@ import type { NarrationArtifactInput } from "../artifact-ui/narrationScript";
 import { ExportShareControls } from "../export-ui/ExportShareControls";
 import { useStageRenderer, STAGE_HEIGHT, STAGE_WIDTH } from "./useStageRenderer";
 import { SceneSliders, defaultSceneParams } from "./SceneSliders";
+import { StageHistoryZoomControls } from "./StageHistoryZoomControls";
 import { TimelinePanel } from "./TimelinePanel";
 import { useViewGestures } from "./useViewGestures";
-import { IDENTITY_VIEW, VIEW_ZOOM_STEP, zoomView, type ViewTransform } from "./viewTransform";
+import { IDENTITY_VIEW, type ViewTransform } from "./viewTransform";
 
 export interface SceneStageProps {
   readonly scene: Scene;
@@ -35,7 +36,6 @@ export function SceneStage(props: SceneStageProps) {
   };
   const [params, setParams] = useState<Record<string, number>>(() => defaultSceneParams(displayed));
   const [view, setView] = useState<ViewTransform>(IDENTITY_VIEW);
-
   // New source scene: reset view, keep surviving slider values. Keyed on
   // the source, not `displayed`, so timeline edits don't reset the view.
   const sourceScene = props.previewScene ?? props.scene;
@@ -52,7 +52,6 @@ export function SceneStage(props: SceneStageProps) {
     setParams(next);
     setView(IDENTITY_VIEW);
   }
-
   // Renderer clocks timeline.duration: give playback duration (duration/tempo).
   const playbackDuration = effectiveDurationSeconds(displayed);
   const playbackScene = useMemo<Scene>(
@@ -63,7 +62,6 @@ export function SceneStage(props: SceneStageProps) {
   const bounds = useMemo(() => sceneToFrame(displayed, params).bounds, [displayed, params]);
   const getBounds = useCallback(() => bounds, [bounds]);
   const gestures = useViewGestures(view, setView, getBounds);
-
   return (
     <section className="scene-stage-panel" aria-label="Stage">
       <div className="scene-stage-head">
@@ -75,14 +73,23 @@ export function SceneStage(props: SceneStageProps) {
         data-testid="scene-stage"
         role="img"
         aria-label={`Rendered scene: ${displayed.title}. Drag to pan, pinch to zoom.`}
-        {...gestures}
+        {...(renderer.needs3d ? {} : gestures)}
       >
+        {renderer.needs3d && (
+          <canvas
+            ref={renderer.glCanvasRef}
+            data-testid="scene-gl-canvas"
+            width={STAGE_WIDTH}
+            height={STAGE_HEIGHT}
+            className="scene-gl-canvas"
+          />
+        )}
         <canvas
           ref={renderer.canvasRef}
           data-testid="scene-canvas"
           width={STAGE_WIDTH}
           height={STAGE_HEIGHT}
-          className="scene-canvas"
+          className={renderer.needs3d ? "scene-canvas scene-canvas-overlay" : "scene-canvas"}
         />
       </div>
       <div className="scene-controls">
@@ -103,34 +110,13 @@ export function SceneStage(props: SceneStageProps) {
           {renderer.time.toFixed(1)}s / {renderer.duration.toFixed(0)}s
         </span>
       </div>
-      <div className="scene-controls">
-        <button type="button" data-testid="undo" disabled={!props.canUndo} onClick={props.onUndo}>
-          Undo
-        </button>
-        <button type="button" data-testid="redo" disabled={!props.canRedo} onClick={props.onRedo}>
-          Redo
-        </button>
-        <span className="scene-controls-spacer" />
-        <button
-          type="button"
-          data-testid="zoom-out"
-          aria-label="Zoom out"
-          onClick={() => setView((prev) => zoomView(prev, 1 / VIEW_ZOOM_STEP))}
-        >
-          −
-        </button>
-        <button
-          type="button"
-          data-testid="zoom-in"
-          aria-label="Zoom in"
-          onClick={() => setView((prev) => zoomView(prev, VIEW_ZOOM_STEP))}
-        >
-          +
-        </button>
-        <button type="button" data-testid="reset-view" onClick={() => setView(IDENTITY_VIEW)}>
-          Reset view
-        </button>
-      </div>
+      <StageHistoryZoomControls
+        canUndo={props.canUndo}
+        canRedo={props.canRedo}
+        onUndo={props.onUndo}
+        onRedo={props.onRedo}
+        onViewChange={setView}
+      />
       <ExportShareControls
         scene={displayed}
         narrationArtifact={props.narrationArtifact ?? null}

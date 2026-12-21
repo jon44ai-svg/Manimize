@@ -27,7 +27,6 @@ export interface ExportPanelProps {
   readonly pngAtSeconds: number;
   onClose(): void;
 }
-
 export function ExportPanel(props: ExportPanelProps) {
   const duration = effectiveDurationSeconds(props.scene);
   const [choices, setChoices] = useState<ExportChoices>(() => defaultExportChoices(duration));
@@ -36,14 +35,12 @@ export function ExportPanel(props: ExportPanelProps) {
   const narration = narrationTextsFor(props.narrationArtifact ?? null);
   const canNarrate = narrationAvailable(narration);
   const panelRef = useRef<HTMLElement>(null);
-
   // Desktop card opens below the stage; phone sheet is fixed.
   useEffect(() => {
     if (window.matchMedia("(min-width: 761px)").matches) {
       panelRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
   }, []);
-
   // A new scene resets the trim window to its full duration.
   const [previousDuration, setPreviousDuration] = useState(duration);
   if (duration !== previousDuration) {
