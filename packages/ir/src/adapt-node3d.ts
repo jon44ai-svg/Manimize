@@ -56,7 +56,7 @@ export function adaptNode3d(
         ...base,
         kind: "points3d",
         items,
-        ...(node.size !== undefined ? { size: node.size } : {}),
+        ...(node.radius !== undefined ? { radius: node.radius } : {}),
         ...(node.colormap !== undefined || values.length > 0
           ? { colormap: node.colormap ?? palette }
           : {}),
@@ -83,17 +83,23 @@ export function adaptNode3d(
       return sampleCurve(node, params, defaults, palette);
     case "solid3d": {
       const scale = node.transform.scale;
-      const dims = node.dimensions;
+      const dims =
+        node.size === undefined
+          ? undefined
+          : typeof node.size === "number"
+            ? ([node.size, node.size, node.size] as const)
+            : node.size;
       return {
         ...base,
         kind: "solid3d",
         shape: node.shape,
         center: transformPoint3(node, node.center),
-        radius: (node.radius ?? 1) * Math.abs(scale[0]),
+        radius:
+          (node.radius ?? (typeof node.size === "number" ? node.size : 1)) * Math.abs(scale[0]),
         height: (node.height ?? 2) * Math.abs(scale[2]),
         ...(dims !== undefined
           ? {
-              dimensions: [
+              size: [
                 dims[0] * Math.abs(scale[0]),
                 dims[1] * Math.abs(scale[1]),
                 dims[2] * Math.abs(scale[2]),

@@ -32,7 +32,9 @@ describe("3D authoring schema + semantic checks", () => {
       codes([{ kind: "axes3d", id: "a", xRange: [3, -3], yRange: [0, 1], zRange: [0, 1] }]),
     ).toContain("bad_range");
     expect(
-      codes([{ kind: "surface3d", id: "s", expression: "sin(z)", xRange: [0, 1], yRange: [0, 1] }]),
+      codes([
+        { kind: "surface3d", id: "s", expression: "sin(z)", xDomain: [0, 1], yDomain: [0, 1] },
+      ]),
     ).toContain("bad_expression");
     expect(
       codes([
@@ -40,9 +42,9 @@ describe("3D authoring schema + semantic checks", () => {
           kind: "surface3d",
           id: "s",
           expression: "x",
-          xRange: [0, 1],
-          yRange: [0, 1],
-          resolution: [128, 128],
+          xDomain: [0, 1],
+          yDomain: [0, 1],
+          samples: 128,
         },
       ]),
     ).not.toContain("cap_exceeded"); // 16384 <= 16641 budget
@@ -57,11 +59,11 @@ describe("3D authoring schema + semantic checks", () => {
           xExpression: "x",
           yExpression: "0",
           zExpression: "0",
-          parameterRange: [0, 1],
+          domain: [0, 1],
         },
       ]),
     ).toContain("bad_expression");
-    expect(codes([{ kind: "solid3d", id: "b", shape: "box", dimensions: [1, 0, 1] }])).toContain(
+    expect(codes([{ kind: "solid3d", id: "b", shape: "box", size: [1, 0, 1] }])).toContain(
       "bad_range",
     );
   });

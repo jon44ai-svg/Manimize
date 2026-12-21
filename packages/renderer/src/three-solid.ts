@@ -55,7 +55,7 @@ function solidGeometry(node: Solid3dNode): THREE.BufferGeometry {
     case "sphere":
       return new THREE.SphereGeometry(radius, segments, Math.max(8, segments / 2));
     case "box": {
-      const [dx, dy, dz] = node.dimensions ?? [1, 1, 1];
+      const [dx, dy, dz] = node.size ?? [1, 1, 1];
       // Three Y is math z, Three Z is math y.
       return new THREE.BoxGeometry(dx, dz, dy);
     }

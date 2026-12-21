@@ -47,14 +47,14 @@ export interface Surface3dNode extends NodeBase {
 export interface Point3dItem {
   readonly at: Vec3;
   readonly color?: string;
-  readonly size?: number;
+  readonly radius?: number;
   readonly value?: number;
 }
 
 export interface Points3dNode extends NodeBase {
   readonly kind: "points3d";
   readonly items: readonly Point3dItem[];
-  readonly size?: number;
+  readonly radius?: number;
   readonly colormap?: PaletteName;
   readonly valueRange?: Range3;
 }
@@ -84,7 +84,7 @@ export interface Solid3dNode extends NodeBase {
   readonly center: Vec3;
   readonly radius?: number;
   readonly height?: number;
-  readonly dimensions?: Vec3;
+  readonly size?: Vec3;
   readonly wireframe?: boolean;
 }
 

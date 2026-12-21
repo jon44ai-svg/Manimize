@@ -80,7 +80,7 @@ export function buildNodeObject(node: SceneNode, palette: PaletteName): THREE.Ob
       return new THREE.Points(
         pointsGeometry(node, palette),
         new THREE.PointsMaterial({
-          size: node.size ?? GEOMETRY_CONFIG.pointSize,
+          size: node.radius ?? GEOMETRY_CONFIG.pointSize,
           sizeAttenuation: true,
           vertexColors: true,
           transparent: nodeOpacity(node) < 1,

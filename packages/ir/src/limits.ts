@@ -22,3 +22,13 @@ export const IR_LIMITS = {
   /** Solid tessellation segments (sphere/cone/cylinder) in the renderer. */
   solidSegments: 32,
 } as const;
+
+/** Normalize surface3d `samples` (per-axis count or [nx, ny]) to a grid. */
+export function surfaceGridSize(
+  samples: number | readonly [number, number] | undefined,
+): readonly [number, number] {
+  if (samples === undefined) {
+    return [IR_LIMITS.surfaceResolutionDefault, IR_LIMITS.surfaceResolutionDefault];
+  }
+  return typeof samples === "number" ? [samples, samples] : samples;
+}

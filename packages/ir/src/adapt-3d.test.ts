@@ -44,9 +44,9 @@ describe("sceneToFrame 3D sampling", () => {
           kind: "surface3d",
           id: "s",
           expression: "1 / (x * x + y * y)",
-          xRange: [-1, 1],
-          yRange: [-1, 1],
-          resolution: [3, 3],
+          xDomain: [-1, 1],
+          yDomain: [-1, 1],
+          samples: 3,
         },
       ],
     });

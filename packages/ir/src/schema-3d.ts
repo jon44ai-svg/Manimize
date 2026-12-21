@@ -43,13 +43,16 @@ export const surface3dNodeSchema = z.strictObject({
   kind: z.literal("surface3d"),
   /** z = f(x, y); identifiers: x, y and declared parameters. */
   expression: expressionSchema,
-  xRange: rangeSchema,
-  yRange: rangeSchema,
-  /** Grid vertices per axis [nx, ny]; absent = IR_LIMITS default. */
-  resolution: z
-    .tuple([
+  xDomain: rangeSchema,
+  yDomain: rangeSchema,
+  /** Grid vertices per axis: one count, or [nx, ny]; absent = default. */
+  samples: z
+    .union([
       z.number().int().min(2).max(IR_LIMITS.surfaceResolutionMax),
-      z.number().int().min(2).max(IR_LIMITS.surfaceResolutionMax),
+      z.tuple([
+        z.number().int().min(2).max(IR_LIMITS.surfaceResolutionMax),
+        z.number().int().min(2).max(IR_LIMITS.surfaceResolutionMax),
+      ]),
     ])
     .optional(),
   /** Height gradient map; absent = the scene palette's ramp. */
@@ -64,8 +67,8 @@ export const points3dNodeSchema = z.strictObject({
   /** Per-point scalar for colormap coloring; length must match points. */
   values: z.array(z.number().finite()).max(IR_LIMITS.points3dMax).optional(),
   colormap: paletteSchema.optional(),
-  /** Point size in world units (attenuated); absent = renderer default. */
-  size: z.number().positive().finite().optional(),
+  /** Point radius in world units (attenuated); absent = renderer default. */
+  radius: z.number().positive().finite().optional(),
 });
 
 export const line3dNodeSchema = z.strictObject({
@@ -90,7 +93,8 @@ export const curve3dNodeSchema = z.strictObject({
   xExpression: expressionSchema,
   yExpression: expressionSchema,
   zExpression: expressionSchema,
-  parameterRange: rangeSchema,
+  /** Curve parameter interval for t. */
+  domain: rangeSchema,
   samples: z.number().int().min(2).max(IR_LIMITS.curveSamplesMax).optional(),
 });
 
@@ -103,8 +107,9 @@ export const solid3dNodeSchema = z.strictObject({
   radius: z.number().positive().finite().optional(),
   /** cone/cylinder height along z; absent = 2. */
   height: z.number().positive().finite().optional(),
-  /** box dimensions [dx, dy, dz]; absent = [1, 1, 1]. */
-  dimensions: vec3Schema.optional(),
+  /** Box size: [dx, dy, dz] or one uniform edge; absent = [1, 1, 1].
+   *  For sphere/cone/cylinder it is a fallback radius when radius absent. */
+  size: z.union([z.number().positive().finite(), vec3Schema]).optional(),
   wireframe: z.boolean().optional(),
 });
 

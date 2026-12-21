@@ -15,7 +15,7 @@ export {
   type Palette,
   type PaletteName,
 } from "./color.js";
-export { IR_LIMITS } from "./limits.js";
+export { IR_LIMITS, surfaceGridSize } from "./limits.js";
 export {
   SCENE_IR_VERSION,
   TEMPO_DEFAULT,

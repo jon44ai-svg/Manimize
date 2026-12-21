@@ -1,5 +1,5 @@
 import { parseExpression } from "./expression.js";
-import { IR_LIMITS } from "./limits.js";
+import { IR_LIMITS, surfaceGridSize } from "./limits.js";
 import type { Range, SceneNode } from "./schema.js";
 import type { SceneIssue } from "./validate.js";
 
@@ -63,20 +63,17 @@ export function node3dSemanticIssues(
       ];
     case "surface3d": {
       const issues = [
-        ...rangeIssue(node.xRange, `${base}.xRange`, "xRange"),
-        ...rangeIssue(node.yRange, `${base}.yRange`, "yRange"),
+        ...rangeIssue(node.xDomain, `${base}.xDomain`, "xDomain"),
+        ...rangeIssue(node.yDomain, `${base}.yDomain`, "yDomain"),
         ...expressionIssues(node.expression, `${base}.expression`, ["x", "y"], paramIds),
       ];
-      const [nx, ny] = node.resolution ?? [
-        IR_LIMITS.surfaceResolutionDefault,
-        IR_LIMITS.surfaceResolutionDefault,
-      ];
+      const [nx, ny] = surfaceGridSize(node.samples);
       if (nx * ny > IR_LIMITS.surfaceVerticesMax) {
         issues.push({
           code: "cap_exceeded",
-          path: `${base}.resolution`,
+          path: `${base}.samples`,
           message:
-            `surface resolution ${nx}x${ny} = ${nx * ny} vertices exceeds ` +
+            `surface samples ${nx}x${ny} = ${nx * ny} vertices exceeds ` +
             `the ${IR_LIMITS.surfaceVerticesMax} vertex budget`,
         });
       }
@@ -95,18 +92,18 @@ export function node3dSemanticIssues(
       return [];
     case "curve3d":
       return [
-        ...rangeIssue(node.parameterRange, `${base}.parameterRange`, "parameterRange"),
+        ...rangeIssue(node.domain, `${base}.domain`, "domain"),
         ...expressionIssues(node.xExpression, `${base}.xExpression`, ["t"], paramIds),
         ...expressionIssues(node.yExpression, `${base}.yExpression`, ["t"], paramIds),
         ...expressionIssues(node.zExpression, `${base}.zExpression`, ["t"], paramIds),
       ];
     case "solid3d":
-      if (node.dimensions !== undefined && node.dimensions.some((d) => d <= 0)) {
+      if (Array.isArray(node.size) && node.size.some((d) => d <= 0)) {
         return [
           {
             code: "bad_range",
-            path: `${base}.dimensions`,
-            message: "box dimensions must all be positive",
+            path: `${base}.size`,
+            message: "box size components must all be positive",
           },
         ];
       }

@@ -53,12 +53,12 @@ export const frameNode3dSchemas = [
         z.object({
           at: frameVec3,
           color: z.string().optional(),
-          size: z.number().positive().optional(),
+          radius: z.number().positive().optional(),
           value: z.number().finite().optional(),
         }),
       )
       .max(IR_LIMITS.points3dMax),
-    size: z.number().positive().optional(),
+    radius: z.number().positive().optional(),
     colormap: framePalette.optional(),
     valueRange: frameRange.optional(),
   }),
@@ -86,7 +86,7 @@ export const frameNode3dSchemas = [
     center: frameVec3,
     radius: z.number().positive().optional(),
     height: z.number().positive().optional(),
-    dimensions: frameVec3.optional(),
+    size: frameVec3.optional(),
     wireframe: z.boolean().optional(),
   }),
 ] as const;
