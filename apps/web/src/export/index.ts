@@ -74,7 +74,7 @@ function finishResult(
   options.onProgress({ phase: "done", framesDone: plan.frameCount, framesTotal: plan.frameCount });
   return {
     blob,
-    filename: exportFilename(source.title, settings.format),
+    filename: exportFilename(source.title, settings.format, manifest.exportedAtIso),
     manifest,
     manifestBlob: manifestToBlob(manifest),
   };

@@ -5,7 +5,7 @@ import {
   serializeArtifactFile as serializeCoreArtifactFile,
 } from "@manimize/ir";
 import { assemblePromptLayers, buildSystemPrompt } from "@manimize/llm";
-import { saveFile, showToast, toastForSaveResult } from "../platform/index";
+import { datedExportFilename, saveFile, showToast, toastForSaveResult } from "../platform/index";
 import { fromUiArtifact, toUiArtifact } from "./artifactConvert";
 import { sampleArtifact } from "./sampleArtifact";
 
@@ -109,15 +109,18 @@ export const artifactAdapter: ArtifactAdapter = {
   saveArtifactFile: async (artifact) => {
     try {
       const file = await artifactAdapter.serializeArtifactFile(artifact);
+      // Core names it <slug>.manimize.json; add the export date so
+      // repeat exports never collide in Downloads.
+      const filename = datedExportFilename(artifact.title, "manimize.json", new Date());
       const result = await saveFile({
-        filename: file.filename,
+        filename,
         mimeType: "application/json",
         data: file.contents,
       });
       toastForSaveResult(result);
       return result.kind === "failed" || result.kind === "cancelled"
         ? { ok: false, error: result.detail }
-        : { ok: true, filename: file.filename };
+        : { ok: true, filename };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       showToast("error", `Artifact export failed: ${message}`);

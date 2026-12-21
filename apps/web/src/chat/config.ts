@@ -8,7 +8,8 @@ export const MOCK_MODEL = "mock-1";
 export const DEFAULT_MOCK_BASE_URL = "http://127.0.0.1:8799/v1";
 export const MOCK_DECISION_PATH = "/v1/systemone";
 export const CURRENT_PROJECT_ID = "current";
-export const EXPORT_FILENAME = "manimize-project.json";
+/** Fallback filename stem when the scene has no usable title. */
+export const EXPORT_FILENAME_STEM = "manimize-project";
 export const SETTINGS_SAVE_DEBOUNCE_MS = 300;
 export const PROJECT_SAVE_DEBOUNCE_MS = 800;
 /** localStorage key prefix for per-conversation composer drafts (no keys). */

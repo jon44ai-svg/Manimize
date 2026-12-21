@@ -37,6 +37,7 @@ import { createKeychainStore } from "./tauri-bridge.js";
 import type { KeychainStore } from "./tauri-bridge.js";
 
 export type { PlatformKind, SaveFileRequest, SaveFileResult };
+export { datedExportFilename } from "./filenames.js";
 export { Toasts, showToast, toastForSaveResult } from "./toast.js";
 export type { Toast, ToastTone } from "./toast.js";
 
