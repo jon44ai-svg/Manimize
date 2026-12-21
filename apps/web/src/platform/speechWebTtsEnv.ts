@@ -31,7 +31,8 @@ export function browserWebTtsEnvironment(): WebTtsEnvironment {
         synthesis.onvoiceschanged = handler;
       },
       get onvoiceschanged(): (() => void) | null {
-        return synthesis.onvoiceschanged;
+        const handler = synthesis.onvoiceschanged;
+        return handler === null ? null : () => handler.call(synthesis, new Event("voiceschanged"));
       },
     },
     createUtterance: (text) => {

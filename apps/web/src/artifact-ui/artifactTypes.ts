@@ -11,6 +11,8 @@ export interface ArtifactTextBlock {
   readonly kind: "text";
   readonly id: string;
   readonly markdown: string;
+  /** Spoken narration script (wave 4); absent = derive from markdown. */
+  readonly narration?: string;
 }
 
 export interface ArtifactDiagramBlock {

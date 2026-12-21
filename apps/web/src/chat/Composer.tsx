@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { GENERATION_LIMITS } from "@manimize/llm";
 import { DRAFT_STORAGE_PREFIX, ELAPSED_TICK_MS } from "./config";
 import { parseSlashCommand, slashHintsFor } from "./slashCommands";
+import { MicButton } from "../platform/speechMicButton";
 import { SlashHelp, SlashHints } from "./SlashHints";
 
 export interface ComposerProps {
@@ -123,6 +124,7 @@ export function Composer(props: ComposerProps) {
         }}
       />
       <div className="chat-composer-actions">
+        <MicButton draft={draft} onDraftChange={updateDraft} />
         <button
           type="submit"
           data-testid="chat-send"

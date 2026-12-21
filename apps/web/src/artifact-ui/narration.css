@@ -1,0 +1,100 @@
+/* Narration panel (wave 4 stream C). Own file: layout CSS is owned by
+   the landscape stream; these classes only style narration UI plus the
+   current-block highlight attribute set by narrationHook. */
+
+.narration-panel {
+  border: 1px solid var(--border, #2a2f3a);
+  border-radius: 12px;
+  padding: 12px;
+  margin: 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.narration-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.narration-kicker {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.narration-status {
+  opacity: 0.85;
+  font-size: 0.9rem;
+}
+
+.narration-transport {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.narration-transport button {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.narration-transport button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.narration-voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+.narration-voice-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  min-width: 0;
+}
+
+.narration-engine,
+.narration-warning,
+.narration-export-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.narration-warning {
+  opacity: 1;
+  color: var(--warning, #ffb454);
+}
+
+.narration-block-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.narration-block-editor textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+}
+
+[data-narration-current="true"] {
+  outline: 2px solid var(--accent, #7cc4ff);
+  outline-offset: 2px;
+}

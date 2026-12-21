@@ -12,6 +12,7 @@ import {
   withArtifactTitle,
 } from "./artifactBlocks";
 import { ImportArtifact } from "./ImportArtifact";
+import { NarrationPanel } from "./narrationPanel";
 import "./artifact.css";
 
 export interface ArtifactViewProps {
@@ -68,6 +69,7 @@ export function ArtifactView(props: ArtifactViewProps) {
       </div>
       <ImportArtifact onAdopt={props.onArtifactChange} onStatus={setStatus} />
       <ArtifactStatusLine status={status} />
+      <NarrationPanel artifact={artifact} onArtifactChange={props.onArtifactChange} />
       {diagrams.length > 0 && <ArtifactJumpNav diagrams={diagrams} />}
       <ArtifactBlockList
         artifact={artifact}

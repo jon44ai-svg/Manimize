@@ -4,6 +4,7 @@ import { DecisionFields } from "./DecisionFields";
 import { ProviderFields } from "./ProviderFields";
 import { UpdateCheck } from "./UpdateCheck";
 import type { SettingsPanelControllerInput } from "./settings-ui/controllerExtension";
+import { VoiceSettings } from "./settings-ui/VoiceSettings";
 import { decisionModeLabel } from "./settings-ui/decisionState";
 import "./settings.css";
 
@@ -41,6 +42,7 @@ export function SettingsPanel({ controller, platformLabel }: SettingsPanelProps)
         prompt={controller.settings.customUserPrompt}
         onPromptChange={controller.setCustomUserPrompt}
       />
+      <VoiceSettings />
       <AccountPanel />
       <UpdateCheck />
     </section>
