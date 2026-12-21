@@ -1,4 +1,4 @@
-import type { AxesNode, Bounds, SceneIR, TexNode } from "@manimize/ir/frame";
+import type { AxesNode, Bounds, Camera3d, PaletteName, SceneIR, TexNode } from "@manimize/ir/frame";
 
 /** Manim-ish palette on the renderer's dark background. */
 export const COLORS = {
@@ -41,6 +41,11 @@ export const texLabel = (
   style: { fill: color, fontSize },
 });
 
+export interface BaseSceneExtra {
+  readonly palette?: PaletteName;
+  readonly camera3d?: Camera3d;
+}
+
 export function baseScene(
   id: string,
   title: string,
@@ -49,12 +54,15 @@ export function baseScene(
   loop: boolean,
   params: SceneIR["params"],
   nodes: SceneIR["nodes"],
+  extra: BaseSceneExtra = {},
 ): SceneIR {
   return {
     version: 1,
     id,
     title,
     background: BG,
+    ...(extra.palette !== undefined ? { palette: extra.palette } : {}),
+    ...(extra.camera3d !== undefined ? { camera3d: extra.camera3d } : {}),
     bounds,
     timeline: { duration, loop, fps: 60 },
     ...(params ? { params } : {}),

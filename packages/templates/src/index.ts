@@ -2,11 +2,13 @@ import type { Template } from "./types.js";
 import { binarySearch } from "./templates/binary-search.js";
 import { derivativeTangent } from "./templates/derivative-tangent.js";
 import { functionPlot } from "./templates/function-plot.js";
+import { helix3d } from "./templates/helix-3d.js";
 import { integralArea } from "./templates/integral-area.js";
 import { matrixTransform3d } from "./templates/matrix-transform-3d.js";
 import { pendulum } from "./templates/pendulum.js";
 import { projectile } from "./templates/projectile.js";
 import { sortingBars } from "./templates/sorting-bars.js";
+import { surface3d } from "./templates/surface-3d.js";
 import { vectorField } from "./templates/vector-field.js";
 import { waveInterference } from "./templates/wave-interference.js";
 import { paperTemplates } from "./papers.js";
@@ -25,10 +27,12 @@ export {
   derivativeTangent,
   functionPlot,
   integralArea,
+  helix3d,
   matrixTransform3d,
   pendulum,
   projectile,
   sortingBars,
+  surface3d,
   vectorField,
   waveInterference,
 };
@@ -45,6 +49,8 @@ export const templates: readonly Template[] = [
   sortingBars,
   binarySearch,
   matrixTransform3d,
+  surface3d,
+  helix3d,
   ...paperTemplates,
 ];
 
