@@ -1,4 +1,10 @@
-import { canShareFile, copyText, datedExportFilename, saveFile, shareFile } from "../platform/index";
+import {
+  canShareFile,
+  copyText,
+  datedExportFilename,
+  saveFile,
+  shareFile,
+} from "../platform/index";
 import type { SaveFileRequest, SaveFileResult } from "../platform/index";
 import { LOG_EXPORT_FILENAME_STEM } from "./config";
 import { logStore } from "./store";

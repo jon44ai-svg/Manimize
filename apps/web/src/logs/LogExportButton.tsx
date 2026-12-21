@@ -27,12 +27,16 @@ export interface LogExportButtonProps {
 /** One-tap "Export logs": share sheet when supported, else download. */
 export function LogExportButton(props: LogExportButtonProps) {
   const [label, setLabel] = useState("Export logs");
+  const [busy, setBusy] = useState(false);
   const recordedRef = useRef(false);
 
   const onClick = () => {
     const pending = recordedRef.current ? null : props.pendingEntry;
     recordedRef.current = true;
+    setBusy(true);
+    setLabel("Exporting…");
     void exportLogsOneTap(pending).then((outcome) => {
+      setBusy(false);
       toastForSaveResult(outcome);
       setLabel(OUTCOME_LABELS[outcome.kind]);
       window.setTimeout(() => setLabel("Export logs"), LOG_FEEDBACK_MS);
@@ -44,6 +48,7 @@ export function LogExportButton(props: LogExportButtonProps) {
       type="button"
       className="log-export-button"
       data-testid={props.testId ?? "export-logs"}
+      disabled={busy}
       onClick={onClick}
     >
       {label}
