@@ -1,4 +1,6 @@
-import { adaptNode, resolveNumericValue, type ParamValues } from "./adapt-node.js";
+import { adaptNode } from "./adapt-node.js";
+import { resolveNumericValue, type ParamValues } from "./adapt-shared.js";
+import { DEFAULT_PALETTE } from "./color.js";
 import type { Bounds, ParamDef, SceneIR, SceneNode as FrameNode } from "./frame.js";
 import type { NumericValue, Scene } from "./schema.js";
 import { applyTracks } from "./timeline.js";
@@ -31,14 +33,25 @@ export function sceneToFrame(scene: Scene, params: ParamValues = {}, t = 0): Sce
   const defaults = new Map(scene.parameters.map((p) => [p.id, p.default]));
   const resolve = (value: NumericValue): number => resolveNumericValue(value, params, defaults);
   const time = playbackToSceneSeconds(scene, Number.isFinite(t) ? t : 0);
+  const palette = scene.palette ?? DEFAULT_PALETTE;
   const nodes: FrameNode[] = [];
   let bounds: Bounds | undefined;
   for (const node of scene.nodes) {
     const animated = applyTracks(node, scene.timeline.tracks, time, resolve);
-    const adapted = adaptNode(animated, params, defaults);
+    const adapted = adaptNode(animated, params, defaults, palette);
     if (adapted === undefined) continue;
     nodes.push(adapted);
     if (adapted.kind === "axes" && bounds === undefined) bounds = adapted.bounds;
+    // A 3D-only scene still needs 2D bounds for the overlay pass
+    // (tex labels); axes3d x/y ranges are the least surprising fit.
+    if (adapted.kind === "axes3d" && bounds === undefined) {
+      bounds = {
+        xMin: adapted.xRange[0],
+        xMax: adapted.xRange[1],
+        yMin: adapted.yRange[0],
+        yMax: adapted.yRange[1],
+      };
+    }
   }
   const aspect = scene.size.width / scene.size.height;
   const frameParams: ParamDef[] = scene.parameters.map((p) => ({
@@ -55,6 +68,17 @@ export function sceneToFrame(scene: Scene, params: ParamValues = {}, t = 0): Sce
     id: scene.id,
     title: scene.title,
     background: scene.background,
+    ...(scene.palette !== undefined ? { palette: scene.palette } : {}),
+    ...(scene.camera3d !== undefined
+      ? {
+          camera3d: {
+            azimuthDeg: scene.camera3d.azimuthDeg,
+            elevationDeg: scene.camera3d.elevationDeg,
+            distance: scene.camera3d.distance,
+            ...(scene.camera3d.target !== undefined ? { target: scene.camera3d.target } : {}),
+          },
+        }
+      : {}),
     bounds: bounds ?? { xMin: -4.5 * aspect, xMax: 4.5 * aspect, yMin: -4.5, yMax: 4.5 },
     timeline: { duration: effectiveDurationSeconds(scene), loop: true, fps: scene.fps },
     params: frameParams,

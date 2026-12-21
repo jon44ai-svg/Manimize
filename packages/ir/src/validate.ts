@@ -10,7 +10,10 @@ export type SceneIssueCode =
   | "param_range"
   | "keyframe_order"
   | "keyframe_out_of_range"
-  | "bad_expression";
+  | "bad_expression"
+  | "bad_range"
+  | "cap_exceeded"
+  | "length_mismatch";
 
 export interface SceneIssue {
   code: SceneIssueCode;

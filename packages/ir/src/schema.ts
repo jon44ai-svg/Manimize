@@ -1,111 +1,64 @@
 import { z } from "zod";
+import { camera3dSchema, node3dSchemas } from "./schema-3d.js";
+import {
+  SCENE_IR_VERSION,
+  idSchema,
+  nodeBase,
+  numericValueSchema,
+  paletteSchema,
+  parameterSchema,
+  rangeSchema,
+  timelineSchema,
+  vec3Schema,
+} from "./schema-base.js";
 
 /**
- * Scene IR v1 — the artifact. A scene is plain versioned JSON: reproducible
- * from IR + renderer version + seed + pinned fonts. Everything (LLM output,
- * templates, patches, export) speaks this schema; renderers are adapters.
+ * Scene IR v1 — the artifact. Primitives live in schema-base.ts, wave-4
+ * 3D nodes in schema-3d.ts; this file owns the 2D nodes, the node union
+ * and the scene. Re-exports keep every historical "./schema.js" import
+ * working unchanged.
  */
 
-export const SCENE_IR_VERSION = 1 as const;
-
-export const idSchema = z
-  .string()
-  .min(1)
-  .max(128)
-  .regex(/^[A-Za-z0-9][A-Za-z0-9._-]*$/, "id must be alphanumeric, dot, dash or underscore");
-
-export const vec3Schema = z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]);
-export type Vec3 = z.infer<typeof vec3Schema>;
-
-/** A numeric slot: literal, or a reference to a declared parameter (slider). */
-export const numericValueSchema = z.union([
-  z.number().finite(),
-  z.strictObject({ param: idSchema }),
-]);
-export type NumericValue = z.infer<typeof numericValueSchema>;
-
-/** LLM-declared parameter, rendered as a slider in interactive preview. */
-export const parameterSchema = z.strictObject({
-  id: idSchema,
-  label: z.string().min(1).max(200),
-  kind: z.literal("number"),
-  min: z.number().finite(),
-  max: z.number().finite(),
-  step: z.number().positive().finite().optional(),
-  default: z.number().finite(),
-  unit: z.string().max(32).optional(),
-});
-export type Parameter = z.infer<typeof parameterSchema>;
-
-export const easingSchema = z.enum([
-  "linear",
-  "easeIn",
-  "easeOut",
-  "easeInOut",
-  "smoothstep",
-  "step",
-]);
-export type Easing = z.infer<typeof easingSchema>;
-
-export const keyframeSchema = z.strictObject({
-  /** Seconds from timeline start. */
-  time: z.number().nonnegative().finite(),
-  value: numericValueSchema,
-  easing: easingSchema.default("easeInOut"),
-});
-export type Keyframe = z.infer<typeof keyframeSchema>;
-
-/** Animates one property of one node (e.g. "opacity", "transform.position.x"). */
-export const trackSchema = z.strictObject({
-  id: idSchema,
-  targetId: idSchema,
-  property: z.string().min(1).max(128),
-  keyframes: z.array(keyframeSchema).min(1),
-});
-export type Track = z.infer<typeof trackSchema>;
-
-/** Playback speed multiplier bounds (0.25x slow motion .. 2x fast). */
-export const TEMPO_MIN = 0.25;
-export const TEMPO_MAX = 2;
-export const TEMPO_DEFAULT = 1;
-
-export const timelineSchema = z.strictObject({
-  /** Total duration in scene-time seconds (before tempo is applied). */
-  duration: z.number().positive().finite(),
-  /**
-   * Playback speed multiplier: playback seconds = duration / tempo.
-   * Optional with NO zod default on purpose: an absent tempo means 1 and
-   * stays absent after parsing, so pre-tempo scenes, share links and
-   * their hashes are byte-identical. Read it via timelineTempo().
-   */
-  tempo: z.number().min(TEMPO_MIN).max(TEMPO_MAX).finite().optional(),
-  tracks: z.array(trackSchema).default([]),
-});
-export type Timeline = z.infer<typeof timelineSchema>;
-
-export const transformSchema = z.strictObject({
-  position: vec3Schema.default([0, 0, 0]),
-  /** Euler angles in radians, XYZ order. */
-  rotation: vec3Schema.default([0, 0, 0]),
-  scale: vec3Schema.default([1, 1, 1]),
-});
-export type Transform = z.infer<typeof transformSchema>;
-
-export const styleSchema = z.strictObject({
-  stroke: z.string().max(64).optional(),
-  fill: z.string().max(64).optional(),
-  opacity: z.number().min(0).max(1).default(1),
-  lineWidth: z.number().positive().finite().optional(),
-});
-export type Style = z.infer<typeof styleSchema>;
-
-const nodeBase = {
-  id: idSchema,
-  name: z.string().max(200).optional(),
-  transform: transformSchema.prefault({}),
-  style: styleSchema.prefault({}),
-  visible: z.boolean().default(true),
-};
+export {
+  SCENE_IR_VERSION,
+  TEMPO_DEFAULT,
+  TEMPO_MAX,
+  TEMPO_MIN,
+  colorSchema,
+  easingSchema,
+  idSchema,
+  keyframeSchema,
+  numericValueSchema,
+  paletteSchema,
+  parameterSchema,
+  rangeSchema,
+  styleSchema,
+  timelineSchema,
+  trackSchema,
+  transformSchema,
+  vec3Schema,
+  type Easing,
+  type Keyframe,
+  type NumericValue,
+  type Parameter,
+  type Range,
+  type Style,
+  type Timeline,
+  type Track,
+  type Transform,
+  type Vec3,
+} from "./schema-base.js";
+export {
+  axes3dNodeSchema,
+  camera3dSchema,
+  curve3dNodeSchema,
+  line3dNodeSchema,
+  points3dNodeSchema,
+  solid3dNodeSchema,
+  surface3dNodeSchema,
+  vector3dNodeSchema,
+  type Camera3d,
+} from "./schema-3d.js";
 
 export const nodeSchema = z.discriminatedUnion("kind", [
   z.strictObject({
@@ -116,9 +69,9 @@ export const nodeSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     ...nodeBase,
     kind: z.literal("axes"),
-    xRange: z.tuple([z.number().finite(), z.number().finite()]),
-    yRange: z.tuple([z.number().finite(), z.number().finite()]),
-    zRange: z.tuple([z.number().finite(), z.number().finite()]).optional(),
+    xRange: rangeSchema,
+    yRange: rangeSchema,
+    zRange: rangeSchema.optional(),
     xLabel: z.string().max(200).optional(),
     yLabel: z.string().max(200).optional(),
   }),
@@ -127,7 +80,7 @@ export const nodeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("plot"),
     /** Expression in x (and declared params), evaluated by a safe evaluator — never eval(). */
     expression: z.string().min(1).max(2000),
-    domain: z.tuple([z.number().finite(), z.number().finite()]),
+    domain: rangeSchema,
     samples: z.number().int().min(2).max(100_000).default(256),
   }),
   z.strictObject({
@@ -160,6 +113,7 @@ export const nodeSchema = z.discriminatedUnion("kind", [
     latex: z.string().min(1).max(10_000),
     fontSize: numericValueSchema.default(0.5),
   }),
+  ...node3dSchemas,
 ]);
 export type SceneNode = z.infer<typeof nodeSchema>;
 export type NodeKind = SceneNode["kind"];
@@ -175,6 +129,11 @@ export const sceneSchema = z.strictObject({
     height: z.number().int().positive().max(16384),
   }),
   background: z.string().max(64).default("#000000"),
+  /** Named palette (color.ts). No default: absent = "default" palette,
+   *  and pre-wave-4 scenes keep their exact hash. */
+  palette: paletteSchema.optional(),
+  /** Baked 3D camera; absent = renderer default orbit. */
+  camera3d: camera3dSchema.optional(),
   parameters: z.array(parameterSchema).default([]),
   timeline: timelineSchema,
   nodes: z.array(nodeSchema).default([]),

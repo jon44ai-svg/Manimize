@@ -1,4 +1,5 @@
 import { parseExpression } from "./expression.js";
+import { node3dSemanticIssues } from "./semantic-3d.js";
 import type { NumericValue, Scene } from "./schema.js";
 import type { SceneIssue } from "./validate.js";
 
@@ -94,6 +95,7 @@ export function semanticIssues(scene: Scene): SceneIssue[] {
     if (node.kind === "text" || node.kind === "tex") {
       paramRefs(node.fontSize, `nodes[${i}].fontSize`, refs);
     }
+    issues.push(...node3dSemanticIssues(node, i, paramIds));
   });
 
   scene.timeline.tracks.forEach((track, i) => {
