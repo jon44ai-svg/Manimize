@@ -12,6 +12,8 @@ import {
 } from "../artifact-ui/artifactAdapter";
 import { InspectorPanel } from "./InspectorPanel";
 import { SettingsPanel } from "./SettingsPanel";
+import { StageFullscreenSlot } from "./StageFullscreen";
+import { createStageOpener } from "./stageOpener";
 import { decisionModeLabel } from "./settings-ui/decisionState";
 import { useChatExtras } from "./useChatExtras";
 import { useChatSession } from "./useChatSession";
@@ -20,10 +22,12 @@ import type { PanelId } from "./types";
 import "./chat.css";
 import "./chat-ui.css";
 import "./mobile.css";
+import "./landscape.css";
 const PHONE_MAX_WIDTH_PX = 760;
 /**
- * Chat page (/chat): sidebar/chat/stage/inspector on desktop; phone shows
- * one panel at a time with a bottom nav, auto-switching to a new scene.
+ * Chat page (/chat): sidebar/chat/stage/inspector on desktop; portrait
+ * phone one panel + bottom nav; landscape phone split chat|stage with
+ * a side rail (landscape.css).
  */
 export function ChatPage() {
   useVisualViewportHeight();
@@ -52,20 +56,7 @@ export function ChatPage() {
       setActivePanel("stage");
     }
   }
-  const openStage = (): void => {
-    setActivePanel("stage");
-    window.requestAnimationFrame(() => {
-      document
-        .querySelector('[data-testid="scene-stage"]')
-        ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    });
-  };
-  const openStageControl = (testId: string): void => {
-    openStage();
-    window.setTimeout(() => {
-      document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)?.click();
-    }, 50);
-  };
+  const { openStage, openStageControl } = createStageOpener(setActivePanel);
   return (
     <div className="chat-page" data-testid="chat-page" data-active-panel={activePanel}>
       <ChatToolbar activePanel={activePanel} onSelectPanel={setActivePanel} />
@@ -107,12 +98,13 @@ export function ChatPage() {
             onNewConversation={extras.newConversation}
             onCancel={session.cancel}
             onOpenConversations={() => setConversationsOpen(true)}
+            onOpenSettings={() => setActivePanel("settings")}
             onOpenStage={openStage}
             onExport={() => openStageControl("export-open")}
             onShare={() => openStageControl("share-open")}
           />
         </div>
-        <div className="chat-slot chat-slot-stage">
+        <StageFullscreenSlot>
           <StageSlot
             scene={session.scene}
             previewScene={session.previewScene}
@@ -124,7 +116,7 @@ export function ChatPage() {
             artifact={uiArtifact}
             onArtifactChange={(next) => session.replaceArtifact(fromUiArtifact(next))}
           />
-        </div>
+        </StageFullscreenSlot>
         <div className="chat-slot chat-slot-side">
           <div className="chat-side-settings">
             <SettingsPanel controller={session.settings} platformLabel={platformLabel()} />

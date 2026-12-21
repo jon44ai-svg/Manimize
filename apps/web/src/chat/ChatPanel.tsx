@@ -2,6 +2,7 @@ import { reliabilityWarning } from "@manimize/llm";
 import { ChatError } from "./ChatError";
 import { Composer } from "./Composer";
 import { ExamplePrompts } from "./ExamplePrompts";
+import { FirstRunHint } from "./FirstRunHint";
 import { MessageList } from "./MessageList";
 import { ModelSelector } from "./ModelSelector";
 import { formatUsage, sumMessageUsage, usageTitle } from "./usage";
@@ -28,6 +29,7 @@ export interface ChatPanelProps {
   onNewConversation(): void;
   onCancel(): void;
   onOpenConversations(): void;
+  onOpenSettings(): void;
   onOpenStage(): void;
   onExport(): void;
   onShare(): void;
@@ -42,6 +44,13 @@ export function ChatPanel(props: ChatPanelProps) {
   // import); turn failures render as their collapsed history card.
   const showErrorBox = props.error !== null && currentFailureId === null;
   const total = sumMessageUsage(props.messages, generating ? props.usage : null);
+  // First-run empty state: until the provider can actually generate,
+  // the next action is setup, not an example prompt that would fail.
+  const provider = props.settings.settings.provider;
+  const needsKey =
+    props.settings.hydrated && provider.requiresKey && props.settings.resolveApiKey() === null;
+  const needsModel = props.settings.hydrated && provider.model.trim().length === 0;
+  const showFirstRunHint = props.messages.length <= 1 && !generating && (needsKey || needsModel);
 
   return (
     <section className="chat-panel" aria-label="Chat">
@@ -96,7 +105,16 @@ export function ChatPanel(props: ChatPanelProps) {
         onExport={props.onExport}
         onShare={props.onShare}
       />
-      {props.messages.length <= 1 && !generating && <ExamplePrompts onSend={props.onSend} />}
+      {showFirstRunHint ? (
+        <FirstRunHint
+          providerName={provider.name}
+          needsKey={needsKey}
+          needsModel={needsModel}
+          onOpenSettings={props.onOpenSettings}
+        />
+      ) : (
+        props.messages.length <= 1 && !generating && <ExamplePrompts onSend={props.onSend} />
+      )}
       {showErrorBox && props.error !== null && (
         <ChatError
           error={props.error}

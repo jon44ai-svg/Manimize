@@ -630,3 +630,29 @@
 .slash-help p {
   margin: 0.25rem 0;
 }
+
+/* First-run empty state (wave4 stream A): one next action, accent
+   button, replaces example chips until the provider can generate. */
+.first-run-hint {
+  flex: none;
+  border: 1px dashed var(--chat-accent);
+  border-radius: 10px;
+  padding: 0.7rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  align-items: flex-start;
+}
+
+.first-run-hint p {
+  margin: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.chat-page .first-run-hint button {
+  background: var(--chat-accent);
+  border-color: var(--chat-accent);
+  color: #0b0e14;
+  font-weight: 700;
+}
