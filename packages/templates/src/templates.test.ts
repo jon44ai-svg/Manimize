@@ -22,7 +22,7 @@ import { cubic } from "./templates/derivative-tangent.js";
 import { transformMatrix } from "./templates/matrix-transform-3d.js";
 
 describe("registry", () => {
-  it("has the 10 M1 templates + 10 paper POC templates", () => {
+  it("has the 10 M1 templates + 2 wave-4 3D templates + 10 paper POC templates", () => {
     expect(templateIds).toEqual([
       "function-plot",
       "derivative-tangent",
@@ -34,6 +34,8 @@ describe("registry", () => {
       "sorting-bars",
       "binary-search",
       "matrix-transform-3d",
+      "surface-3d",
+      "helix-3d",
       "paper-attention",
       "paper-wan",
       "paper-qwen4",

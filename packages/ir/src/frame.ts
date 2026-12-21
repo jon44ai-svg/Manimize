@@ -1,4 +1,6 @@
-import { z } from "zod";
+import type { PaletteName } from "./color.js";
+import type { Camera3d, SceneNode3d } from "./frame-3d.js";
+import { frameSceneSchema } from "./frame-schema.js";
 
 /**
  * Frame IR v1 — the *sampled* layer of the canonical @manimize/ir package.
@@ -19,11 +21,44 @@ import { z } from "zod";
  *   so a renderer never evaluates user/LLM code.
  * - `layer: "static"` nodes are composited from a cached offscreen layer;
  *   everything else is redrawn per frame (see OPTIMIZATION.md §3–4).
- * - Coordinates are world units, y-up. Renderers own the world→screen map.
- * - This is intentionally a *subset* the authoring schema can absorb:
- *   node kinds are a discriminated union on `kind`, versioned by
- *   `SceneIR.version`. Add kinds, don't mutate existing ones.
+ * - Coordinates are world units, y-up for 2D. Wave-4 3D nodes
+ *   (frame-3d.ts) are math z-up; renderers own the world→screen map.
+ * - Node kinds are a discriminated union on `kind`, versioned by
+ *   `SceneIR.version`. Add kinds, don't mutate existing ones. Zod
+ *   validators live in frame-schema.ts / frame-schema-3d.ts.
  */
+
+export type {
+  Axes3dNode,
+  Camera3d,
+  Curve3dNode,
+  Line3dNode,
+  Point3dItem,
+  Points3dNode,
+  Range3,
+  SceneNode3d,
+  Solid3dNode,
+  SolidShape,
+  Surface3dNode,
+  Vector3dNode,
+} from "./frame-3d.js";
+export { frameNodeSchema, frameSceneSchema, paramDefSchema } from "./frame-schema.js";
+// Color/limits ride the frame subpath so renderers/templates resolve
+// tokens and caps without importing the authoring schema (zod).
+export {
+  COLOR_TOKENS,
+  DEFAULT_PALETTE,
+  PALETTES,
+  PALETTE_NAMES,
+  colormapColor,
+  contrastRatio,
+  resolveColor,
+  type ColorToken,
+  type ColormapName,
+  type Palette,
+  type PaletteName,
+} from "./color.js";
+export { IR_LIMITS } from "./limits.js";
 
 export type Vec2 = readonly [number, number];
 export type Vec3 = readonly [number, number, number];
@@ -59,11 +94,14 @@ export interface Style {
 
 export type Layer = "static" | "dynamic";
 
-interface NodeBase {
+export interface NodeBase {
   readonly id: string;
   readonly layer?: Layer;
   readonly style?: Style;
   readonly visible?: boolean;
+  /** Resolved #rrggbb (adapter) or palette token (hand-authored frame);
+   *  renderers resolve tokens against SceneIR.palette. */
+  readonly color?: string;
 }
 
 export interface AxesNode extends NodeBase {
@@ -161,7 +199,7 @@ export interface TexNode extends NodeBase {
   readonly align?: "left" | "center" | "right";
 }
 
-/* ---- 3D nodes (Three.js renderer; Canvas2D ignores them) ---- */
+/* ---- Legacy 3D nodes (Three-native y-up; Canvas2D ignores them) ---- */
 
 export interface Grid3dNode extends NodeBase {
   readonly kind: "grid3d";
@@ -175,13 +213,6 @@ export interface Cube3dNode extends NodeBase {
    *  identity by `progress` (0..1) so t can animate the transform. */
   readonly matrix: Mat3;
   readonly progress?: number;
-}
-
-export interface Vector3dNode extends NodeBase {
-  readonly kind: "vector3d";
-  readonly from: Vec3;
-  readonly to: Vec3;
-  readonly label?: string;
 }
 
 export type SceneNode =
@@ -198,11 +229,21 @@ export type SceneNode =
   | TexNode
   | Grid3dNode
   | Cube3dNode
-  | Vector3dNode;
+  | SceneNode3d;
 
 export type NodeKind = SceneNode["kind"];
 
-export const NODE_KINDS_3D: ReadonlySet<NodeKind> = new Set(["grid3d", "cube3d", "vector3d"]);
+export const NODE_KINDS_3D: ReadonlySet<NodeKind> = new Set([
+  "grid3d",
+  "cube3d",
+  "axes3d",
+  "surface3d",
+  "points3d",
+  "line3d",
+  "vector3d",
+  "curve3d",
+  "solid3d",
+]);
 
 /** A slider the UI (or LLM) declares. Templates own these; the IR carries
  *  them so a saved artifact re-opens with its controls intact. */
@@ -232,171 +273,15 @@ export interface SceneIR {
   readonly id: string;
   readonly title: string;
   readonly background?: string;
+  /** Named palette for token colors / default colormap (color.ts). */
+  readonly palette?: PaletteName;
+  /** Baked 3D camera; export renders exactly this view. */
+  readonly camera3d?: Camera3d;
   readonly bounds: Bounds;
   readonly timeline: Timeline;
   readonly params?: readonly ParamDef[];
   readonly nodes: readonly SceneNode[];
 }
-
-/* ---------------- Zod schema (validator for LLM / file input) ---------------- */
-
-const vec2 = z.tuple([z.number(), z.number()]);
-const vec3 = z.tuple([z.number(), z.number(), z.number()]);
-const mat3 = z.tuple([
-  z.number(),
-  z.number(),
-  z.number(),
-  z.number(),
-  z.number(),
-  z.number(),
-  z.number(),
-  z.number(),
-  z.number(),
-]);
-const bounds = z
-  .object({
-    xMin: z.number(),
-    xMax: z.number(),
-    yMin: z.number(),
-    yMax: z.number(),
-  })
-  .refine((b) => b.xMax > b.xMin && b.yMax > b.yMin, "bounds must be non-empty");
-const style = z
-  .object({
-    stroke: z.string().optional(),
-    fill: z.string().optional(),
-    width: z.number().positive().optional(),
-    opacity: z.number().min(0).max(1).optional(),
-    dash: z.array(z.number().nonnegative()).optional(),
-    fontSize: z.number().positive().optional(),
-  })
-  .optional();
-const base = {
-  id: z.string().min(1),
-  layer: z.enum(["static", "dynamic"]).optional(),
-  style,
-  visible: z.boolean().optional(),
-};
-const align = z.enum(["left", "center", "right"]).optional();
-
-export const frameNodeSchema = z.discriminatedUnion("kind", [
-  z.object({
-    ...base,
-    kind: z.literal("axes"),
-    bounds,
-    xLabel: z.string().optional(),
-    yLabel: z.string().optional(),
-    grid: z.boolean().optional(),
-    tickStep: z.number().positive().optional(),
-  }),
-  z.object({
-    ...base,
-    kind: z.literal("plot"),
-    points: z.array(vec2),
-    fillToZero: z.boolean().optional(),
-  }),
-  z.object({ ...base, kind: z.literal("line"), from: vec2, to: vec2 }),
-  z.object({
-    ...base,
-    kind: z.literal("vector"),
-    from: vec2,
-    to: vec2,
-    label: z.string().optional(),
-  }),
-  z.object({
-    ...base,
-    kind: z.literal("point"),
-    at: vec2,
-    radius: z.number().positive().optional(),
-    label: z.string().optional(),
-  }),
-  z.object({ ...base, kind: z.literal("circle"), center: vec2, radius: z.number().positive() }),
-  z.object({
-    ...base,
-    kind: z.literal("particles"),
-    items: z.array(
-      z.object({
-        at: vec2,
-        radius: z.number().positive().optional(),
-        color: z.string().optional(),
-        opacity: z.number().min(0).max(1).optional(),
-      }),
-    ),
-  }),
-  z.object({
-    ...base,
-    kind: z.literal("bars"),
-    bounds,
-    items: z.array(
-      z.object({
-        value: z.number(),
-        label: z.string().optional(),
-        color: z.string().optional(),
-        highlighted: z.boolean().optional(),
-      }),
-    ),
-    valueLabels: z.boolean().optional(),
-  }),
-  z.object({
-    ...base,
-    kind: z.literal("rect"),
-    at: vec2,
-    width: z.number().positive(),
-    height: z.number().positive(),
-  }),
-  z.object({ ...base, kind: z.literal("text"), at: vec2, text: z.string(), align }),
-  z.object({ ...base, kind: z.literal("tex"), at: vec2, tex: z.string(), align }),
-  z.object({
-    ...base,
-    kind: z.literal("grid3d"),
-    size: z.number().positive().optional(),
-    divisions: z.number().int().positive().optional(),
-  }),
-  z.object({
-    ...base,
-    kind: z.literal("cube3d"),
-    matrix: mat3,
-    progress: z.number().min(0).max(1).optional(),
-  }),
-  z.object({
-    ...base,
-    kind: z.literal("vector3d"),
-    from: vec3,
-    to: vec3,
-    label: z.string().optional(),
-  }),
-]);
-
-export const paramDefSchema = z
-  .object({
-    key: z.string().min(1),
-    label: z.string().min(1),
-    min: z.number(),
-    max: z.number(),
-    step: z.number().positive(),
-    default: z.number(),
-    unit: z.string().optional(),
-    tex: z.string().optional(),
-  })
-  .refine(
-    (p) => p.max > p.min && p.default >= p.min && p.default <= p.max,
-    "param default must lie within [min, max]",
-  );
-
-export const frameSceneSchema = z.object({
-  version: z.literal(1),
-  id: z.string().min(1),
-  title: z.string(),
-  background: z.string().optional(),
-  bounds,
-  timeline: z.object({
-    duration: z.number().positive(),
-    loop: z.boolean().optional(),
-    fps: z.number().positive().optional(),
-  }),
-  params: z.array(paramDefSchema).optional(),
-  nodes: z.array(frameNodeSchema),
-});
 
 /** Parse untrusted JSON (LLM output / shared file) into a SceneIR. */
 export function parseFrameScene(input: unknown): SceneIR {

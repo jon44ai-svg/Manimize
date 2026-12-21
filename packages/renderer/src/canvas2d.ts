@@ -348,8 +348,14 @@ export class Canvas2dRenderer implements RendererPort {
       }
       case "grid3d":
       case "cube3d":
+      case "axes3d":
+      case "surface3d":
+      case "points3d":
+      case "line3d":
       case "vector3d":
-        break; // 3D kinds belong to the Three adapter.
+      case "curve3d":
+      case "solid3d":
+        break; // 3D kinds belong to the Three adapter (underlay).
     }
     ctx.restore();
   }

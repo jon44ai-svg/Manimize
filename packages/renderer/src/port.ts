@@ -34,11 +34,25 @@ export interface RendererPort {
   dispose(): void;
 }
 
+/** Frame kinds the Three adapter draws. Mirrors NODE_KINDS_3D in
+ *  @manimize/ir/frame (kept local so this module stays runtime-free of
+ *  the IR package; a renderer test asserts the two agree). */
+export const NODE_KINDS_3D: ReadonlySet<string> = new Set([
+  "grid3d",
+  "cube3d",
+  "axes3d",
+  "surface3d",
+  "points3d",
+  "line3d",
+  "vector3d",
+  "curve3d",
+  "solid3d",
+]);
+
 /** Pick an adapter for a scene: any 3D node → Three, else Canvas2D.
  *  Adapters are injected so this module stays free of three.js imports
- *  (keeps the 2D path's bundle / startup light). */
+ *  (keeps the 2D path's bundle / startup light). Mixed 2D+3D scenes
+ *  composite Three under the Canvas2D overlay (docs/3D-COLOR.md). */
 export function sceneNeeds3d(scene: SceneIR): boolean {
-  return scene.nodes.some(
-    (n) => n.kind === "grid3d" || n.kind === "cube3d" || n.kind === "vector3d",
-  );
+  return scene.nodes.some((n) => NODE_KINDS_3D.has(n.kind));
 }

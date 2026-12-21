@@ -1,42 +1,50 @@
 import * as THREE from "three";
+import type { Camera3d, ParamValues, SceneIR } from "@manimize/ir/frame";
 import { FpsMeter } from "./fps.js";
-import type { ParamValues, SceneIR, Vec3 } from "@manimize/ir/frame";
-import { applyMat3, clamp, interpolateFromIdentity } from "./math.js";
 import type { RenderStats, RendererPort } from "./port.js";
+import { attachOrbitGestures } from "./three-gestures.js";
+import { buildLights, buildNodeObject } from "./three-nodes.js";
+import {
+  camera3dFromOrbit,
+  defaultOrbit,
+  orbitCameraPosition,
+  orbitFromCamera3d,
+  type OrbitState,
+} from "./three-orbit.js";
 
 /**
- * Three.js adapter for 3D nodes (grid3d / cube3d / vector3d).
- * WebGL2 is the baseline (docs/OPTIMIZATION.md §5); WebGPU is an optional
- * enhancement attempted only when `preferWebGPU` is set and `navigator.gpu`
- * exists, with silent fallback to WebGL2. 2D nodes are ignored here — the
- * shell composites Canvas2D + Three, or picks one adapter via sceneNeeds3d.
+ * Three.js adapter for 3D frame nodes (legacy grid3d/cube3d plus the
+ * wave-4 axes3d/surface3d/points3d/line3d/vector3d/curve3d/solid3d).
+ * WebGL2 is the baseline; WebGPU is attempted only when `preferWebGPU`
+ * is set, with silent fallback. 2D nodes are ignored here — mixed
+ * scenes composite this layer under the Canvas2D overlay (export does
+ * this today; see docs/3D-COLOR.md).
  *
- * Orbit is hand-rolled spherical camera (drag = orbit, wheel = zoom) to
- * avoid an examples/jsm import path dependency in the prototype.
+ * Camera determinism: scene.camera3d is applied when it *changes*
+ * (first setScene, or a new baked view), so interactive orbit survives
+ * per-frame setScene calls with the same camera, while a fresh export
+ * renderer renders exactly the baked view. Interactive orbit is never
+ * written back unless the host calls camera3dFromOrbit(orbit) and
+ * bakes it into the scene.
  */
 
-export interface OrbitState {
-  theta: number; // azimuth, rad
-  phi: number; // polar from +Y, rad, clamped away from poles
-  radius: number;
-  target: Vec3;
-}
-
-export const defaultOrbit = (): OrbitState => ({
-  theta: 0.7,
-  phi: 1.05,
-  radius: 9,
-  target: [0, 0, 0],
-});
-
-export function orbitCameraPosition(o: OrbitState): Vec3 {
-  const phi = clamp(o.phi, 0.05, Math.PI - 0.05);
-  return [
-    o.target[0] + o.radius * Math.sin(phi) * Math.sin(o.theta),
-    o.target[1] + o.radius * Math.cos(phi),
-    o.target[2] + o.radius * Math.sin(phi) * Math.cos(o.theta),
-  ];
-}
+export {
+  ORBIT_LIMITS,
+  camera3dFromOrbit,
+  defaultOrbit,
+  mathToThree,
+  orbitBy,
+  orbitCameraPosition,
+  orbitFromCamera3d,
+  panOrbit,
+  threeToMath,
+  zoomOrbit,
+  type OrbitState,
+} from "./three-orbit.js";
+export { GEOMETRY_CONFIG, NODE_CONFIG } from "./three-config.js";
+export { lineGeometry, pointsGeometry, surfaceGeometry, valueToUnit } from "./three-geometry.js";
+export { tubeGeometry } from "./three-tube.js";
+export { buildLights, buildNodeObject } from "./three-nodes.js";
 
 export interface ThreeOptions {
   readonly preferWebGPU?: boolean;
@@ -52,30 +60,7 @@ interface MinimalRenderer {
   setClearColor?(color: THREE.ColorRepresentation): void;
 }
 
-const CUBE_VERTICES: readonly Vec3[] = [
-  [-1, -1, -1],
-  [1, -1, -1],
-  [1, 1, -1],
-  [-1, 1, -1],
-  [-1, -1, 1],
-  [1, -1, 1],
-  [1, 1, 1],
-  [-1, 1, 1],
-];
-const CUBE_EDGES: readonly (readonly [number, number])[] = [
-  [0, 1],
-  [1, 2],
-  [2, 3],
-  [3, 0],
-  [4, 5],
-  [5, 6],
-  [6, 7],
-  [7, 4],
-  [0, 4],
-  [1, 5],
-  [2, 6],
-  [3, 7],
-];
+const CAMERA_CONFIG = { fovDeg: 45, near: 0.1, far: 200 } as const;
 
 export class ThreeRenderer implements RendererPort {
   readonly kind = "three" as const;
@@ -86,12 +71,19 @@ export class ThreeRenderer implements RendererPort {
   #renderer: MinimalRenderer | null = null;
   #backend = "webgl2";
   #scene3d = new THREE.Scene();
-  #camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 200);
+  #camera = new THREE.PerspectiveCamera(
+    CAMERA_CONFIG.fovDeg,
+    16 / 9,
+    CAMERA_CONFIG.near,
+    CAMERA_CONFIG.far,
+  );
   #cssW = 800;
   #cssH = 450;
   #dpr = 1;
   #frames = 0;
-  #detachOrbit: (() => void) | null = null;
+  #detachGestures: (() => void) | null = null;
+  #appliedCameraKey: string | null = null;
+  #sceneCamera: Camera3d | undefined;
 
   constructor(options: ThreeOptions = {}) {
     this.#preferWebGPU = options.preferWebGPU ?? false;
@@ -104,8 +96,10 @@ export class ThreeRenderer implements RendererPort {
       antialias: true,
       alpha: false,
     }) as unknown as MinimalRenderer;
+    // Pinch/pan must not scroll or zoom the page on touch devices.
+    canvas.style.touchAction = "none";
     this.#applySize();
-    this.#attachOrbit(canvas);
+    this.#detachGestures = attachOrbitGestures(canvas, this.orbit, () => this.#cssH);
     if (this.#preferWebGPU) void this.#tryWebGPU(canvas);
   }
 
@@ -137,71 +131,45 @@ export class ThreeRenderer implements RendererPort {
     this.#disposeSceneObjects();
     this.#scene3d = new THREE.Scene();
     this.#scene3d.background = new THREE.Color(scene.background ?? "#0f1115");
+    const palette = scene.palette ?? "default";
+    this.#scene3d.add(buildLights(palette));
     for (const node of scene.nodes) {
       if (node.visible === false) continue;
-      if (node.kind === "grid3d") {
-        const grid = new THREE.GridHelper(node.size ?? 8, node.divisions ?? 8, 0x3a4152, 0x232833);
-        this.#scene3d.add(grid);
-        this.#scene3d.add(new THREE.AxesHelper(2.5));
-      } else if (node.kind === "cube3d") {
-        const m = interpolateFromIdentity(node.matrix, node.progress ?? 1);
-        const verts = CUBE_VERTICES.map((v) => applyMat3(m, v));
-        const positions: number[] = [];
-        for (const [a, b] of CUBE_EDGES) {
-          const va = verts[a];
-          const vb = verts[b];
-          if (va && vb) positions.push(...va, ...vb);
-        }
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-        const lines = new THREE.LineSegments(
-          geo,
-          new THREE.LineBasicMaterial({
-            color: node.style?.stroke ?? "#e8eaf0",
-            transparent: true,
-            opacity: node.style?.opacity ?? 1,
-          }),
-        );
-        this.#scene3d.add(lines);
-        // Transformed basis vectors î, ĵ, k̂ as columns of the matrix.
-        const basisColors = [0xff6b6b, 0x7ee787, 0x58c4dd];
-        for (let i = 0; i < 3; i++) {
-          const col: Vec3 = [m[i] ?? 0, m[3 + i] ?? 0, m[6 + i] ?? 0];
-          this.#addArrow([0, 0, 0], col, basisColors[i] ?? 0xffffff);
-        }
-      } else if (node.kind === "vector3d") {
-        this.#addArrow(
-          node.from,
-          node.to,
-          new THREE.Color(node.style?.stroke ?? "#58c4dd").getHex(),
-        );
-      }
+      const object = buildNodeObject(node, palette);
+      if (object !== null) this.#scene3d.add(object);
+    }
+    this.#sceneCamera = scene.camera3d;
+    const cameraKey = scene.camera3d === undefined ? null : JSON.stringify(scene.camera3d);
+    if (cameraKey !== this.#appliedCameraKey) {
+      this.#appliedCameraKey = cameraKey;
+      if (scene.camera3d !== undefined) this.#setOrbit(orbitFromCamera3d(scene.camera3d));
     }
   }
 
-  #addArrow(from: Vec3, to: Vec3, color: number): void {
-    const dir = new THREE.Vector3(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
-    const len = dir.length();
-    if (len < 1e-9) return;
-    const arrow = new THREE.ArrowHelper(
-      dir.normalize(),
-      new THREE.Vector3(...from),
-      len,
-      color,
-      Math.min(0.35, len * 0.18),
-      0.18,
-    );
-    this.#scene3d.add(arrow);
+  /** Re-apply the scene's baked camera, discarding interactive orbit. */
+  applySceneCamera(): void {
+    if (this.#sceneCamera !== undefined) this.#setOrbit(orbitFromCamera3d(this.#sceneCamera));
+  }
+
+  /** Current interactive view as an IR camera3d, for baking into a scene. */
+  currentCamera3d(): Camera3d {
+    return camera3dFromOrbit(this.orbit);
+  }
+
+  #setOrbit(next: OrbitState): void {
+    this.orbit.theta = next.theta;
+    this.orbit.phi = next.phi;
+    this.orbit.radius = next.radius;
+    this.orbit.target = next.target;
   }
 
   render(_t: number, _params?: ParamValues): void {
     if (!this.#renderer) return;
     const start = this.#now();
-    const pos = orbitCameraPosition(this.orbit);
-    this.#camera.position.set(...pos);
+    this.#camera.position.set(...orbitCameraPosition(this.orbit));
     this.#camera.lookAt(...this.orbit.target);
     this.#renderer.render(this.#scene3d, this.#camera);
-    this.#frames++;
+    this.#frames += 1;
     this.#fps.record(Math.max(0.01, this.#now() - start));
   }
 
@@ -232,8 +200,8 @@ export class ThreeRenderer implements RendererPort {
   }
 
   dispose(): void {
-    this.#detachOrbit?.();
-    this.#detachOrbit = null;
+    this.#detachGestures?.();
+    this.#detachGestures = null;
     this.#disposeSceneObjects();
     this.#renderer?.dispose();
     this.#renderer = null;
@@ -241,46 +209,13 @@ export class ThreeRenderer implements RendererPort {
 
   #disposeSceneObjects(): void {
     this.#scene3d.traverse((obj) => {
-      const mesh = obj as { geometry?: THREE.BufferGeometry; material?: unknown };
+      const mesh = obj as {
+        geometry?: THREE.BufferGeometry;
+        material?: { dispose?: () => void; map?: { dispose?: () => void } };
+      };
       mesh.geometry?.dispose();
-      const mat = mesh.material as { dispose?: () => void } | undefined;
-      mat?.dispose?.();
+      mesh.material?.map?.dispose?.();
+      mesh.material?.dispose?.();
     });
-  }
-
-  #attachOrbit(canvas: HTMLCanvasElement): void {
-    if (typeof canvas.addEventListener !== "function") return;
-    let dragging = false;
-    let lastX = 0;
-    let lastY = 0;
-    const down = (e: PointerEvent): void => {
-      dragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-    };
-    const move = (e: PointerEvent): void => {
-      if (!dragging) return;
-      this.orbit.theta -= (e.clientX - lastX) * 0.008;
-      this.orbit.phi = clamp(this.orbit.phi - (e.clientY - lastY) * 0.008, 0.05, Math.PI - 0.05);
-      lastX = e.clientX;
-      lastY = e.clientY;
-    };
-    const up = (): void => {
-      dragging = false;
-    };
-    const wheel = (e: WheelEvent): void => {
-      e.preventDefault();
-      this.orbit.radius = clamp(this.orbit.radius * (1 + Math.sign(e.deltaY) * 0.1), 3, 40);
-    };
-    canvas.addEventListener("pointerdown", down);
-    canvas.addEventListener("pointermove", move);
-    canvas.addEventListener("pointerup", up);
-    canvas.addEventListener("wheel", wheel, { passive: false });
-    this.#detachOrbit = () => {
-      canvas.removeEventListener("pointerdown", down);
-      canvas.removeEventListener("pointermove", move);
-      canvas.removeEventListener("pointerup", up);
-      canvas.removeEventListener("wheel", wheel);
-    };
   }
 }
