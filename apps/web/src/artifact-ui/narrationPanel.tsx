@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { Artifact } from "./artifactAdapter";
 import { NarrationBlockEditor } from "./narrationBlockEditor";
+import { wordsPerMinuteForRate } from "../platform/speechText";
 import { useNarration } from "./narrationHook";
+import { narrationCues } from "./narrationScript";
 import { NarrationVoiceControls } from "./narrationVoiceControls";
 import "./narration.css";
 
@@ -22,6 +24,11 @@ export function NarrationPanel(props: {
   const { state, voice } = narration;
   const engineReady = voice.ttsStatus?.available === true;
   const textBlocks = props.artifact.blocks.filter((block) => block.kind === "text");
+  const cues = narrationCues(props.artifact, {
+    wordsPerMinute: wordsPerMinuteForRate(voice.settings.rate),
+    diagramDwellSeconds: voice.settings.diagramDwellSeconds,
+  });
+  const estimatedSeconds = cues.length === 0 ? 0 : (cues[cues.length - 1]?.endSeconds ?? 0);
   const statusText =
     state.phase === "playing"
       ? `Narrating block ${state.index + 1} of ${props.artifact.blocks.length}…`
@@ -37,7 +44,7 @@ export function NarrationPanel(props: {
       <div className="narration-head">
         <span className="narration-kicker">Narration</span>
         <span className="narration-status" data-testid="narration-status">
-          {statusText}
+          {statusText} (≈{Math.round(estimatedSeconds)}s at current rate, estimated)
         </span>
       </div>
       <div className="narration-transport">

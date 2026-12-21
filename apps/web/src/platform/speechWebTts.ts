@@ -9,7 +9,7 @@ import type { SpeakOutcome, SpeakRequest, SpeechVoice, TextToSpeechPort } from "
  * the real globals). No speechSynthesis -> honestly unavailable.
  */
 
-export interface VoiceLike {
+interface VoiceLike {
   readonly name: string;
   readonly lang: string;
   readonly default: boolean;

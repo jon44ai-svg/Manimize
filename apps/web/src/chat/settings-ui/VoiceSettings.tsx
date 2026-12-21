@@ -20,6 +20,7 @@ export function VoiceSettings() {
         update={voice.update}
         voices={voice.voices}
         status={voice.ttsStatus}
+        idPrefix="voice"
       />
       <label className="settings-field">
         Dictation language

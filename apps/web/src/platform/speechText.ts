@@ -39,7 +39,7 @@ export function spokenTextForBlock(block: {
   return narration.length > 0 ? narration : markdownToSpokenText(block.markdown);
 }
 
-export function countWords(text: string): number {
+function countWords(text: string): number {
   const trimmed = text.trim();
   return trimmed.length === 0 ? 0 : trimmed.split(/\s+/).length;
 }

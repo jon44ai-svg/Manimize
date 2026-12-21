@@ -10,9 +10,6 @@
 export type NarrationLanguage = "en" | "he";
 export type RecognitionLanguage = "en-US" | "he-IL";
 
-export const NARRATION_LANGUAGES: readonly NarrationLanguage[] = ["en", "he"];
-export const RECOGNITION_LANGUAGES: readonly RecognitionLanguage[] = ["en-US", "he-IL"];
-
 /** BCP-47 tag handed to engines for a narration language. */
 export function narrationLanguageTag(language: NarrationLanguage): RecognitionLanguage {
   return language === "he" ? "he-IL" : "en-US";
