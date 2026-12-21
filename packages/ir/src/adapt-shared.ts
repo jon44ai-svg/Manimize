@@ -31,7 +31,7 @@ export function paramVars(params: ParamValues, defaults: ParamDefaults): Record<
  * win per channel; the resolved node color fills whichever is absent,
  * so `color` alone colors both stroke and fill.
  */
-export function frameStyle(style: Style, colorHex: string | undefined): FrameStyle {
+function frameStyle(style: Style, colorHex: string | undefined): FrameStyle {
   const out: { -readonly [K in keyof FrameStyle]: FrameStyle[K] } = { opacity: style.opacity };
   const stroke = style.stroke ?? colorHex;
   const fill = style.fill ?? colorHex;

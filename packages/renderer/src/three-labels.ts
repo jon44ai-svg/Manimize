@@ -9,7 +9,7 @@ import { mathToThree } from "./three-orbit.js";
  * Headless (no DOM) returns null — geometry tests run without labels.
  */
 
-export const LABEL_CONFIG = {
+const LABEL_CONFIG = {
   canvasWidth: 256,
   canvasHeight: 64,
   font: "600 40px system-ui, sans-serif",

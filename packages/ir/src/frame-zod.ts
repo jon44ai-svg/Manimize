@@ -25,7 +25,7 @@ export const frameBounds = z
     yMax: z.number().finite(),
   })
   .refine((b) => b.xMax > b.xMin && b.yMax > b.yMin, "bounds must be non-empty");
-export const frameStyle = z
+const frameStyle = z
   .object({
     stroke: z.string().optional(),
     fill: z.string().optional(),

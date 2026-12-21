@@ -16,7 +16,7 @@ import { mathToThree } from "./three-orbit.js";
  * primary/secondary/accent tokens unless the node sets a color.
  */
 
-export const AXES_CONFIG = {
+const AXES_CONFIG = {
   gridDivisions: 8,
   gridOpacity: 0.28,
   labelOffset: 0.35,
