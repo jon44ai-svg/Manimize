@@ -7,7 +7,7 @@ import { AUTO_FIX_KINDS, issue, type AutoFix, type ValidationIssue } from "./env
  * is dropped as an auto-fix, not an error); over-cap is an issue so
  * the repair turn shortens it instead of speech being cut silently.
  */
-export function narrationIssue(value: unknown, path: string): ValidationIssue | null {
+function narrationIssue(value: unknown, path: string): ValidationIssue | null {
   if (value === undefined || value === null) return null;
   if (typeof value !== "string") {
     return issue("artifact", path, "narration must be a string when present");

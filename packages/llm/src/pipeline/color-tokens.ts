@@ -4,7 +4,7 @@
  * pre-repair (auto-fix-3d.ts) so aliases resolve in exactly one place.
  */
 
-export const PALETTE_TOKENS = ["default", "viridis", "plasma", "colorblind", "mono"] as const;
+const PALETTE_TOKENS = ["default", "viridis", "plasma", "colorblind", "mono"] as const;
 export type PaletteToken = (typeof PALETTE_TOKENS)[number];
 
 /** Lowercase with separators removed: "color-blind" and "colorBlind" agree. */
