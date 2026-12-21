@@ -1,0 +1,553 @@
+/* Landscape phone layout (wave4 stream A, Jo 2026-12-21: "Improve the
+   ui on landscape"). A landscape phone is wide but short (844x390,
+   915x412), so the portrait phone rules (max-width: 760px, one panel +
+   bottom nav) and the tablet rules both misfit: height is the scarce
+   axis. This sheet is imported last in chat/index.tsx and every layout
+   rule sits inside one media query — portrait and desktop rendering
+   are untouched. The only global rules are the fullscreen-stage
+   toolbar (hidden until landscape/expanded) and the expanded stage
+   itself, so rotating mid-fullscreen keeps the exit button reachable.
+
+   Breakpoint: landscape + short + not-wide. max-height excludes
+   landscape tablets (e.g. 1024x768, which the tablet layout serves);
+   max-width excludes short desktop windows. */
+
+.stage-slot-toolbar {
+  display: none;
+}
+
+/* Expanded stage: native :fullscreen where the browser/WebView allows
+   it, plus a fixed overlay fallback class where it refuses (the slot
+   carries .stage-expanded in both cases; see StageFullscreen.tsx). */
+.chat-slot-stage.stage-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  background: var(--chat-surface, #12161f);
+  padding: calc(0.6rem + env(safe-area-inset-top)) calc(0.6rem + env(safe-area-inset-right))
+    calc(0.6rem + env(safe-area-inset-bottom)) calc(0.6rem + env(safe-area-inset-left));
+}
+
+.chat-slot-stage:fullscreen {
+  overflow-y: auto;
+  background: var(--chat-surface, #12161f);
+  padding: calc(0.6rem + env(safe-area-inset-top)) calc(0.6rem + env(safe-area-inset-right))
+    calc(0.6rem + env(safe-area-inset-bottom)) calc(0.6rem + env(safe-area-inset-left));
+}
+
+.chat-slot-stage.stage-expanded .stage-slot-toolbar,
+.chat-slot-stage:fullscreen .stage-slot-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.4rem;
+}
+
+.chat-slot-stage.stage-expanded .scene-canvas,
+.chat-slot-stage:fullscreen .scene-canvas {
+  width: min(100%, calc((100dvh - 11rem) * 16 / 9));
+  margin-inline: auto;
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1024px) {
+  /* --- App shell: full viewport, no site header (as portrait phone).
+     Boosted specificity: styles.css lands after chat CSS in the
+     bundle, and its phone shell rule must not win at <=760px wide. */
+  main.app-shell.app-shell-chat {
+    height: 100vh;
+    height: 100dvh;
+    /* visualViewport height (keyboard open) wins when the hook sets
+       it, so the composer stays above the on-screen keyboard. */
+    height: var(--app-viewport-height, 100dvh);
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    padding: calc(0.4rem + env(safe-area-inset-top)) calc(0.4rem + env(safe-area-inset-right))
+      calc(0.4rem + env(safe-area-inset-bottom)) calc(0.4rem + env(safe-area-inset-left));
+  }
+
+  main.app-shell.app-shell-chat .site-header {
+    display: none;
+  }
+
+  /* --- Page frame: slim side rail instead of the bottom nav, so no
+     vertical space is spent on navigation. The rail is in flow (not
+     fixed), so nothing can hide underneath it. */
+  .chat-page {
+    --landscape-rail-width: 4.5rem;
+    --chat-bottom-nav-height: 0px;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: var(--landscape-rail-width) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0.5rem;
+    padding-bottom: 0;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  .chat-toolbar {
+    display: none;
+  }
+
+  .chat-page .chat-bottom-nav {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    position: static;
+    height: auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.2rem 0;
+    background: transparent;
+    border-top: 0;
+  }
+
+  .chat-page .chat-bottom-nav button {
+    flex: none;
+    min-height: 3.25rem;
+    padding: 0.4rem 0.15rem;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  /* --- Split view: chat and stage side by side. The active panel
+     gets the wider share; settings/inspector take the full width
+     (their own two-column layout below uses it). */
+  .chat-layout {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 0;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(17.5rem, 42%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0.6rem;
+    align-items: stretch;
+    overflow-x: clip;
+  }
+
+  .chat-page[data-active-panel="stage"] .chat-layout {
+    grid-template-columns: minmax(16rem, 36%) minmax(0, 1fr);
+  }
+
+  /* Artifact reading wants width: chat narrows further beside it. */
+  .chat-page[data-active-panel="stage"] .chat-layout:has(.artifact-view) {
+    grid-template-columns: minmax(15rem, 32%) minmax(0, 1fr);
+  }
+
+  .chat-page[data-active-panel="settings"] .chat-layout,
+  .chat-page[data-active-panel="inspector"] .chat-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chat-slot {
+    display: none;
+    min-height: 0;
+    min-width: 0;
+    padding: 0.55rem;
+    overflow-y: auto;
+    overflow-x: clip;
+  }
+
+  .chat-page[data-active-panel="chat"] .chat-slot-chat,
+  .chat-page[data-active-panel="stage"] .chat-slot-chat {
+    display: flex;
+    overflow: hidden;
+  }
+
+  .chat-page[data-active-panel="chat"] .chat-slot-stage,
+  .chat-page[data-active-panel="stage"] .chat-slot-stage {
+    display: block;
+    position: relative;
+  }
+
+  .chat-page[data-active-panel="settings"] .chat-slot-side,
+  .chat-page[data-active-panel="inspector"] .chat-slot-side {
+    display: block;
+  }
+
+  .chat-page[data-active-panel="inspector"] .chat-side-settings {
+    display: none;
+  }
+
+  .chat-page[data-active-panel="inspector"] .chat-side-inspector {
+    display: block;
+  }
+
+  /* Fullscreen toggle overlays the stage corner instead of spending
+     a toolbar row of scarce height; heads reserve room for it. */
+  .chat-slot-stage .stage-slot-toolbar {
+    display: flex;
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    z-index: 6;
+  }
+
+  .chat-slot-stage .stage-slot-toolbar button {
+    min-height: 44px;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.85rem;
+    background: rgb(18 22 31 / 88%);
+  }
+
+  .chat-slot-stage > .scene-stage-panel .scene-stage-head,
+  .chat-slot-stage .artifact-view-head {
+    padding-right: 8.25rem;
+    min-height: 44px;
+  }
+
+  /* --- Chat column: messages flex, composer pinned, chrome compact. */
+  .chat-panel {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    gap: 0.45rem;
+  }
+
+  .chat-panel-head {
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 0.45rem;
+  }
+
+  /* The rail already names the active panel; the heading would only
+     spend width the model selector needs. */
+  .chat-panel-head h2 {
+    display: none;
+  }
+
+  /* Narrow chat column: provider/model ellipsize on one line each
+     instead of wrapping mid-word and growing the header. */
+  .chat-page .model-selector > button {
+    min-width: 0;
+    padding: 0.4rem 0.6rem;
+    gap: 0.4rem;
+  }
+
+  .chat-page .model-selector-label {
+    min-width: 0;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .chat-page .model-selector-provider,
+  .chat-page .model-selector-model {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
+  }
+
+  .chat-messages-wrap {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .chat-messages {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .chat-examples {
+    flex-direction: row;
+    flex: none;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+  }
+
+  .chat-example {
+    flex: none;
+    white-space: nowrap;
+    padding: 0.45rem 0.7rem;
+    font-size: 0.92rem;
+  }
+
+  .chat-error {
+    flex: none;
+    max-height: 42dvh;
+    overflow-y: auto;
+  }
+
+  .chat-meta {
+    flex: none;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    font-size: 0.78rem;
+  }
+
+  .chat-composer {
+    flex: none;
+    gap: 0.4rem;
+  }
+
+  .chat-composer textarea {
+    min-height: 44px;
+    max-height: 30dvh;
+    padding: 0.55rem 0.7rem;
+  }
+
+  /* >=16px form text: stops iOS focus-zoom and Android WebView's
+     inflated native select rendering (same rule as portrait). */
+  .chat-page input,
+  .chat-page select,
+  .chat-page textarea {
+    font-size: max(16px, 1em);
+  }
+
+  .chat-page select {
+    min-height: 44px;
+    text-overflow: ellipsis;
+  }
+
+  /* --- Stage column: canvas sized by height so head + canvas + both
+     control rows fit without scrolling; sliders/export/timeline
+     scroll below. The 15rem floor keeps the canvas usable when the
+     keyboard shrinks the layout viewport (adjustResize WebViews). */
+  .scene-stage-panel {
+    gap: 0.45rem;
+  }
+
+  .scene-stage-head h2 {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .chat-slot-stage .scene-canvas {
+    width: min(100%, max(15rem, calc((100dvh - 11.5rem) * 16 / 9)));
+    margin-inline: auto;
+  }
+
+  .scene-controls {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
+
+  .scene-controls button {
+    flex: none;
+    padding: 0.5rem 0.65rem;
+  }
+
+  .scene-controls input[type="range"] {
+    flex: 1 1 4rem;
+  }
+
+  /* Consistent primary actions in landscape: Play and artifact
+     export carry the accent, like Send already does. */
+  .chat-page [data-testid="play-pause"] {
+    border-color: var(--chat-accent);
+    color: var(--chat-accent);
+    font-weight: 700;
+  }
+
+  .chat-page .artifact-actions [data-testid="artifact-export"] {
+    background: var(--chat-accent);
+    border-color: var(--chat-accent);
+    color: #0b0e14;
+    font-weight: 700;
+  }
+
+  .chat-page [data-testid="artifact-add-diagram"] {
+    border-color: var(--chat-accent);
+    color: var(--chat-accent);
+  }
+
+  /* --- Artifact reading: text column beside diagram column. Blocks
+     are flat siblings (artifact components are another stream's), so
+     this is a paired grid: text left, diagram right, dense flow.
+     Diagrams stick while a taller text block scrolls past. */
+  .chat-page .artifact-view {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-auto-flow: dense;
+    align-items: start;
+    gap: 0.6rem;
+  }
+
+  .chat-page .artifact-view-head,
+  .chat-page .artifact-import-bar,
+  .chat-page .artifact-dropzone,
+  .chat-page .artifact-status,
+  .chat-page .artifact-jump-nav,
+  .chat-page .artifact-add-row,
+  .chat-page .artifact-prompt-editor {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  /* Compact artifact chrome: title on one row, Export and Import
+     share the next row instead of stacking four full-width rows
+     above the first diagram. */
+  .chat-page .artifact-view-head {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .chat-page .artifact-view-kicker {
+    display: none;
+  }
+
+  .chat-page .artifact-title-input {
+    flex: 1;
+    min-height: 44px;
+    padding: 0.4rem 0.6rem;
+    font-size: 1rem;
+  }
+
+  .chat-page .artifact-actions {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .chat-page .artifact-import-actions {
+    grid-column: 2;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .chat-page .artifact-dropzone {
+    padding: 0.45rem 0.6rem;
+    font-size: 0.82rem;
+  }
+
+  /* Diagram-only artifact (the starter / single-scene case): no text
+     column to pair with, so the diagram takes the full width. */
+  .chat-page
+    .artifact-view:not(:has(.artifact-block[data-kind="text"]))
+    .artifact-block[data-kind="diagram"] {
+    grid-column: 1 / -1;
+    position: static;
+  }
+
+  .chat-page .artifact-block[data-kind="text"] {
+    grid-column: 1;
+  }
+
+  .chat-page .artifact-block[data-kind="diagram"] {
+    grid-column: 2;
+    position: sticky;
+    top: 0.25rem;
+  }
+
+  .chat-page .artifact-stage-placeholder {
+    min-height: 11rem;
+  }
+
+  .chat-page .artifact-text-body {
+    max-width: 38rem;
+  }
+
+  /* --- Settings / inspector: two columns of cards. Multi-column
+     flow keeps each card whole and balances the columns; heads and
+     summaries span both. */
+  .chat-page .settings-panel,
+  .chat-page .inspector-panel {
+    display: block;
+    columns: 2;
+    column-gap: 1rem;
+  }
+
+  .chat-page .settings-panel-head,
+  .chat-page .settings-summary,
+  .chat-page .inspector-head {
+    column-span: all;
+  }
+
+  .chat-page .settings-panel > *,
+  .chat-page .inspector-panel > * {
+    break-inside: avoid;
+    margin-bottom: 0.8rem;
+    min-width: 0;
+  }
+
+  .chat-page .inspector-panel h3 {
+    break-after: avoid;
+  }
+
+  .chat-page .inspector-json {
+    max-height: 42dvh;
+  }
+
+  /* --- Overlays: drawer, model menu, export sheet respect the rail
+     and safe areas instead of the (absent) bottom nav. */
+  .conversation-list-panel {
+    width: min(360px, 72vw);
+    padding-left: calc(0.85rem + env(safe-area-inset-left));
+    padding-bottom: calc(0.85rem + env(safe-area-inset-bottom));
+  }
+
+  .chat-page .model-menu {
+    position: fixed;
+    left: calc(var(--landscape-rail-width) + env(safe-area-inset-left) + 0.9rem);
+    right: auto;
+    top: calc(0.5rem + env(safe-area-inset-top));
+    width: min(
+      430px,
+      calc(100vw - var(--landscape-rail-width) - env(safe-area-inset-left) - 1.4rem)
+    );
+    max-height: calc(var(--app-viewport-height, 100dvh) - 1rem - env(safe-area-inset-top));
+    overflow-y: auto;
+    overflow-x: clip;
+  }
+
+  .chat-page .export-panel {
+    position: fixed;
+    left: calc(var(--landscape-rail-width) + env(safe-area-inset-left) + 0.9rem);
+    right: calc(0.4rem + env(safe-area-inset-right));
+    bottom: calc(0.4rem + env(safe-area-inset-bottom));
+    z-index: 30;
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+    margin: 0;
+    border-radius: 16px;
+    box-shadow: 0 -8px 32px rgb(0 0 0 / 55%);
+  }
+
+  .chat-page .export-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Keyboard open in landscape: height collapses (~200px). Two paths
+   reach here — layout viewport resized (adjustResize WebView, this
+   max-height query) or visual viewport only (hook adds .keyboard-open
+   on <html>). Either way, drop the non-essential chat chrome so the
+   composer and a slice of messages stay usable. */
+@media (orientation: landscape) and (max-height: 300px) and (max-width: 1024px) {
+  .chat-examples,
+  .chat-meta,
+  .temporary-badge {
+    display: none;
+  }
+
+  /* One-line composer while typing: the textarea's row height would
+     otherwise push Send below the keyboard-shrunk shell. */
+  .chat-composer textarea {
+    height: 44px;
+    max-height: 44px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1024px) {
+  html.keyboard-open .chat-examples,
+  html.keyboard-open .chat-meta,
+  html.keyboard-open .temporary-badge {
+    display: none;
+  }
+
+  html.keyboard-open .chat-composer textarea {
+    height: 44px;
+    max-height: 44px;
+  }
+}

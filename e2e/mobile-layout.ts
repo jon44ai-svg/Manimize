@@ -70,3 +70,18 @@ export async function expectNoViewportOverflow(page: Page, where: string): Promi
   expect(report.bodyScrollWidth, `${where}: body`).toBeLessThanOrEqual(report.innerWidth);
   expect(report.offenders, `${where}: elements outside viewport`).toEqual([]);
 }
+
+/**
+ * Two-column evidence (wave4 landscape settings/inspector): some
+ * matching card starts well right of another, so the cards cannot
+ * all be stacked in one column.
+ */
+export async function expectTwoColumnSpread(page: Page, selector: string): Promise<void> {
+  const spread = await page.evaluate((sel) => {
+    const lefts = [...document.querySelectorAll<HTMLElement>(sel)].map(
+      (el) => el.getBoundingClientRect().left,
+    );
+    return Math.max(...lefts) - Math.min(...lefts);
+  }, selector);
+  expect(spread).toBeGreaterThan(100);
+}
