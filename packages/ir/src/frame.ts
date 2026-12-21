@@ -43,6 +43,22 @@ export type {
   Vector3dNode,
 } from "./frame-3d.js";
 export { frameNodeSchema, frameSceneSchema, paramDefSchema } from "./frame-schema.js";
+// Color/limits ride the frame subpath so renderers/templates resolve
+// tokens and caps without importing the authoring schema (zod).
+export {
+  COLOR_TOKENS,
+  DEFAULT_PALETTE,
+  PALETTES,
+  PALETTE_NAMES,
+  colormapColor,
+  contrastRatio,
+  resolveColor,
+  type ColorToken,
+  type ColormapName,
+  type Palette,
+  type PaletteName,
+} from "./color.js";
+export { IR_LIMITS } from "./limits.js";
 
 export type Vec2 = readonly [number, number];
 export type Vec3 = readonly [number, number, number];
