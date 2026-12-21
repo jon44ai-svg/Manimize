@@ -32,7 +32,7 @@ const keysOf = (list: string): readonly string[] => list.split(",");
 export const FILE_KEYS = keysOf("format,schemaVersion,exportedAt,contentHash,artifact");
 const ARTIFACT_KEYS = keysOf("schemaVersion,id,title,artifactPrompt,blocks,metadata");
 const DIAGRAM_KEYS = keysOf("kind,id,title,scene");
-const TEXT_KEYS = keysOf("kind,id,markdown");
+const TEXT_KEYS = keysOf("kind,id,markdown,narration");
 const SCENE_KEYS = keysOf("version,id,title,seed,fps,size,background,parameters,timeline,nodes");
 const METADATA_KEYS = keysOf("createdAt,updatedAt");
 

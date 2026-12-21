@@ -19,6 +19,7 @@ export const ARTIFACT_LIMITS = {
   maxTitleChars: 300,
   maxBlockTitleChars: 200,
   maxMarkdownChars: 20_000,
+  maxNarrationChars: 20_000,
   maxTotalMarkdownChars: 100_000,
   maxArtifactPromptChars: 4_000,
 } as const;
@@ -40,6 +41,12 @@ export const textBlockSchema = z.object({
   kind: z.literal("text"),
   id: idSchema,
   markdown: z.string().max(ARTIFACT_LIMITS.maxMarkdownChars),
+  /**
+   * Spoken narration script for this block (wave 4). Absent means
+   * "derive from markdown at playback"; the key stays absent (never
+   * undefined/null) so pre-narration artifacts hash identically.
+   */
+  narration: z.string().max(ARTIFACT_LIMITS.maxNarrationChars).optional(),
 });
 export type TextBlock = z.infer<typeof textBlockSchema>;
 
