@@ -2,7 +2,7 @@
  * Landscape phone layout (wave4 stream A): 844x390 / 915x412 split
  * chat|stage + side rail, two-column settings/inspector, artifact
  * reading columns, fullscreen stage, keyboard-shrunk shell, no
- * horizontal overflow. Portrait test guards the unchanged layout.
+ * horizontal overflow; portrait test guards the unchanged layout.
  * Screenshots to ~/workspace/your_files/manimize/wave4/ only when
  * MANIMIZE_WAVE4_SHOTS=1 (CI must not write outside the repo).
  */
@@ -38,10 +38,8 @@ for (const viewport of [
     test("split chat|stage, side rail, panels never overflow", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await openChat(page, mock.port);
-      // Split view: composer and stage visible at the same time.
       await expect(page.getByTestId("chat-input")).toBeVisible();
-      // Narration panel sits above the blocks; scroll the stage slot so
-      // the viewport-gated diagram mounts, then it shares the split.
+      // Scroll stage slot so the viewport-gated diagram mounts.
       await page.getByTestId("stage-slot").scrollIntoViewIfNeeded();
       await expect(page.getByTestId("scene-stage")).toBeVisible();
       // Side rail: nav stacked at the left edge, not a bottom bar.
