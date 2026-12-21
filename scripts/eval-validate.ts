@@ -5,12 +5,29 @@
  * not full semantic validity (the pipeline's validator owns that).
  */
 import type { GenerationCase } from "./eval-cases.js";
+import { checkWave4Task } from "./eval-wave4-scoring.js";
 
 type Json = Record<string, unknown>;
 const isRecord = (value: unknown): value is Json =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
-const NODE_KINDS = new Set(["group", "axes", "plot", "vector", "circle", "line", "text", "tex"]);
+const NODE_KINDS = new Set([
+  "group",
+  "axes",
+  "plot",
+  "vector",
+  "circle",
+  "line",
+  "text",
+  "tex",
+  "axes3d",
+  "surface3d",
+  "points3d",
+  "line3d",
+  "vector3d",
+  "curve3d",
+  "solid3d",
+]);
 
 /** Parse raw model text (fenced or bare JSON) into an envelope, or null. */
 export function parseEnvelope(text: string): Json | null {
@@ -94,6 +111,9 @@ function artifactProblems(artifact: unknown): string[] {
       problems.push(...sceneProblems(block["scene"]));
     } else if (block["kind"] === "text") {
       if (typeof block["markdown"] !== "string") problems.push("text block missing markdown");
+      if (block["narration"] !== undefined && typeof block["narration"] !== "string") {
+        problems.push("text block narration is not a string");
+      }
     } else {
       problems.push(`unknown artifact block kind ${String(block["kind"])}`);
     }
@@ -120,6 +140,9 @@ export function checkEnvelope(testCase: GenerationCase, envelope: Json | null): 
   const haystack = JSON.stringify(envelope).toLowerCase();
   if (!testCase.keywords.some((keyword) => haystack.includes(keyword))) {
     problems.push(`none of keywords [${testCase.keywords.join(", ")}] in envelope`);
+  }
+  if (testCase.wave4TaskId !== null) {
+    problems.push(...checkWave4Task(testCase.wave4TaskId, JSON.stringify(envelope)));
   }
   return problems;
 }

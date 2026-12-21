@@ -42,6 +42,8 @@ function diagramBlock(
     : { kind: "diagram", id: op.blockId, title, scene: op.scene };
 }
 
+/** Apply one op via ir ops. Narration rides on the op but ir text
+ * blocks lack the field yet, so the applied artifact drops it. */
 function applyOp(artifact: Artifact, op: ArtifactBlockOp, at: string): ArtifactOpResult {
   switch (op.op) {
     case "add-diagram":

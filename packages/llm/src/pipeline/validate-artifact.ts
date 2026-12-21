@@ -13,14 +13,12 @@ import {
   type ValidationIssue,
 } from "./envelope.js";
 import { isObject, type JsonObject } from "./json-value.js";
+import { parseNarration } from "./narration.js";
 import { checkedScene, rejected } from "./validate-parts.js";
 
 /**
- * Artifact envelope validation. The model may omit bookkeeping fields
- * (schemaVersion, id, metadata, block ids, artifactPrompt) — they are
- * filled deterministically and reported as auto-fixes, like scene
- * defaults. Every diagram scene goes through the same auto-fix +
- * validate + generation-cap path as a scene envelope.
+ * Artifact envelope validation. Omitted bookkeeping fields are filled
+ * deterministically (auto-fixes); diagram scenes take the scene path.
  */
 
 export function noteOf(raw: JsonObject): { note: string | null } | { issues: ValidationIssue[] } {
@@ -31,7 +29,6 @@ export function noteOf(raw: JsonObject): { note: string | null } | { issues: Val
   }
   return { note };
 }
-
 function slugId(title: unknown): string {
   if (typeof title !== "string") return "artifact";
   const slug = title
@@ -77,12 +74,18 @@ function fillBlock(
       autoFixes.push(...checked.autoFixes);
     }
   }
-  if (filled["kind"] === "text" && typeof filled["markdown"] === "string") {
-    if (filled["markdown"].trim().length === 0) {
+  if (filled["kind"] === "text") {
+    if (typeof filled["markdown"] === "string" && filled["markdown"].trim().length === 0) {
       issues.push(
         issue("artifact", `artifact.blocks[${index}].markdown`, "text block markdown is empty"),
       );
     }
+    // Narration validated/carried here; ir strips it from the output
+    // artifact until its wave-4 schema adds the field (coordinator).
+    const at = `artifact.blocks[${index}].narration`;
+    const narration = parseNarration(filled["narration"], at, issues, autoFixes);
+    if (narration === null) delete filled["narration"];
+    else filled["narration"] = narration;
   }
   return filled;
 }

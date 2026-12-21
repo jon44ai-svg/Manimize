@@ -110,7 +110,12 @@ export const EXAMPLE_ARTIFACT_ENVELOPE = {
     title: "Sine vs cosine",
     artifactPrompt: "Keep both diagrams on identical axes for comparison.",
     blocks: [
-      { kind: "text", id: "intro", markdown: "Sine and cosine are the same wave, shifted." },
+      {
+        kind: "text",
+        id: "intro",
+        markdown: "Sine and cosine are the same wave, shifted.",
+        narration: "Sine and cosine are really the same wave. One is just shifted sideways.",
+      },
       {
         kind: "diagram",
         id: "sine",

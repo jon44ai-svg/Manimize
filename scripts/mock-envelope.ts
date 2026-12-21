@@ -1,4 +1,6 @@
 /** Keyword -> envelope selection for the mock LLM (deterministic). */
+import { wave4SceneEnvelopeForPrompt } from "./mock-3d.js";
+import { narratedEnvelopeForPrompt } from "./mock-narrated.js";
 import { artifactEnvelopeForPrompt, artifactPatchEnvelopeForPrompt } from "./mock-artifact.js";
 import { pendulumSceneEnvelope, sineSceneEnvelope, type Envelope } from "./mock-scenes.js";
 
@@ -88,7 +90,17 @@ export function envelopeForPrompt(prompt: string, historyHasScene: boolean): Env
   // context words ("artifact", scene titles) hijack every turn.
   const request = prompt.split("\n\n")[0] ?? prompt;
   const text = request.toLowerCase();
-  if (hasAny(prompt.toLowerCase(), REPAIR_MARKERS)) return topicSceneEnvelope(text);
+  if (hasAny(prompt.toLowerCase(), REPAIR_MARKERS)) {
+    // Repair turns name the original request first; answer in kind.
+    const original = text.replace(/^original request:\s*/, "");
+    return (
+      narratedEnvelopeForPrompt(original) ??
+      wave4SceneEnvelopeForPrompt(original) ??
+      topicSceneEnvelope(original)
+    );
+  }
+  const narrated = narratedEnvelopeForPrompt(text);
+  if (narrated !== null) return narrated;
   // M4 python escape hatch fixtures (e2e/python.spec.ts): a valid shim
   // scene, and an escape attempt the sandbox must deny (then repair).
   const artifactPatch = artifactPatchEnvelopeForPrompt(text);
@@ -114,5 +126,7 @@ export function envelopeForPrompt(prompt: string, historyHasScene: boolean): Env
     return { kind: "clarify", text: "Which topic should the scene show, and with which sliders?" };
   }
   if (historyHasScene && hasAny(text, PATCH_MARKERS)) return patchEnvelope(text);
+  const wave4 = wave4SceneEnvelopeForPrompt(text);
+  if (wave4 !== null) return wave4;
   return topicSceneEnvelope(text);
 }

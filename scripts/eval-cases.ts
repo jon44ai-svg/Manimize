@@ -1,5 +1,5 @@
 /**
- * Eval case catalog: 22 generation prompts + labeled decision cases.
+ * Eval case catalog: 26 generation prompts + labeled decision cases.
  * Expectations are deliberately loose for real models (kind + any-of
  * keywords in the envelope text) and exact enough for the mock, so
  * `eval --mock` is a deterministic regression gate for the harness itself.
@@ -21,6 +21,8 @@ export interface GenerationCase {
   readonly keywords: readonly string[];
   /** Send a prior scene in history (patch cases). */
   readonly withSceneHistory: boolean;
+  /** Wave-4 structural requirement id (eval-wave4-tasks.ts), if any. */
+  readonly wave4TaskId: string | null;
 }
 
 type GenerationRow = readonly [
@@ -29,6 +31,7 @@ type GenerationRow = readonly [
   readonly EnvelopeKind[],
   readonly string[],
   boolean?,
+  string?,
 ];
 
 const GENERATION_ROWS: readonly GenerationRow[] = [
@@ -75,6 +78,38 @@ const GENERATION_ROWS: readonly GenerationRow[] = [
     ["artifact", "diagram", "markdown"],
   ],
   [
+    "surface-3d",
+    "Show a 3D surface z = f(x, y) for sin(x)cos(y) with a viridis colormap and an amplitude slider",
+    ["scene"],
+    ["surface3d"],
+    false,
+    "wave4-surface-colormap",
+  ],
+  [
+    "vectors-3d",
+    "Draw vectors in 3D space and their cross product, one colour per vector",
+    ["scene"],
+    ["vector3d"],
+    false,
+    "wave4-vectors-space",
+  ],
+  [
+    "color-categories",
+    "Plot sine, cosine and double-frequency sine with distinct colors for each category, colorblind-safe",
+    ["scene"],
+    ["colorblind"],
+    false,
+    "wave4-color-categories",
+  ],
+  [
+    "narrated-artifact",
+    "Create a narrated artifact explaining a 3D surface then a sine slice, with narration on each text block",
+    ["artifact"],
+    ["narration"],
+    false,
+    "wave4-narrated-artifact",
+  ],
+  [
     "artifact-add-text",
     "The current artifact has blocks intro (text) and diagram-1 (diagram). Add a text block after the diagram",
     ["artifact-patch"],
@@ -83,11 +118,12 @@ const GENERATION_ROWS: readonly GenerationRow[] = [
 ];
 
 export const GENERATION_CASES: readonly GenerationCase[] = GENERATION_ROWS.map(
-  ([id, prompt, expectedKinds, keywords, withSceneHistory]) => ({
+  ([id, prompt, expectedKinds, keywords, withSceneHistory, wave4TaskId]) => ({
     id,
     prompt,
     expectedKinds,
     keywords,
     withSceneHistory: withSceneHistory ?? false,
+    wave4TaskId: wave4TaskId ?? null,
   }),
 );

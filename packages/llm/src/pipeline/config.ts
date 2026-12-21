@@ -14,6 +14,8 @@ export const PIPELINE_CONFIG = {
   maxArtifactOps: 50,
   /** Upper bound on explain/clarify/note text length. */
   maxTextChars: 20_000,
+  /** Upper bound on one text block's narration script, chars (~90 words). */
+  maxNarrationChars: 2_000,
   /** Upper bound on python envelope code length, chars. */
   maxPythonCodeChars: 20_000,
   /** Wall-clock budget for one sandbox python run, ms. */

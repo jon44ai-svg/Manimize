@@ -37,6 +37,53 @@ describe("buildSystemPrompt", () => {
   it("few-shot scene example is a valid scene", () => {
     expect(validateScene(EXAMPLE_SCENE_ENVELOPE.scene).ok).toBe(true);
   });
+
+  it("carries wave-4 3D, colour and narration guidance", () => {
+    const prompt = buildSystemPrompt(catalog, false);
+    for (const needle of [
+      // Frozen 3D node kinds + scene fields (wave 4).
+      "axes3d",
+      "surface3d",
+      "points3d",
+      "line3d",
+      "vector3d",
+      "curve3d",
+      "solid3d",
+      "z = f(x,y)",
+      "camera3d",
+      "azimuthDeg",
+      "colormap",
+      '"sphere"|"box"|"cone"|"cylinder"',
+      // When 3D vs 2D.
+      "3D vs 2D",
+      "inherently spatial",
+      "Default to 2D",
+      // Semantic colour + palette choice.
+      "Colour is meaning",
+      "same colour = same quantity",
+      '"colorblind"',
+      '"viridis"',
+      '"plasma"',
+      '"mono"',
+      "red-vs-green",
+      "contrast on the background",
+      // Narration authoring.
+      '"narration"',
+      "spoken script",
+      "three point one four",
+      "40-90 words per block",
+      "same language as the user",
+      "Omit narration when not asked for",
+    ]) {
+      expect(prompt).toContain(needle);
+    }
+  });
+
+  it("keeps the system prompt size disciplined", () => {
+    // 9,692 chars at wave 4 (was 7,183 pre-wave-4, empty catalog):
+    // guidance may grow the prompt, but not silently past this cap.
+    expect(buildSystemPrompt([], false).length).toBeLessThan(10_000);
+  });
 });
 
 describe("buildUserTurn", () => {

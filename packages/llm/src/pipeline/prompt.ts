@@ -1,6 +1,7 @@
 import type { Artifact, Scene } from "@manimize/ir";
 import { MANIM_SHIM_PROMPT_SUMMARY } from "@manimize/manim-shim";
 import { irSchemaSummary } from "./prompt-ir.js";
+import { repairHints } from "./repair-hints.js";
 import { ARTIFACT_ENVELOPE_LINES, ARTIFACT_GUIDANCE, artifactOutline } from "./prompt-artifact.js";
 import {
   EXAMPLE_ARTIFACT_ENVELOPE,
@@ -73,7 +74,9 @@ export function buildSystemPrompt(
     "",
     ARTIFACT_GUIDANCE,
     "",
-    "Design guidance: dark background, one accent colour per concept, label axes and key quantities with tex nodes, expose the interesting quantity as a slider parameter, animate with timeline tracks (fade/draw-in, sweeps) instead of static scenes. Reuse ids and structure from the current scene when patching.",
+    "Design guidance: dark background, label axes and key quantities with tex nodes, expose the interesting quantity as a slider parameter, animate with timeline tracks (fade/draw-in, sweeps) instead of static scenes. Reuse ids and structure from the current scene when patching.",
+    "3D vs 2D: use 3D nodes (axes3d + surface3d/points3d/line3d/vector3d/curve3d/solid3d, camera3d) only when the idea is inherently spatial — z = f(x,y) surfaces, multivariable functions, vectors/points in space, solids. Default to 2D for single-variable plots, diagrams and processes, where 3D only occludes. In 3D: symmetric ranges, one hero object, camera3d azimuthDeg ~-35, elevationDeg ~25, distance framing the axes; label all three axes.",
+    'Colour is meaning, not decoration: one colour per concept, same colour = same quantity across nodes/diagrams, highlight the hero, mute context (grey, low opacity). Palette: "colorblind" when categories must stay distinguishable, "viridis"/"plasma" (palette or surface3d colormap) when height/value is the quantity — label what colour encodes — "mono" for single-quantity focus, else "default". Node color overrides palette. Keep contrast on the background (light on dark; never dark blue/black on black); never encode meaning by red-vs-green alone.',
     "",
     "Template catalog — proven scene patterns to imitate (id: title, sliders). Compose scenes in their spirit; do not reference template ids inside the scene JSON:",
     ...catalog.map(catalogLine),
@@ -134,9 +137,11 @@ export function buildRepairTurn(
   issues: readonly { readonly path: string; readonly message: string }[],
 ): string {
   const listed = issues.map((entry) => `- ${entry.path}: ${entry.message}`).join("\n");
+  const hints = repairHints(issues);
   return [
     "Your previous envelope failed validation:",
     listed,
+    ...hints,
     "Reply with one corrected envelope JSON object only. Fix every issue; keep everything that was already right.",
   ].join("\n");
 }

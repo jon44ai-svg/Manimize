@@ -71,6 +71,15 @@ export const sceneJsonSchema: JsonSchema = schemaObject(
       ["width", "height"],
     ),
     background: schemaString(64),
+    palette: { enum: ["default", "viridis", "plasma", "colorblind", "mono"] },
+    camera3d: schemaObject(
+      {
+        azimuthDeg: num,
+        elevationDeg: { type: "number", minimum: -90, maximum: 90 },
+        distance: { type: "number", exclusiveMinimum: 0 },
+      },
+      ["azimuthDeg", "elevationDeg", "distance"],
+    ),
     parameters: {
       type: "array",
       items: parameter,

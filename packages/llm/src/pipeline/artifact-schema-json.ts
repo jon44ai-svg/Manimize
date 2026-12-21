@@ -5,11 +5,14 @@ import { sceneJsonSchema } from "./scene-schema-json.js";
 
 /** JSON Schemas for the artifact / artifact-patch envelope variants. */
 
+const narration = { type: "string", maxLength: PIPELINE_CONFIG.maxNarrationChars };
+
 const textBlock: JsonSchema = schemaObject(
   {
     kind: { const: "text" },
     id: schemaId,
     markdown: { type: "string", minLength: 1, maxLength: ARTIFACT_LIMITS.maxMarkdownChars },
+    narration,
   },
   ["kind", "id", "markdown"],
 );
@@ -63,12 +66,11 @@ const artifactOp: JsonSchema = {
       },
       ["op", "blockId", "scene"],
     ),
-    schemaObject({ op: { const: "add-text" }, blockId: schemaId, markdown, index: blockIndex }, [
-      "op",
-      "blockId",
-      "markdown",
-    ]),
-    schemaObject({ op: { const: "edit-text" }, blockId: schemaId, markdown }, [
+    schemaObject(
+      { op: { const: "add-text" }, blockId: schemaId, markdown, narration, index: blockIndex },
+      ["op", "blockId", "markdown"],
+    ),
+    schemaObject({ op: { const: "edit-text" }, blockId: schemaId, markdown, narration }, [
       "op",
       "blockId",
       "markdown",

@@ -72,6 +72,28 @@ const NODE_DEFAULTS: Readonly<Record<string, readonly (readonly [string, unknown
     ],
   ],
   group: [["childIds", []]],
+  axes3d: [
+    ["xRange", D.axisRange],
+    ["yRange", D.axisRange],
+    ["zRange", D.axisRange],
+  ],
+  surface3d: [
+    ["xDomain", D.plotDomain],
+    ["yDomain", D.plotDomain],
+  ],
+  points3d: [["points", [[0, 0, 0]]]],
+  line3d: [
+    [
+      "points",
+      [
+        [0, 0, 0],
+        [1, 0, 0],
+      ],
+    ],
+  ],
+  vector3d: [["to", [1, 0, 0]]],
+  curve3d: [["domain", D.plotDomain]],
+  solid3d: [["shape", "sphere"]],
 };
 
 export function fillNodeDefaults(nodes: readonly unknown[], fixes: AutoFix[]): void {
