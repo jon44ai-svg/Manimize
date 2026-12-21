@@ -67,6 +67,8 @@ export const AUTO_FIX_DEFAULTS = {
   declaredParameter: { min: 0, max: 2, default: 1 },
   /** Shortest id that may retarget a track by unique-prefix match. */
   minPrefixAliasLength: 4,
+  /** Filled into a partial/invalid camera3d (wave-4 3D viewpoint). */
+  camera3d: { azimuthDeg: -35, elevationDeg: 25, distance: 12 },
 } as const;
 
 /** Per-model learned reliability (reliability.ts). */

@@ -92,3 +92,29 @@ describe("buildCompactRepair", () => {
     expect(joined.length).toBeLessThan(12_000);
   });
 });
+
+describe("wave-4 repair hints", () => {
+  it("restates frozen tokens for kind/palette/narration issues only", () => {
+    const repair = buildCompactRepair({
+      issues: [
+        issue("scene", "scene.nodes[1].kind", "unknown node kind"),
+        issue("scene", "scene.palette", "invalid palette"),
+        issue("artifact", "ops[0].narration", "narration over the cap"),
+      ],
+      rawText: "not json",
+      prompt: "show a surface with narration",
+      pythonEnabled: false,
+    });
+    const joined = repair.messages.map((message) => message.content).join("\n");
+    expect(joined).toContain("surface3d");
+    expect(joined).toContain("default|viridis|plasma|colorblind|mono");
+    expect(joined).toContain("spoken script");
+    const plain = buildCompactRepair({
+      issues: [issue("scene", "scene.timeline.tracks[0].targetId", "unknown node")],
+      rawText: "not json",
+      prompt: "plot",
+      pythonEnabled: false,
+    });
+    expect(plain.messages.map((m) => m.content).join("\n")).not.toContain("Hint:");
+  });
+});

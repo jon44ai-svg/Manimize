@@ -91,6 +91,8 @@ export const AUTO_FIX_KINDS = {
   duplicateIdRenamed: "duplicate-id-renamed",
   keyframesFixed: "keyframes-fixed",
   easingFixed: "easing-fixed",
+  kindAliased: "kind-aliased",
+  tokenFixed: "token-fixed",
 } as const;
 export type AutoFixKind = (typeof AUTO_FIX_KINDS)[keyof typeof AUTO_FIX_KINDS];
 

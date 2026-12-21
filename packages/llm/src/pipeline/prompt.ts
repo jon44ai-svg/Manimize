@@ -1,6 +1,7 @@
 import type { Artifact, Scene } from "@manimize/ir";
 import { MANIM_SHIM_PROMPT_SUMMARY } from "@manimize/manim-shim";
 import { irSchemaSummary } from "./prompt-ir.js";
+import { repairHints } from "./repair-hints.js";
 import { ARTIFACT_ENVELOPE_LINES, ARTIFACT_GUIDANCE, artifactOutline } from "./prompt-artifact.js";
 import {
   EXAMPLE_ARTIFACT_ENVELOPE,
@@ -136,9 +137,11 @@ export function buildRepairTurn(
   issues: readonly { readonly path: string; readonly message: string }[],
 ): string {
   const listed = issues.map((entry) => `- ${entry.path}: ${entry.message}`).join("\n");
+  const hints = repairHints(issues);
   return [
     "Your previous envelope failed validation:",
     listed,
+    ...hints,
     "Reply with one corrected envelope JSON object only. Fix every issue; keep everything that was already right.",
   ].join("\n");
 }

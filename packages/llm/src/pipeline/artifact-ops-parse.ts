@@ -7,6 +7,7 @@ import {
   type ValidationIssue,
 } from "./envelope.js";
 import { isObject, type JsonObject } from "./json-value.js";
+import { parseNarration } from "./narration.js";
 import { checkedScene } from "./validate-parts.js";
 
 /** Parsing artifact-patch ops from untrusted model output. */
@@ -101,13 +102,19 @@ export function parseArtifactOp(
     case "add-text": {
       const blockId = blockIdOf(raw, path, issues);
       const markdown = markdownOf(raw, path, issues);
+      const narration = parseNarration(raw["narration"], `${path}.narration`, issues, autoFixes);
       const at = indexOf(raw, path, issues, false);
-      return blockId !== null && markdown !== null ? { op, blockId, markdown, index: at } : issues;
+      return blockId !== null && markdown !== null && issues.length === 0
+        ? { op, blockId, markdown, narration, index: at }
+        : issues;
     }
     case "edit-text": {
       const blockId = blockIdOf(raw, path, issues);
       const markdown = markdownOf(raw, path, issues);
-      return blockId !== null && markdown !== null ? { op, blockId, markdown } : issues;
+      const narration = parseNarration(raw["narration"], `${path}.narration`, issues, autoFixes);
+      return blockId !== null && markdown !== null && issues.length === 0
+        ? { op, blockId, markdown, narration }
+        : issues;
     }
     case "remove-block": {
       const blockId = blockIdOf(raw, path, issues);

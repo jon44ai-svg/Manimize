@@ -1,3 +1,4 @@
+import { fixNodeWave4Fields, fixSceneWave4Fields } from "./auto-fix-3d.js";
 import { fillNodeDefaults, fillSceneDefaults, fixParameterRanges } from "./auto-fix-defaults.js";
 import { idsOf, renameDuplicateIds } from "./auto-fix-ids.js";
 import { fixParameterReferences } from "./auto-fix-params.js";
@@ -27,8 +28,11 @@ export function autoFixScene(input: unknown): SceneAutoFixResult {
   const scene: JsonObject = structuredClone(input);
   const fixes: AutoFix[] = [];
   fillSceneDefaults(scene, fixes);
+  fixSceneWave4Fields(scene, fixes);
   const nodes = Array.isArray(scene["nodes"]) ? scene["nodes"] : [];
   const parameters = Array.isArray(scene["parameters"]) ? scene["parameters"] : [];
+  // Kind aliases first, so node defaults apply to the canonical kind.
+  fixNodeWave4Fields(nodes, fixes);
   fillNodeDefaults(nodes, fixes);
   fixParameterRanges(parameters, fixes);
   renameDuplicateIds(scene, fixes);
