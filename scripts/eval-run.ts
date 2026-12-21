@@ -9,18 +9,10 @@ import {
   type EvalProvider,
 } from "./eval-provider.js";
 import { checkEnvelope, parseEnvelope } from "./eval-validate.js";
+import { EVAL_SYSTEM_PROMPT } from "./eval-system-prompt.js";
 import { sineSceneEnvelope } from "./mock-scenes.js";
 
-const SYSTEM_PROMPT =
-  "You generate Manimize scenes. Reply with ONE JSON object only, no prose: " +
-  '{"kind":"scene","scene":{...}} or {"kind":"patch","ops":[RFC6902 ops],"note":"..."} ' +
-  'or {"kind":"artifact","artifact":{"title":"...","blocks":[{"kind":"text","id":"intro","markdown":"..."},{"kind":"diagram","id":"main","scene":{...}}]}} ' +
-  'or {"kind":"artifact-patch","ops":[{"op":"add-text","blockId":"note","markdown":"..."}]} ' +
-  'or {"kind":"explain","text":"..."} or {"kind":"clarify","text":"..."}. ' +
-  "Scene: {version:1,id,title,size:{width,height},background,parameters:[{id,label," +
-  'kind:"number",min,max,step,default}],timeline:{duration,tracks:[]},nodes:[{id,kind,...}]}. ' +
-  "Node kinds: group, axes, plot (expression, domain), vector, circle, line, text, tex. " +
-  "With a current scene in history and a change request, reply with a patch.";
+const SYSTEM_PROMPT = EVAL_SYSTEM_PROMPT;
 
 export type Result = Readonly<{ id: string; pass: boolean; ms: number; detail: string }>;
 

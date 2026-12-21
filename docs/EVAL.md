@@ -1,13 +1,18 @@
-# Eval: 20-prompt generation + decision harness
+# Eval: generation + decision harness, and the 118-task model eval
 
 `scripts/eval.ts` runs the fixed eval catalog against a provider:
-**20 generation prompts** (`scripts/eval-cases.ts` — scene / patch /
-explain / clarify envelopes, checked for kind, keywords and structural
-validity, with one repair turn on failure) plus **8 decision cases**
-(`scripts/eval-decision-cases.ts` — intent, injection, template and
-quality questions for the optional decision port). Expectations are
-deliberately loose for real models; the mock run is the deterministic
-regression gate for the harness itself.
+**26 generation prompts** (`scripts/eval-cases.ts` — scene / patch /
+explain / clarify / artifact envelopes, checked for kind, keywords and
+structural validity, with one repair turn on failure) plus **8 decision
+cases** (`scripts/eval-decision-cases.ts` — intent, injection, template
+and quality questions for the optional decision port). Four generation
+cases are wave-4 (3D surface, 3D vectors, semantic colour, narrated
+artifact) and additionally pass the structural checks in
+`scripts/eval-wave4-scoring.ts` (3D node kinds, palette/colormap/
+camera3d, distinct colours, narration presence — parsed from the
+envelope, not keyword-matched). Expectations are deliberately loose
+for real models; the mock run is the deterministic regression gate for
+the harness itself.
 
 ## Mock run (no key, no cost)
 
@@ -16,14 +21,14 @@ bun run eval:mock        # = bun scripts/eval.ts --mock
 ```
 
 Spins up the local mock LLM (`scripts/mock-llm.ts`) and runs all
-28 cases against it. Expected: `28/28 passed`, exit 0. Run this first:
+34 cases against it. Expected: `34/34 passed`, exit 0. Run this first:
 if the mock run fails, the harness or catalog is broken — a live run
 would only burn tokens proving it.
 
 ## Live-key run
 
 Keys come from the environment only, are never printed, and must never
-be committed or pasted into chat/docs. A full run is 20 generation
+be committed or pasted into chat/docs. A full run is 26 generation
 calls (plus up to one repair call per failing case) and, when a
 decision provider is configured, 8 decision calls — budget tokens
 accordingly and prefer `--only` while iterating.
@@ -49,8 +54,8 @@ omit `MANIMIZE_EVAL_API_KEY`.
 
 Decision cases only run when a decision provider is configured;
 otherwise each reports `PASS … skipped (no decision provider
-configured)` — **a 28/28 without these variables means 20/20 generation
-plus 8 skips, not 28 live passes.** Check the per-case lines, not just
+configured)` — **a 34/34 without these variables means 26/26 generation
+plus 8 skips, not 34 live passes.** Check the per-case lines, not just
 the total.
 
 ```sh
@@ -83,3 +88,29 @@ needed its one repair turn — counts as a pass, worth noting when
 comparing models), or the validation problems found. Record live runs
 (model, date, pass count, repairs, skips) in the project decision log
 rather than here; this file is the runbook, not the results archive.
+
+## 118-task model eval (`scripts/eval100.ts`)
+
+The model-intelligence suite is **118 tasks**: the 110 in
+`apps/web/src/model-intel/evalTasksA/B/C.ts` plus 8 wave-4 tasks in
+`scripts/eval-wave4-tasks.ts` (3D surface/colormap, saddle surface,
+vectors in space, helix + solid, colourblind colour categories,
+narration patch, narrated artifact, and a 2D-default negative check
+that forbids 3D nodes). Wave-4 tasks get the structural scoring above
+on top of the keyword checks. Both harnesses send the shared
+abbreviated system prompt in `scripts/eval-system-prompt.ts`, which
+mirrors the production envelope/IR vocabulary including 3D kinds,
+palette/camera3d/colour and narration.
+
+```sh
+bun scripts/eval100.ts --mock --out /tmp/eval100-mock.json   # harness smoke
+bun scripts/eval100.ts --dry-run                             # cost/time estimate
+```
+
+The mock only answers some topics, so `--mock` is a smoke run, not an
+all-pass gate: 40/118 at wave 4 (32/110 pre-wave-4, plus all 8 wave-4
+tasks passing first-try against the mock fixtures). Live runs use the
+same `MANIMIZE_EVAL_*` variables as above, plus `--budget`, `--limit`,
+`--category` and resumable `--out`; see the header of
+`scripts/eval100.ts`. No live-key wave-4 results exist yet — record
+them in the decision log when Jo runs the suite with a real key.

@@ -3,6 +3,7 @@ import type { EvalTask } from "../apps/web/src/model-intel/evalTypes.js";
 import { fetchOpenRouterCatalog } from "../apps/web/src/model-intel/openRouterApi.js";
 import { EMPTY_PRICING, type PricingPerMillion } from "../apps/web/src/model-intel/types.js";
 import type { EvalProvider } from "./eval-provider.js";
+import { WAVE4_TASKS } from "./eval-wave4-tasks.js";
 import { startMockServer, type MockServer } from "./mock-llm.js";
 
 /** Eval100 CLI config + pricing resolution (env-only keys). */
@@ -40,7 +41,8 @@ export async function configFromArgs(argv: readonly string[]): Promise<RunConfig
   }
   const category = flag(argv, "--category");
   const limit = Number(flag(argv, "--limit") ?? "0");
-  let tasks = category === null ? EVAL_TASKS : EVAL_TASKS.filter((t) => t.category === category);
+  const allTasks = [...EVAL_TASKS, ...WAVE4_TASKS];
+  let tasks = category === null ? allTasks : allTasks.filter((t) => t.category === category);
   if (tasks.length === 0) throw new Error(`no eval tasks for category ${category ?? ""}`);
   if (limit > 0) tasks = tasks.slice(0, limit);
   const budgetRaw = flag(argv, "--budget");

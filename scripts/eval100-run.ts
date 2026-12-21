@@ -2,7 +2,9 @@ import { checkEvalAttempt } from "../apps/web/src/model-intel/evalScoring.js";
 import type { EvalResultRecord, EvalTask } from "../apps/web/src/model-intel/evalTypes.js";
 import { completeWithUsage, type CompletionWithUsage } from "./eval100-provider.js";
 import type { ChatMessage, EvalProvider } from "./eval-provider.js";
+import { EVAL_SYSTEM_PROMPT } from "./eval-system-prompt.js";
 import { parseEnvelope } from "./eval-validate.js";
+import { checkWave4Task } from "./eval-wave4-scoring.js";
 import { sineSceneEnvelope } from "./mock-scenes.js";
 
 export interface RunTaskConfig {
@@ -11,18 +13,7 @@ export interface RunTaskConfig {
   readonly timeoutMs: number;
 }
 
-const SYSTEM_PROMPT =
-  "You generate Manimize scenes. Reply with ONE JSON object only, no prose: " +
-  '{"kind":"scene","scene":{...}} or {"kind":"patch","ops":[RFC6902 ops],"note":"..."} ' +
-  'or {"kind":"artifact","artifact":{"title":"...","blocks":[{"kind":"text","id":"intro","markdown":"..."},{"kind":"diagram","id":"main","scene":{...}}]},"note":"..."} ' +
-  'or {"kind":"artifact-patch","ops":[{"op":"add-text","blockId":"note","markdown":"..."},{"op":"add-diagram","blockId":"extra","scene":{...}},{"op":"edit-text","blockId":"intro","markdown":"..."},{"op":"move-block","blockId":"main","index":0},{"op":"set-artifact-prompt","artifactPrompt":"..."}],"note":"..."} ' +
-  'or {"kind":"explain","text":"..."} or {"kind":"python","code":"...","note":"..."}. ' +
-  "Multi-diagram requests (compare, stages, before/after) use artifact with text between diagrams; " +
-  "edits to a named current artifact use artifact-patch. " +
-  "Scene: {version:1,id,title,size:{width,height},background,parameters:[{id,label," +
-  'kind:"number",min,max,step,default}],timeline:{duration,tracks:[]},nodes:[{id,kind,...}]}. ' +
-  "Node kinds: group, axes, plot (expression, domain), vector, circle, line, text, tex. " +
-  "With a current scene in history and a change request, reply with a patch.";
+const SYSTEM_PROMPT = EVAL_SYSTEM_PROMPT;
 const MAX_REPAIRS = 2;
 
 function taskMessages(task: EvalTask): ChatMessage[] {
@@ -67,7 +58,11 @@ export async function runTask(config: RunTaskConfig, task: EvalTask): Promise<Ev
       const envelope = parseEnvelope(result.text);
       const kind =
         envelope !== null && typeof envelope["kind"] === "string" ? envelope["kind"] : null;
-      problems = checkEvalAttempt(task, kind, JSON.stringify(envelope ?? result.text));
+      const envelopeText = JSON.stringify(envelope ?? result.text);
+      problems = [
+        ...checkEvalAttempt(task, kind, envelopeText),
+        ...checkWave4Task(task.id, envelopeText),
+      ];
       if (problems.length === 0) break;
       if (attempt === MAX_REPAIRS) break;
       repairs += 1;
