@@ -1,5 +1,6 @@
 [package]
 name = "tauri-plugin-speech"
+links = "tauri-plugin-speech"
 version = "0.1.0"
 edition = "2021"
 description = "Android native text-to-speech + speech recognition for Manimize narration/dictation"
