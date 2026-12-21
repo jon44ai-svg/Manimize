@@ -11,7 +11,6 @@ import app.tauri.annotation.Permission
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
-import app.tauri.plugin.PermissionState
 import app.tauri.plugin.Plugin
 
 @InvokeArg
@@ -107,7 +106,11 @@ class SpeechPlugin(private val activity: Activity) : Plugin(activity) {
     fun microphonePermissionCallback(invoke: Invoke) {
         val language = pendingRecognitionLanguage
         pendingRecognitionLanguage = null
-        if (getPermissionState("microphone") == PermissionState.GRANTED && language != null) {
+        val granted = ContextCompat.checkSelfPermission(
+            activity,
+            Manifest.permission.RECORD_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED
+        if (granted && language != null) {
             startRecognition(invoke, language)
         } else {
             invoke.reject("permission-denied: microphone permission was denied.")
