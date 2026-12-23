@@ -40,17 +40,30 @@ export async function openExportPanel(page: Page): Promise<void> {
   await expect(page.getByTestId("export-panel")).toBeVisible({ timeout: 15_000 });
 }
 
-/** Controls may be <select> or <input>; set by value, label as fallback. */
+/** Controls are app Picker buttons or <input>; pick by label match. */
 export async function setControl(page: Page, testId: string, value: string): Promise<void> {
   const control = page.getByTestId(testId);
   const tag = await control.evaluate((element) => element.tagName);
-  if (tag !== "SELECT") {
+  if (tag === "INPUT") {
     await control.fill(value);
     return;
   }
-  await control.selectOption(value).catch(async () => {
-    await control.selectOption({ label: value });
-  });
+  await control.click();
+  const options = page.getByRole("option");
+  const count = await options.count();
+  let fallback: number | null = null;
+  for (let index = 0; index < count; index++) {
+    const text = (await options.nth(index).innerText()).replace(/^✓\s*/, "").trim();
+    if (text.toLowerCase() === value.toLowerCase()) {
+      await options.nth(index).click();
+      return;
+    }
+    if (fallback === null && text.toLowerCase().includes(value.toLowerCase())) {
+      fallback = index;
+    }
+  }
+  if (fallback === null) throw new Error(`no picker option matching ${value} for ${testId}`);
+  await options.nth(fallback).click();
 }
 
 export interface ExportSettings {

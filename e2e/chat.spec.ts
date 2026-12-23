@@ -68,7 +68,12 @@ test("settings accept provider, model and key entry", async ({ page }) => {
   await page.getByTestId("api-key-input").fill("mock-key-not-real");
   await expect(page.getByTestId("api-key-input")).toHaveValue("mock-key-not-real");
   const remember = page.getByTestId("remember-key");
-  if (await remember.isVisible().catch(() => false)) await remember.check();
+  if (
+    (await remember.isVisible().catch(() => false)) &&
+    (await remember.getAttribute("aria-checked")) !== "true"
+  ) {
+    await remember.click();
+  }
   await expect(page.getByTestId("decision-settings")).toBeVisible();
 });
 

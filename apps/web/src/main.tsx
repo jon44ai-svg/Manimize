@@ -6,6 +6,7 @@ import { Toasts } from "./platform/index";
 import { router } from "./router";
 import "katex/dist/katex.min.css";
 import "./styles.css";
+import "./ui/controls.css";
 
 const rootElement = document.getElementById("root");
 if (rootElement === null) throw new Error("missing #root element");

@@ -1,3 +1,4 @@
+import { Picker, Toggle } from "../ui/controls";
 import { MODEL_SORTS, MODEL_SORT_LABELS, type ModelSort } from "./catalog";
 import "./modelIntel.css";
 
@@ -26,29 +27,22 @@ export function ModelMenuControls(props: ModelMenuControlsProps) {
         onChange={(event) => props.onQuery(event.target.value)}
       />
       <div className="model-menu-controls">
-        <label className="model-menu-check">
-          <input
-            type="checkbox"
-            data-testid="model-menu-favorites-only"
-            checked={props.favoritesOnly}
-            onChange={(event) => props.onFavoritesOnly(event.target.checked)}
-          />
-          <span>Favorites only</span>
-        </label>
-        <select
-          data-testid="model-menu-sort"
-          aria-label="Sort models"
+        <Toggle
+          testId="model-menu-favorites-only"
+          label="Favorites only"
+          checked={props.favoritesOnly}
+          onChange={props.onFavoritesOnly}
+        />
+        <Picker
+          testId="model-menu-sort"
+          ariaLabel="Sort models"
           value={props.sort}
-          onChange={(event) =>
-            props.onSort(MODEL_SORTS.find((s) => s === event.target.value) ?? "favorites")
-          }
-        >
-          {MODEL_SORTS.map((option) => (
-            <option key={option} value={option}>
-              {MODEL_SORT_LABELS[option]}
-            </option>
-          ))}
-        </select>
+          options={MODEL_SORTS.map((option) => ({
+            value: option,
+            label: MODEL_SORT_LABELS[option],
+          }))}
+          onChange={(value) => props.onSort(MODEL_SORTS.find((s) => s === value) ?? "favorites")}
+        />
       </div>
     </>
   );

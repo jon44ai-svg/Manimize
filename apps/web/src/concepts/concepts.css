@@ -9,8 +9,7 @@
   margin: 1rem 0 0.5rem;
 }
 
-.concepts-search,
-.concepts-paper-filter {
+.concepts-search {
   box-sizing: border-box;
   min-height: 44px;
   min-width: 0;
@@ -20,6 +19,11 @@
   background: #12161f;
   color: inherit;
   font: inherit;
+}
+
+.concepts-paper-filter .ctl-picker-button {
+  width: 100%;
+  justify-content: space-between;
 }
 
 .concepts-search {

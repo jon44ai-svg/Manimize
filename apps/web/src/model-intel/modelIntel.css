@@ -21,9 +21,7 @@
 }
 
 .model-intel-controls input[type="search"],
-.model-intel-controls select,
-.model-intel-field input,
-.model-intel-field select {
+.model-intel-field input {
   min-height: 40px;
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--chat-border, #2a2f3a);
@@ -44,13 +42,6 @@
   flex-direction: column;
   gap: 0.25rem;
   flex: 1 1 8rem;
-}
-
-.model-intel-check {
-  display: inline-flex;
-  gap: 0.4rem;
-  align-items: center;
-  min-height: 40px;
 }
 
 .model-intel-row {
@@ -132,13 +123,6 @@
   gap: 0.5rem;
   align-items: center;
   justify-content: space-between;
-}
-
-.model-menu-check {
-  display: inline-flex;
-  gap: 0.4rem;
-  align-items: center;
-  min-height: 40px;
 }
 
 .model-menu-model-row {

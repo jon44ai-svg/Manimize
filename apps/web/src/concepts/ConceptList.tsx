@@ -1,3 +1,4 @@
+import { Picker } from "../ui/controls";
 import type { PaperOption } from "./filter";
 import type { ConceptViz } from "./registry";
 
@@ -27,22 +28,20 @@ function ConceptsControls(props: ConceptListProps) {
         value={props.query}
         onChange={(event) => props.onQueryChange(event.target.value)}
       />
-      <select
+      <Picker
         className="concepts-paper-filter"
-        data-testid="concepts-paper-filter"
-        aria-label="Filter by paper"
+        testId="concepts-paper-filter"
+        ariaLabel="Filter by paper"
         value={props.paperId ?? ""}
-        onChange={(event) =>
-          props.onPaperChange(event.target.value === "" ? null : event.target.value)
-        }
-      >
-        <option value="">All papers ({props.registryCount})</option>
-        {props.papers.map((paper) => (
-          <option key={paper.paperId} value={paper.paperId}>
-            {paper.title} ({paper.count})
-          </option>
-        ))}
-      </select>
+        options={[
+          { value: "", label: `All papers (${props.registryCount})` },
+          ...props.papers.map((paper) => ({
+            value: paper.paperId,
+            label: `${paper.title} (${paper.count})`,
+          })),
+        ]}
+        onChange={(value) => props.onPaperChange(value === "" ? null : value)}
+      />
     </div>
   );
 }

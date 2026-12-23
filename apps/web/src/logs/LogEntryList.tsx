@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Picker } from "../ui/controls";
 import { LOG_KINDS, type LogEntry, type LogKind } from "./types";
 
 type KindFilter = LogKind | "all";
@@ -81,24 +82,21 @@ export function LogEntryList(props: LogEntryListProps) {
   return (
     <div className="log-entry-list" data-testid={props.testId}>
       <div className="log-list-controls">
-        <label>
+        <span className="log-kind-field">
           Kind{" "}
-          <select
-            data-testid={`${props.testId}-kind`}
+          <Picker
+            testId={`${props.testId}-kind`}
+            ariaLabel="Log kind"
             value={kind}
-            onChange={(event) => {
-              const value = event.currentTarget.value;
-              setKind(LOG_KINDS.find((candidate) => candidate === value) ?? "all");
-            }}
-          >
-            <option value="all">All</option>
-            {LOG_KINDS.map((candidate) => (
-              <option key={candidate} value={candidate}>
-                {candidate}
-              </option>
-            ))}
-          </select>
-        </label>
+            options={[
+              { value: "all", label: "All" },
+              ...LOG_KINDS.map((candidate) => ({ value: candidate, label: candidate })),
+            ]}
+            onChange={(value) =>
+              setKind(LOG_KINDS.find((candidate) => candidate === value) ?? "all")
+            }
+          />
+        </span>
         <input
           type="search"
           data-testid={`${props.testId}-search`}

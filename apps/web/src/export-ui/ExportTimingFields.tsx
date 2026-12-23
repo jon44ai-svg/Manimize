@@ -1,3 +1,4 @@
+import { Picker, Toggle } from "../ui/controls";
 import { EXPORT_FPS_OPTIONS, GIF_MAX_FPS, TRIM_STEP_SECONDS } from "./config";
 import { ExportField } from "./ExportField";
 import type { ExportFieldsProps } from "./ExportFields";
@@ -26,18 +27,17 @@ export function TimingFields(props: ExportFieldsProps) {
   return (
     <>
       <ExportField label="Frame rate">
-        <select
-          data-testid="export-fps"
-          value={choices.fps}
+        <Picker
+          testId="export-fps"
+          ariaLabel="Export frame rate"
+          value={String(choices.fps)}
           disabled={props.disabled}
-          onChange={(event) => onChange({ fps: Number(event.target.value) })}
-        >
-          {EXPORT_FPS_OPTIONS.map((fps) => (
-            <option key={fps} value={fps}>
-              {fps} fps
-            </option>
-          ))}
-        </select>
+          options={EXPORT_FPS_OPTIONS.map((fps) => ({
+            value: String(fps),
+            label: `${fps} fps`,
+          }))}
+          onChange={(value) => onChange({ fps: Number(value) })}
+        />
       </ExportField>
       {choices.format === "gif" && choices.fps > GIF_MAX_FPS && (
         <p className="export-note">GIF is capped at {GIF_MAX_FPS} fps.</p>
@@ -61,26 +61,26 @@ export function PngFields(props: ExportFieldsProps) {
   return (
     <>
       <p className="export-note">Still frame at {props.pngAtSeconds.toFixed(1)}s (stage time).</p>
-      <label className="export-toggle">
-        <input
-          type="checkbox"
-          data-testid="export-transparent"
+      <div className="export-toggle">
+        <Toggle
+          testId="export-transparent"
+          ariaLabel="Transparent background"
           checked={choices.transparentBackground}
           disabled={props.disabled}
-          onChange={(event) => onChange({ transparentBackground: event.target.checked })}
+          onChange={(checked) => onChange({ transparentBackground: checked })}
         />
         <span>Transparent background</span>
-      </label>
-      <label className="export-toggle">
-        <input
-          type="checkbox"
-          data-testid="export-scale-2x"
+      </div>
+      <div className="export-toggle">
+        <Toggle
+          testId="export-scale-2x"
+          ariaLabel="2x resolution"
           checked={choices.doubleScale}
           disabled={props.disabled}
-          onChange={(event) => onChange({ doubleScale: event.target.checked })}
+          onChange={(checked) => onChange({ doubleScale: checked })}
         />
         <span>2x resolution</span>
-      </label>
+      </div>
     </>
   );
 }

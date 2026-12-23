@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Picker, Toggle } from "../ui/controls";
 import {
   buildModelRows,
   filterModelRows,
@@ -60,43 +61,32 @@ export function ModelBrowser(props: ModelBrowserProps) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <select
-          data-testid="model-browser-sort"
-          aria-label="Sort models"
+        <Picker
+          testId="model-browser-sort"
+          ariaLabel="Sort models"
           value={sort}
-          onChange={(event) =>
-            setSort(MODEL_SORTS.find((s) => s === event.target.value) ?? "favorites")
-          }
-        >
-          {MODEL_SORTS.map((option) => (
-            <option key={option} value={option}>
-              {MODEL_SORT_LABELS[option]}
-            </option>
-          ))}
-        </select>
-        <select
-          data-testid="model-browser-task"
-          aria-label="Task type for ETA"
+          options={MODEL_SORTS.map((option) => ({
+            value: option,
+            label: MODEL_SORT_LABELS[option],
+          }))}
+          onChange={(value) => setSort(MODEL_SORTS.find((s) => s === value) ?? "favorites")}
+        />
+        <Picker
+          testId="model-browser-task"
+          ariaLabel="Task type for ETA"
           value={taskType}
-          onChange={(event) =>
-            setTaskType(TASK_TYPES.find((t) => t === event.target.value) ?? "scene")
-          }
-        >
-          {TASK_TYPES.map((option) => (
-            <option key={option} value={option}>
-              {TASK_TYPE_LABELS[option]}
-            </option>
-          ))}
-        </select>
-        <label className="model-intel-check">
-          <input
-            type="checkbox"
-            data-testid="model-browser-favorites-only"
-            checked={favoritesOnly}
-            onChange={(event) => setFavoritesOnly(event.target.checked)}
-          />
-          <span>Favorites only</span>
-        </label>
+          options={TASK_TYPES.map((option) => ({
+            value: option,
+            label: TASK_TYPE_LABELS[option],
+          }))}
+          onChange={(value) => setTaskType(TASK_TYPES.find((t) => t === value) ?? "scene")}
+        />
+        <Toggle
+          testId="model-browser-favorites-only"
+          label="Favorites only"
+          checked={favoritesOnly}
+          onChange={setFavoritesOnly}
+        />
       </div>
       {props.isOpenRouter && <CatalogFetchRow intel={intel} resolveApiKey={props.resolveApiKey} />}
       {!props.isOpenRouter && (

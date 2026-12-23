@@ -76,7 +76,9 @@ test("png still: signature, IHDR dims, 2x toggle when exposed", async ({ page })
   await configureExport(page, { format: "png", preset: "720p", aspect: "16:9", fps: "30" });
   const scaleToggle = page.getByLabel(/2x|retina|double/i).first();
   const hasScaleToggle = await scaleToggle.isVisible().catch(() => false);
-  if (hasScaleToggle) await scaleToggle.check();
+  if (hasScaleToggle && (await scaleToggle.getAttribute("aria-checked")) !== "true") {
+    await scaleToggle.click();
+  }
   const probe = probePng(await runExport(page, "pendulum.png"));
   const scale = hasScaleToggle ? 2 : 1;
   expect(probe.widthPx).toBe(1280 * scale);

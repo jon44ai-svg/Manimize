@@ -59,10 +59,6 @@
   min-height: 44px;
 }
 
-.log-list-controls select {
-  min-height: 44px;
-}
-
 .log-entry {
   border: 1px solid var(--chat-border, #444);
   border-radius: 10px;

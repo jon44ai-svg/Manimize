@@ -1,3 +1,4 @@
+import { Picker } from "../ui/controls";
 import { useDictation } from "./speechMicHook";
 import type { MicButtonProps } from "./speechMicHook";
 import type { RecognitionLanguage } from "./speechTypes";
@@ -23,18 +24,19 @@ export function MicButton(props: MicButtonProps) {
       >
         {listening ? "⏹" : "🎙"}
       </button>
-      <select
-        data-testid="composer-mic-language"
-        aria-label="Dictation language"
+      <Picker
+        testId="composer-mic-language"
+        ariaLabel="Dictation language"
         value={dictation.language}
-        onChange={(event) => {
-          const next: RecognitionLanguage = event.target.value === "he-IL" ? "he-IL" : "en-US";
+        options={[
+          { value: "en-US", label: "EN" },
+          { value: "he-IL", label: "עב" },
+        ]}
+        onChange={(value) => {
+          const next: RecognitionLanguage = value === "he-IL" ? "he-IL" : "en-US";
           dictation.changeLanguage(next);
         }}
-      >
-        <option value="en-US">EN</option>
-        <option value="he-IL">עב</option>
-      </select>
+      />
       {message !== null && (
         <span className="chat-mic-message" data-testid="composer-mic-message" role="status">
           {message}

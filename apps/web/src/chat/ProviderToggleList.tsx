@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./providerToggle.css";
+import { Toggle } from "../ui/controls";
 import { filterProviderRows, type ProviderRow } from "./providerVisibility";
 
 export interface ProviderToggleListProps {
@@ -108,17 +109,12 @@ function ProviderToggleRow(props: ProviderToggleRowProps) {
         <span className="provider-row-name">{row.name}</span>
         <span className="provider-row-key">{keyHint}</span>
       </button>
-      <label className="provider-switch">
-        <input
-          type="checkbox"
-          role="switch"
-          data-testid={`${props.testId}-toggle-${row.id}`}
-          aria-label={`Enable ${row.name}`}
-          checked={row.enabled}
-          onChange={(event) => props.onToggle(row, event.target.checked)}
-        />
-        <span aria-hidden="true" />
-      </label>
+      <Toggle
+        testId={`${props.testId}-toggle-${row.id}`}
+        ariaLabel={`Enable ${row.name}`}
+        checked={row.enabled}
+        onChange={(checked) => props.onToggle(row, checked)}
+      />
     </li>
   );
 }

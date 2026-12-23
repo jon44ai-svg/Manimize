@@ -12,6 +12,7 @@ import {
   type Scene,
   type Track,
 } from "@manimize/ir";
+import { Picker } from "../ui/controls";
 import "./timeline-panel.css";
 
 /**
@@ -124,25 +125,20 @@ function TrackRow(props: TimelinePanelProps & { readonly track: Track }) {
           onChange={(event) => edit({ durationSeconds: Number(event.target.value) })}
         />
       </label>
-      <label className="timeline-row timeline-easing">
+      <div className="timeline-row timeline-easing">
         <span>Easing</span>
-        <select
-          data-testid={`track-easing-${track.id}`}
-          aria-label={`Easing for ${track.id}`}
+        <Picker
+          testId={`track-easing-${track.id}`}
+          ariaLabel={`Easing for ${track.id}`}
           value={timing.easing}
           disabled={props.disabled}
-          onChange={(event) => {
-            const easing = EASINGS.find((candidate) => candidate === event.target.value);
+          options={EASINGS.map((easing) => ({ value: easing, label: easing }))}
+          onChange={(value) => {
+            const easing = EASINGS.find((candidate) => candidate === value);
             if (easing !== undefined) edit({ easing });
           }}
-        >
-          {EASINGS.map((easing) => (
-            <option key={easing} value={easing}>
-              {easing}
-            </option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
     </fieldset>
   );
 }

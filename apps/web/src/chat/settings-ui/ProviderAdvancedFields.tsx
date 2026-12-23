@@ -1,4 +1,5 @@
 import type { ProviderConfig } from "@manimize/llm";
+import { Picker } from "../../ui/controls";
 import { AUTH_STYLE_OPTIONS, PROTOCOL_OPTIONS } from "../config";
 import type { SettingsPanelControllerInput } from "./controllerExtension";
 
@@ -29,38 +30,26 @@ export function ProviderAdvancedFields({
           onChange={(event) => controller.editProvider({ name: event.target.value })}
         />
       </label>
-      <label className="settings-field">
+      <div className="settings-field">
         <span>API protocol</span>
-        <select
-          data-testid="provider-protocol"
+        <Picker
+          testId="provider-protocol"
+          ariaLabel="API protocol"
           value={controller.settings.provider.protocol}
-          onChange={(event) =>
-            controller.editProvider({ protocol: protocolValue(event.target.value) })
-          }
-        >
-          {PROTOCOL_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="settings-field">
+          options={PROTOCOL_OPTIONS}
+          onChange={(value) => controller.editProvider({ protocol: protocolValue(value) })}
+        />
+      </div>
+      <div className="settings-field">
         <span>Authentication</span>
-        <select
-          data-testid="provider-auth-style"
+        <Picker
+          testId="provider-auth-style"
+          ariaLabel="Authentication"
           value={controller.settings.provider.authStyle}
-          onChange={(event) =>
-            controller.editProvider({ authStyle: authStyleValue(event.target.value) })
-          }
-        >
-          {AUTH_STYLE_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+          options={AUTH_STYLE_OPTIONS}
+          onChange={(value) => controller.editProvider({ authStyle: authStyleValue(value) })}
+        />
+      </div>
     </details>
   );
 }

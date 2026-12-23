@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Toggle } from "../ui/controls";
 import { platformFetch } from "../platform/index";
 import { decisionProviderRows, keyStateLabel } from "./providerVisibility";
 import { ProviderToggleList } from "./ProviderToggleList";
@@ -48,15 +49,12 @@ export function DecisionFields({
           {reuseNote}
         </p>
       )}
-      <label className="settings-check">
-        <input
-          type="checkbox"
-          data-testid="decision-enabled"
-          checked={settings.decisionEnabled}
-          onChange={(event) => controller.setDecisionEnabled(event.target.checked)}
-        />
-        <span>Use a Jev-compatible decision model for routing &amp; quality checks</span>
-      </label>
+      <Toggle
+        testId="decision-enabled"
+        label="Use a Jev-compatible decision model for routing & quality checks"
+        checked={settings.decisionEnabled}
+        onChange={controller.setDecisionEnabled}
+      />
       <ProviderToggleList
         rows={decisionProviderRows(settings)}
         testId="decision-preset-select"

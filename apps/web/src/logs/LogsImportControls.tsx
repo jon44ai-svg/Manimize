@@ -22,13 +22,17 @@ export function LogsImportControls(props: LogsImportControlsProps) {
   return (
     <div className="logs-import">
       <h4>Import logs</h4>
-      <input
-        type="file"
-        accept="application/json,.json"
-        data-testid="logs-import-file"
-        aria-label="Import log file"
-        onChange={(event) => onFile(event.currentTarget.files?.[0])}
-      />
+      <label className="ctl-file-label">
+        Choose log file…
+        <input
+          type="file"
+          accept="application/json,.json"
+          data-testid="logs-import-file"
+          aria-label="Import log file"
+          className="ctl-file-input"
+          onChange={(event) => onFile(event.currentTarget.files?.[0])}
+        />
+      </label>
       <textarea
         data-testid="logs-import-paste"
         placeholder="…or paste exported log JSON"

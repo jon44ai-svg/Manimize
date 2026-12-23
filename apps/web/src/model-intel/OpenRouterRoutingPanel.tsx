@@ -1,3 +1,4 @@
+import { Picker, Toggle } from "../ui/controls";
 import { EndpointCard, RoutingFilters } from "./EndpointCard";
 import {
   buildOpenRouterRouting,
@@ -41,35 +42,30 @@ export function OpenRouterRoutingPanel(props: OpenRouterRoutingPanelProps) {
         Choose which inference provider (Fireworks, Groq, Together, DeepInfra, …) serves this model
         behind OpenRouter: pin order, allow only, ignore, quantization, fallbacks.
       </p>
-      <label className="model-intel-field">
+      <div className="model-intel-field">
         <span>Strategy</span>
-        <select
-          data-testid="routing-strategy"
+        <Picker
+          testId="routing-strategy"
+          ariaLabel="Routing strategy"
           value={settings.strategy}
-          onChange={(event) =>
+          options={ROUTING_STRATEGIES.map((strategy) => ({
+            value: strategy,
+            label: ROUTING_STRATEGY_LABELS[strategy],
+          }))}
+          onChange={(value) =>
             update({
               strategy:
-                ROUTING_STRATEGIES.find((s): s is RoutingStrategy => s === event.target.value) ??
-                "balanced",
+                ROUTING_STRATEGIES.find((s): s is RoutingStrategy => s === value) ?? "balanced",
             })
           }
-        >
-          {ROUTING_STRATEGIES.map((strategy) => (
-            <option key={strategy} value={strategy}>
-              {ROUTING_STRATEGY_LABELS[strategy]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="model-intel-check">
-        <input
-          type="checkbox"
-          data-testid="routing-allow-fallbacks"
-          checked={settings.allowFallbacks}
-          onChange={(event) => update({ allowFallbacks: event.target.checked })}
         />
-        <span>Allow fallbacks to other inference providers</span>
-      </label>
+      </div>
+      <Toggle
+        testId="routing-allow-fallbacks"
+        label="Allow fallbacks to other inference providers"
+        checked={settings.allowFallbacks}
+        onChange={(checked) => update({ allowFallbacks: checked })}
+      />
       <div className="model-intel-controls">
         <label className="model-intel-field">
           <span>Max input $/1M</span>

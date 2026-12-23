@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { ConfirmDialog } from "../ui/controls";
+import { ConversationMenu } from "./ConversationMenu";
 import type { ConversationSummary } from "./types";
 
 export interface ConversationRowProps {
@@ -28,6 +30,7 @@ export function ConversationRow(props: ConversationRowProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(title);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const disabled = props.generating;
 
   const closeMenu = (): void => setMenuOpen(false);
@@ -91,59 +94,39 @@ export function ConversationRow(props: ConversationRowProps) {
         ⋯
       </button>
       {menuOpen && (
-        <div className="conversation-menu" role="menu">
-          <button
-            type="button"
-            role="menuitem"
-            data-testid="conversation-pin"
-            aria-pressed={props.pinned}
-            onClick={() => {
-              props.onTogglePin(conversation.id);
-              closeMenu();
-            }}
-          >
-            {props.pinned ? "Unpin" : "Pin"}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            data-testid="conversation-rename"
-            onClick={() => {
-              setDraft(title);
-              setRenaming(true);
-              closeMenu();
-            }}
-          >
-            Rename
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            data-testid="conversation-duplicate"
-            disabled={props.duplicateDisabled}
-            title={props.duplicateDisabled ? "Unavailable in temporary chat" : undefined}
-            onClick={() => {
-              props.onDuplicate(conversation.id);
-              closeMenu();
-            }}
-          >
-            Duplicate
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            data-testid="conversation-delete"
-            className="conversation-delete"
-            onClick={() => {
-              closeMenu();
-              if (window.confirm(`Delete “${title}”? This cannot be undone.`)) {
-                props.onDelete(conversation.id);
-              }
-            }}
-          >
-            Delete
-          </button>
-        </div>
+        <ConversationMenu
+          pinned={props.pinned}
+          duplicateDisabled={props.duplicateDisabled}
+          onPin={() => {
+            props.onTogglePin(conversation.id);
+            closeMenu();
+          }}
+          onRename={() => {
+            setDraft(title);
+            setRenaming(true);
+            closeMenu();
+          }}
+          onDuplicate={() => {
+            props.onDuplicate(conversation.id);
+            closeMenu();
+          }}
+          onDeleteRequest={() => {
+            closeMenu();
+            setConfirmingDelete(true);
+          }}
+        />
+      )}
+      {confirmingDelete && (
+        <ConfirmDialog
+          message={`Delete “${title}”? This cannot be undone.`}
+          confirmLabel="Delete"
+          testId="conversation-delete-confirm"
+          onCancel={() => setConfirmingDelete(false)}
+          onConfirm={() => {
+            setConfirmingDelete(false);
+            props.onDelete(conversation.id);
+          }}
+        />
       )}
     </div>
   );

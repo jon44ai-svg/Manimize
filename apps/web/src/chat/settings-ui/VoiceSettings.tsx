@@ -1,4 +1,5 @@
 import { NarrationVoiceControls } from "../../artifact-ui/narrationVoiceControls";
+import { Picker } from "../../ui/controls";
 import { useVoiceSettings } from "../../platform/speechSettingsHook";
 import type { RecognitionLanguage } from "../../platform/speechTypes";
 
@@ -22,21 +23,22 @@ export function VoiceSettings() {
         status={voice.ttsStatus}
         idPrefix="voice"
       />
-      <label className="settings-field">
+      <div className="settings-field">
         Dictation language
-        <select
-          data-testid="dictation-language"
+        <Picker
+          testId="dictation-language"
+          ariaLabel="Dictation language"
           value={settings.recognitionLanguage}
-          onChange={(event) => {
-            const recognitionLanguage: RecognitionLanguage =
-              event.target.value === "he-IL" ? "he-IL" : "en-US";
+          options={[
+            { value: "en-US", label: "English (US)" },
+            { value: "he-IL", label: "עברית (Hebrew)" },
+          ]}
+          onChange={(value) => {
+            const recognitionLanguage: RecognitionLanguage = value === "he-IL" ? "he-IL" : "en-US";
             voice.update({ recognitionLanguage });
           }}
-        >
-          <option value="en-US">English (US)</option>
-          <option value="he-IL">עברית (Hebrew)</option>
-        </select>
-      </label>
+        />
+      </div>
       <p className="settings-warning" data-testid="dictation-engine">
         {recognitionStatus === null
           ? "Checking dictation engine…"

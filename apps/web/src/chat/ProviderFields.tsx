@@ -1,4 +1,5 @@
 import { platformFetch } from "../platform/index";
+import { Toggle } from "../ui/controls";
 import { ModelFields } from "./ModelFields";
 import { chatProviderRows, keyStateLabel } from "./providerVisibility";
 import { ProviderToggleList } from "./ProviderToggleList";
@@ -72,15 +73,12 @@ export function ProviderFields({ controller, reliabilityWarning }: ProviderField
         onChange={controller.setKeyDraft}
       />
       <div className="settings-row">
-        <label className="settings-check">
-          <input
-            type="checkbox"
-            data-testid="remember-key"
-            checked={settings.rememberKey}
-            onChange={(event) => controller.setRememberKey(event.target.checked)}
-          />
-          <span>Remember key on this device</span>
-        </label>
+        <Toggle
+          testId="remember-key"
+          label="Remember key on this device"
+          checked={settings.rememberKey}
+          onChange={controller.setRememberKey}
+        />
         {controller.hasSavedKey && (
           <button type="button" data-testid="clear-key" onClick={controller.clearKey}>
             Forget key

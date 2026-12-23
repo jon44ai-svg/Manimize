@@ -7,6 +7,7 @@ import {
   type ExportAspect,
   type ExportPreset,
 } from "./config";
+import { Picker, Toggle } from "../ui/controls";
 import { dimensionsFor, effectiveFps, type ExportChoices } from "./settings";
 import { ExportField } from "./ExportField";
 import { PngFields, TimingFields } from "./ExportTimingFields";
@@ -49,53 +50,46 @@ export function ExportFields(props: ExportFieldsProps) {
   return (
     <div className="export-fields">
       <ExportField label="Format">
-        <select
-          data-testid="export-format"
+        <Picker
+          testId="export-format"
+          ariaLabel="Export format"
           value={choices.format}
           disabled={props.disabled}
-          onChange={(event) => {
-            if (isFormat(event.target.value)) onChange({ format: event.target.value });
+          options={formats.map((format) => ({
+            value: format,
+            label:
+              FORMAT_LABELS[format] +
+              (formatDisabled(format, support) ? " (unsupported here)" : ""),
+            disabled: formatDisabled(format, support),
+          }))}
+          onChange={(value) => {
+            if (isFormat(value)) onChange({ format: value });
           }}
-        >
-          {formats.map((format) => (
-            <option key={format} value={format} disabled={formatDisabled(format, support)}>
-              {FORMAT_LABELS[format]}
-              {formatDisabled(format, support) ? " (unsupported here)" : ""}
-            </option>
-          ))}
-        </select>
+        />
       </ExportField>
       <ExportField label="Preset">
-        <select
-          data-testid="export-preset"
+        <Picker
+          testId="export-preset"
+          ariaLabel="Export preset"
           value={choices.preset}
           disabled={props.disabled}
-          onChange={(event) => {
-            if (isPreset(event.target.value)) onChange({ preset: event.target.value });
+          options={EXPORT_PRESETS.map((preset) => ({ value: preset.id, label: preset.label }))}
+          onChange={(value) => {
+            if (isPreset(value)) onChange({ preset: value });
           }}
-        >
-          {EXPORT_PRESETS.map((preset) => (
-            <option key={preset.id} value={preset.id}>
-              {preset.label}
-            </option>
-          ))}
-        </select>
+        />
       </ExportField>
       <ExportField label="Aspect">
-        <select
-          data-testid="export-aspect"
+        <Picker
+          testId="export-aspect"
+          ariaLabel="Export aspect"
           value={choices.aspect}
           disabled={props.disabled}
-          onChange={(event) => {
-            if (isAspect(event.target.value)) onChange({ aspect: event.target.value });
+          options={EXPORT_ASPECTS.map((aspect) => ({ value: aspect.id, label: aspect.label }))}
+          onChange={(value) => {
+            if (isAspect(value)) onChange({ aspect: value });
           }}
-        >
-          {EXPORT_ASPECTS.map((aspect) => (
-            <option key={aspect.id} value={aspect.id}>
-              {aspect.label}
-            </option>
-          ))}
-        </select>
+        />
       </ExportField>
       <p className="export-dimensions" data-testid="export-dimensions">
         {width} × {height}px{isPng && choices.doubleScale ? " at 2x" : ""}
@@ -124,13 +118,13 @@ export interface NarrationToggleProps {
 /** "Include narration script (.txt + .srt)" sidecar toggle. */
 export function NarrationToggle(props: NarrationToggleProps) {
   return (
-    <label className="export-toggle">
-      <input
-        type="checkbox"
-        data-testid="export-narration"
+    <div className="export-toggle">
+      <Toggle
+        testId="export-narration"
+        ariaLabel="Include narration script (.txt + .srt)"
         checked={props.includeNarration && props.narrationAvailable}
         disabled={props.disabled || !props.narrationAvailable}
-        onChange={(event) => props.onChange(event.target.checked)}
+        onChange={props.onChange}
       />
       <span>
         Include narration script (.txt + .srt)
@@ -138,6 +132,6 @@ export function NarrationToggle(props: NarrationToggleProps) {
           <span className="export-note"> — unavailable for this scene</span>
         )}
       </span>
-    </label>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { DIAGRAM_DWELL_SECONDS, SPEECH_PITCH, SPEECH_RATE } from "../platform/speechConfig";
+import { Picker } from "../ui/controls";
 import type {
   EngineStatus,
   NarrationLanguage,
@@ -48,37 +49,38 @@ export function NarrationVoiceControls(props: NarrationVoiceControlsProps) {
           text-to-speech settings.
         </p>
       )}
-      <label>
+      <div className="narration-field">
         Language
-        <select
-          data-testid={`${prefix}-language`}
+        <Picker
+          testId={`${prefix}-language`}
+          ariaLabel="Narration language"
           value={settings.language}
-          onChange={(event) => {
-            const language: NarrationLanguage = event.target.value === "he" ? "he" : "en";
+          options={[
+            { value: "en", label: "English" },
+            { value: "he", label: "עברית (Hebrew)" },
+          ]}
+          onChange={(value) => {
+            const language: NarrationLanguage = value === "he" ? "he" : "en";
             props.update({ language, voiceName: null });
           }}
-        >
-          <option value="en">English</option>
-          <option value="he">עברית (Hebrew)</option>
-        </select>
-      </label>
-      <label>
+        />
+      </div>
+      <div className="narration-field">
         Voice
-        <select
-          data-testid={`${prefix}-voice`}
+        <Picker
+          testId={`${prefix}-voice`}
+          ariaLabel="Narration voice"
           value={settings.voiceName ?? ""}
-          onChange={(event) =>
-            props.update({ voiceName: event.target.value === "" ? null : event.target.value })
-          }
-        >
-          <option value="">Engine default</option>
-          {languageVoices.map((voice) => (
-            <option key={voice.name} value={voice.name}>
-              {voice.name} ({voice.lang})
-            </option>
-          ))}
-        </select>
-      </label>
+          options={[
+            { value: "", label: "Engine default" },
+            ...languageVoices.map((voice) => ({
+              value: voice.name,
+              label: `${voice.name} (${voice.lang})`,
+            })),
+          ]}
+          onChange={(value) => props.update({ voiceName: value === "" ? null : value })}
+        />
+      </div>
       <label>
         Rate {settings.rate.toFixed(2)}×
         <input

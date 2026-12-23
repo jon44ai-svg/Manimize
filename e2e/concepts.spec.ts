@@ -61,7 +61,8 @@ test("search and paper filter narrow the gallery", async ({ page }) => {
   expect(await totalConcepts(page)).toBeLessThan(total);
 
   await page.getByTestId("concepts-search").fill("");
-  await page.getByTestId("concepts-paper-filter").selectOption({ index: 1 });
+  await page.getByTestId("concepts-paper-filter").click();
+  await page.getByRole("option").nth(1).click();
   const filteredTotal = await totalConcepts(page);
   expect(filteredTotal).toBeGreaterThan(0);
   expect(filteredTotal).toBeLessThan(total);

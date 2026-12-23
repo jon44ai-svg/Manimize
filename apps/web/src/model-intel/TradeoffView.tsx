@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Picker } from "../ui/controls";
 import { formatUsd } from "./eta";
 import { summarizeEval } from "./evalScoring";
 import {
@@ -55,27 +56,23 @@ export function TradeoffView(props: TradeoffViewProps) {
     <div className="model-intel" data-testid="tradeoff-view">
       <p className="model-intel-heading">Best model per task — tradeoffs</p>
       <div className="model-intel-controls">
-        <select
-          data-testid="tradeoff-category"
-          aria-label="Eval category"
+        <Picker
+          testId="tradeoff-category"
+          ariaLabel="Eval category"
           value={category}
-          onChange={(event) =>
-            setCategory(EVAL_CATEGORIES.find((c) => c === event.target.value) ?? "all")
-          }
-        >
-          <option value="all">All 110 tasks</option>
-          {EVAL_CATEGORIES.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-        <label className="model-intel-check">
-          <span>Import eval results</span>
+          options={[
+            { value: "all", label: "All 110 tasks" },
+            ...EVAL_CATEGORIES.map((option) => ({ value: option, label: option })),
+          ]}
+          onChange={(value) => setCategory(EVAL_CATEGORIES.find((c) => c === value) ?? "all")}
+        />
+        <label className="ctl-file-label">
+          Import eval results
           <input
             type="file"
             accept="application/json"
             data-testid="tradeoff-import"
+            className="ctl-file-input"
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (file !== undefined) void importFile(file);
