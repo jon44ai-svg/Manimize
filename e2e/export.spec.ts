@@ -26,11 +26,14 @@ test("mp4 export: ftyp, duration, dims and samples match settings", async ({ pag
   // Skip (not fail) where H.264 WebCodecs is unavailable: UI disables
   // the option, or the browser probe says unsupported. Verified
   // supported in this VM's headless Chrome 160 on 127.0.0.1.
-  const mp4Disabled = await page
-    .getByTestId("export-format")
-    .locator("option[value='mp4']")
-    .evaluate((option) => option instanceof HTMLOptionElement && option.disabled)
-    .catch(() => false);
+  await page.getByTestId("export-format").click();
+  const mp4Option = page.getByRole("option", { name: /MP4/ });
+  const mp4Disabled = await mp4Option.isDisabled().catch(() => false);
+  if (mp4Disabled) {
+    await page.keyboard.press("Escape");
+  } else {
+    await mp4Option.click();
+  }
   const codecSupported = await page.evaluate(async () => {
     if (typeof VideoEncoder === "undefined") return false;
     const support = await VideoEncoder.isConfigSupported({

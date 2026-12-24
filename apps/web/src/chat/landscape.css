@@ -301,7 +301,8 @@
   /* >=16px form text: stops iOS focus-zoom and Android WebView's
      inflated native control rendering (same rule as portrait). */
   .chat-page input,
-  .chat-page textarea {
+  .chat-page textarea,
+  .chat-page .ctl-picker-button {
     font-size: max(16px, 1em);
   }
 

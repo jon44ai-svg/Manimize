@@ -66,8 +66,8 @@ async function mockSpeech(page: Page): Promise<void> {
           Object.assign(result, { isFinal });
           this.onresult?.({ resultIndex, results: [result] });
         };
-        setTimeout(() => emit("hello wor", false, 0), 30);
-        setTimeout(() => emit("hello world", true, 0), 90);
+        setTimeout(() => emit("hello wor", false, 0), 300);
+        setTimeout(() => emit("hello world", true, 0), 1200);
       }
       stop(): void {
         this.onend?.();

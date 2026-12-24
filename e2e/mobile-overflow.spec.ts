@@ -59,9 +59,9 @@ for (const width of [390, 412]) {
       await expectNoViewportOverflow(page, "settings top");
       await page.getByTestId("account-settings").scrollIntoViewIfNeeded();
       await expectNoViewportOverflow(page, "settings account");
-      // Native selects render at >=16px (no zoom/oversize).
+      // Picker buttons render at >=16px (no zoom/oversize).
       const selectFont = await page
-        .locator(".settings-panel select")
+        .locator(".settings-panel .ctl-picker-button")
         .first()
         .evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
       expect(selectFont).toBeGreaterThanOrEqual(16);
