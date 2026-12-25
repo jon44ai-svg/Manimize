@@ -19,11 +19,11 @@
   },
   "dependencies": {
     "@manimize/ir": "workspace:*",
-    "katex": "0.16.47",
-    "three": "0.170.0"
+    "katex": "0.19.1",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@types/katex": "0.16.8",
-    "@types/three": "0.170.0"
+    "@types/three": "0.188.0"
   }
 }
