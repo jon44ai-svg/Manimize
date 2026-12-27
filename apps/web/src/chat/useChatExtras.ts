@@ -21,6 +21,7 @@ import {
 } from "./conversationStore";
 import { buildSnapshot } from "./sessionSnapshot";
 import type { ProjectSnapshot } from "./types";
+import { isPristine } from "./sessionMessages";
 
 // Open WebUI concepts over the session surface (meta sidecar, search
 // index, duplicate, temporary chat); useChatSession does not forward
@@ -93,6 +94,7 @@ export function useChatExtras(session: ChatSession, drawerOpen: boolean) {
     const tempId = currentId;
     setTemporaryMode(false);
     setTemporary(false);
+    if ((await store.load(tempId)) !== null) return; // stored = a real chat
     updateMeta(removeConversationMeta(meta, tempId));
     await session.deleteConversation(tempId);
   };
@@ -104,7 +106,7 @@ export function useChatExtras(session: ChatSession, drawerOpen: boolean) {
     setTemporary(true);
   };
   const newConversation = async (): Promise<void> => {
-    if (!temporary) return session.newConversation();
+    if (!temporary || isPristine(session.messages)) return session.newConversation();
     const tempId = currentId;
     await session.newConversation();
     updateMeta(removeConversationMeta(meta, tempId), false);

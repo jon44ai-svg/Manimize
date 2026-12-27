@@ -14,7 +14,6 @@ import { conversationTitle } from "./sessionMessages";
 import type { ConversationSummary } from "./types";
 
 // Conversation list + autosave (IndexedDB real, in-memory mock).
-
 export function useConversations(host: ConversationHost): Conversations {
   const [currentId, setCurrentId] = useState(() => newConversationId(host.isMock));
   const [conversations, setConversations] = useState<readonly ConversationSummary[]>(() => [
@@ -110,7 +109,8 @@ export function useConversations(host: ConversationHost): Conversations {
   }, []);
 
   const newConversation = useCallback(async () => {
-    if (hostRef.current.isPristineCurrent()) return;
+    const stored = persistedRef.current.has(currentIdRef.current); // never reuse a stored chat
+    if (hostRef.current.isPristineCurrent() && !stored) return;
     await saveCurrent();
     startFresh();
   }, [saveCurrent, startFresh]);
