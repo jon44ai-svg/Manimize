@@ -42,10 +42,6 @@ export interface SettingsController {
   clearDecisionKey(): void;
   fetchModels(): Promise<void>;
   cancelFetchModels(): void;
-  applyImportedSettings(
-    provider: ProviderConfig,
-    decisionProvider: DecisionProviderConfig | null,
-  ): void;
   resolveApiKey(): string | null;
   resolveDecisionApiKey(): string | null;
 }

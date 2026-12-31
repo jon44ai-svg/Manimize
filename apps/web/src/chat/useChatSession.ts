@@ -61,7 +61,7 @@ export function useChatSession(): ChatSession {
     setTemplateHint(null);
     turn.reset();
   }, [history, settings.isMock, turn]);
-  const conversations = useConversations({
+  const { newConversation, ...conversations } = useConversations({
     isMock: settings.isMock,
     snapshot,
     applySnapshot,
@@ -94,11 +94,11 @@ export function useChatSession(): ChatSession {
         turn.fail(settings, "That file is not a valid Manimize project export.", null);
         return;
       }
+      await newConversation(); // the file's provider is never applied: keys would follow its URL
       applySnapshot(imported);
-      settings.applyImportedSettings(imported.provider, imported.decisionProvider);
       turn.setStatusText(`Imported “${imported.scene.title}”`);
     },
-    [turn, settings, applySnapshot],
+    [turn, settings, applySnapshot, newConversation],
   );
   return {
     settings,
@@ -118,7 +118,7 @@ export function useChatSession(): ChatSession {
     canRedo: history.canRedo,
     conversations: conversations.conversations,
     currentConversationId: conversations.currentId,
-    newConversation: conversations.newConversation,
+    newConversation,
     selectConversation: conversations.selectConversation,
     deleteConversation: conversations.deleteConversation,
     send,

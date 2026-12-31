@@ -1,4 +1,3 @@
-import type { DecisionProviderConfig, ProviderConfig } from "@manimize/llm";
 import {
   chatProviderIds,
   decisionProviderIds,
@@ -83,21 +82,4 @@ export function withDecisionProviderEnabled(
     id,
     enabled,
   );
-}
-
-/** Imported providers are re-enabled so the import is never hidden. */
-export function withImportedSettings(
-  prev: SettingsView,
-  provider: ProviderConfig,
-  decisionProvider: DecisionProviderConfig | null,
-): SettingsView {
-  return {
-    ...prev,
-    provider,
-    decisionProvider: decisionProvider ?? prev.decisionProvider,
-    disabledProviderIds: disabledChatIds(prev).filter((id) => id !== provider.id),
-    disabledDecisionProviderIds: disabledDecisionIds(prev).filter(
-      (id) => decisionProvider === null || id !== decisionProvider.id,
-    ),
-  };
 }

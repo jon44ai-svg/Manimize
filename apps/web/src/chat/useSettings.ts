@@ -16,7 +16,6 @@ import {
   withSelectedDecisionPreset,
   withSelectedProvider,
 } from "./settingsTransitions";
-import { withImportedSettings } from "./providerToggleTransitions";
 import { useProviderToggles } from "./useProviderToggles";
 import { useKeyDrafts } from "./useKeyDrafts";
 import { useModelList } from "./useModelList";
@@ -133,11 +132,6 @@ export function useSettings(): SettingsPanelController & ProviderToggleControlle
     clearDecisionKey: keys.clearDecisionKey,
     fetchModels: modelList.fetchModels,
     cancelFetchModels: modelList.cancelFetchModels,
-    applyImportedSettings: (provider, decisionProvider) => {
-      keys.onProviderSelected(provider.id);
-      updateSettings((prev) => withImportedSettings(prev, provider, decisionProvider));
-      modelList.resetModels(provider);
-    },
     useOpenRouterKey: () => {
       const copied = keys.copyChatKeyToDecision(OPENROUTER_DECISION_PRESET_ID);
       if (copied) updateSettings((prev) => withOpenRouterDecision(prev));
